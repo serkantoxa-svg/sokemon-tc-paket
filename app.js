@@ -100,7 +100,7 @@
     let ic = '', kalan = [];
     if (sayfa === 'duello') {
       const eksik = !desteTamam();
-      ic = ust1('Sokemon') + `<p class="selam">Merhaba, <b>${benAd()}</b> <button class="adbtn" data-a="adim" aria-label="Takma adını değiştir">✎</button></p><div class="vitrin">${['yumak', 'semaver', 'fener'].map(i => kart(i, { tag: 'div' })).join('')}</div>
+      ic = ust1('Sokemon TC Paket') + `<p class="selam">Merhaba, <b>${benAd()}</b> <button class="adbtn" data-a="adim" aria-label="Takma adını değiştir">✎</button></p><div class="vitrin">${['yumak', 'semaver', 'fener'].map(i => kart(i, { tag: 'div' })).join('')}</div>
       <h2>Rakibini seç</h2>${eksik ? '<p class="ipucu">Destende en az 12 kart olmalı. Önce Kartlar sayfasında tamamla.</p>' : ''}
       ${RAKIP.map((r, i) => `<button class="rakip" data-a="mac" data-i="${i}">${svg(['makara', 'ayna', 'semaver', 'asena'][i])}<span><b>${r.ad}</b><small>${r.not}</small></span><span>+${r.odul}</span></button>`).join('')}
       ${gorevHtml()}
