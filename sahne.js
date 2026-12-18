@@ -14,7 +14,7 @@
     const alt = ben.y - r.top + 34, ustu = o2.y - r.top - 34, Ay = p ? ustu : alt, Dy = p ? alt : ustu, bak = p ? -20 : 20, F = 52; // F: sahnenin yan dönüş açısı
     hiz = 1; temizle(); SES.cal('holo');
     kok = document.createElement('div'); kok.id = 'uc3';
-    kok.innerHTML = `<div class="gok"></div><div class="dunya" style="left:${r.left}px;top:${r.top}px;width:${W}px;height:${H}px"><div class="zemin"></div></div><div class="kunye"></div><div class="gec">Hızlandırmak için dokun</div>`;
+    kok.innerHTML = `<div class="gok"></div><div class="kamera"><div class="dunya" style="left:${r.left}px;top:${r.top}px;width:${W}px;height:${H}px"><div class="zemin"></div></div></div><div class="flas"></div><div class="kunye"></div><div class="gec">Hızlandırmak için dokun</div>`;
     const dunya = kok.querySelector('.dunya'), kat = kok.querySelector('.zemin'), kopya = meydan.cloneNode(true);
     kopya.removeAttribute('id'); kopya.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); kat.append(kopya);
     document.body.append(kok);
@@ -32,21 +32,54 @@
         const ta = document.createElement('i'); ta.className = 'tara'; ta.style.cssText = `transform:translateZ(7px);-webkit-mask-image:url(${yuz});mask-image:url(${yuz})`; el.append(ta);
       }
       dunya.append(el);
-      return { el, w, h, bak, d: null };
+      const c = { el, w, h, bak, d: null, yuz };
+      if (katman) golge(c);
+      return c;
     }
     const tr = (c, k) => `translate3d(${cx + k.x}px,${Ay + (Dy - Ay) * k.t}px,${k.z}px) rotateZ(${-F + c.bak}deg) rotateX(-90deg) rotateY(${k.don}deg) translateY(${-c.h / 2}px) rotateZ(${k.yat}deg) translateY(${c.h / 2}px) scale3d(${k.sx},${k.sy},1)`;
     const tam = (c, k) => ({ t: c.t0 || 0, x: 0, z: 0, don: 0, yat: 0, sx: 1, sy: 1, ...k });
-    const koy = (c, k) => { c.d = tam(c, k); c.el.style.transform = tr(c, c.d); return c; };
+    const koy = (c, k) => { c.d = tam(c, k); c.el.style.transform = tr(c, c.d); if (c.gol) { const g = gtr(c, c.d); c.gol.style.transform = g.transform; c.gol.style.opacity = g.opacity; } return c; };
     function git(c, kf, ms, e = 'ease-in-out') {
       const l = [c.d, ...kf.map(k => tam(c, k))]; c.d = l[l.length - 1];
-      return oyn(c.el, l.map((k, i) => ({ transform: tr(c, k), ...(kf[i - 1] && kf[i - 1].at ? { offset: kf[i - 1].at } : {}) })), ms, { easing: e });
+      const ofs = i => kf[i - 1] && kf[i - 1].at ? { offset: kf[i - 1].at } : {}, kare = l.map((k, i) => ({ transform: tr(c, k), ...ofs(i) }));
+      if (c.gol) oyn(c.gol, l.map((k, i) => ({ ...gtr(c, k), ...ofs(i) })), ms, { easing: e });
+      if (c.iz && hiz === 1 && ms <= 340) { // hızlı hareket iz bırakır
+        let yol = 0; for (let i = 1; i < l.length; i++) yol += Math.hypot(l[i].x - l[i - 1].x, (l[i].t - l[i - 1].t) * (Dy - Ay), l[i].z - l[i - 1].z);
+        if (yol / ms > .45) iz(c, kare, ms, e);
+      }
+      return oyn(c.el, kare, ms, { easing: e });
     }
+    // Yerdeki gölge: kart yükseldikçe küçülür ve solar
+    const gtr = (c, k) => { const y = Math.max(0, k.z), b = Math.min(1, Math.max(0, (k.sx + k.sy) / 2)); return { transform: `translate3d(${cx + k.x}px,${Ay + (Dy - Ay) * k.t}px,.8px) scale(${(Math.max(.3, 1 - y / 240) * b).toFixed(3)})`, opacity: +(Math.max(.1, .8 - y / 260) * Math.min(1, Math.max(0, k.sy) * 2)).toFixed(3) }; };
+    function golge(c, f = 1) {
+      const g = document.createElement('i'), z = c.w * .8 * f; g.className = 'golge'; g.style.cssText = `width:${z}px;height:${z}px;left:${-z / 2}px;top:${-z / 2}px`; dunya.append(g); c.gol = g;
+      const r = c.el.remove.bind(c.el); c.el.remove = () => { r(); g.remove(); }; return c;
+    }
+    function iz(c, kare, ms, e) { // arkasında silikleşen iki hayalet
+      [[40, .42], [85, .2]].forEach(([gec, op]) => {
+        const g = document.createElement('div'); g.className = 'cisim gen iz'; g.style.cssText = c.el.style.cssText; const i = new Image(); i.src = c.yuz; g.append(i); dunya.append(g);
+        const a = g.animate(kare.map((f, j) => ({ ...f, opacity: j === kare.length - 1 ? 0 : op })), { duration: ms, delay: gec, easing: e, fill: 'both' }); a.playbackRate = hiz;
+        const sil = () => g.remove(); a.finished.then(sil, sil); setTimeout(sil, ms + gec + 700);
+      });
+    }
+    const durak = ms => { // vuruş anında kısa donma
+      if (hiz > 1 || !kok) return; const an = kok.getAnimations({ subtree: true }).filter(a => a.playState === 'running'); an.forEach(a => a.pause());
+      setTimeout(() => an.forEach(a => { try { if (a.playState === 'paused') a.play(); } catch (e) { } }), ms);
+    };
+    const sok = (c, renk, buy = 1, ms = 480) => { // yerde yayılan şok dalgası
+      if (!kok) return; const e = document.createElement('i'), z = c.w * 1.1, p = `translate3d(${cx + c.d.x}px,${Ay + (Dy - Ay) * c.d.t}px,2px)`; e.className = 'sok'; e.style.cssText = `width:${z}px;height:${z}px;left:${-z / 2}px;top:${-z / 2}px;--c:${renk}`; dunya.append(e);
+      oyn(e, [{ transform: p + ' scale(.2)', opacity: 1 }, { transform: p + ` scale(${buy * 1.6})`, opacity: 0 }], ms, { easing: 'cubic-bezier(.2,.7,.3,1)' }).then(() => e.remove());
+    };
+    const flas = (renk = '#fff', op = .5, ms = 200) => { if (!kok) return; const f = kok.querySelector('.flas'); f.style.background = `radial-gradient(circle at 50% 40%,${renk},${renk}55 45%,transparent 80%)`; oyn(f, [{ opacity: op }, { opacity: 0 }], ms); };
+    const buyuSvg = r => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="${r}"><circle cx="50" cy="50" r="47" stroke-width="2"/><circle cx="50" cy="50" r="41" stroke-width=".8" stroke-dasharray="3 2"/><circle cx="50" cy="50" r="22" stroke-width="1.2"/><path d="M50 9L85.5 70.5H14.5zM50 91L14.5 29.5h71z" stroke-width="1.2"/>${Array.from({ length: 12 }, (_, i) => `<path d="M50 3.5v5" stroke-width="2.4" transform="rotate(${i * 30} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="6" fill="${r}" fill-opacity=".5"/></svg>`);
 
     const ks = sv => 118 * (1 + ((sv || 1) - 1) * .16), ren = SOY[KART[o.a].soy].acik;
     const da = doku(o.a), dd = doku(o.d || 'kalp');
     const iri = id => id && KART[id].nadir > 3 ? 1.3 : 1, wa = ks(o.asv) * iri(o.a), wd = ks(o.dsv) * iri(o.d); // Ultra Mega'lar daha iri
     const A = cisim(wa, wa * .8, da[0], da[1], bak), D = cisim(wd, wd * .8, dd[0], dd[1], -bak);
-    D.t0 = 1; koy(A, { sy: 0, sx: .2 }); koy(D, { sy: 0, sx: .2 });
+    D.t0 = 1; koy(A, { sy: 0, sx: .2 }); koy(D, { sy: 0, sx: .2 }); A.iz = true;
+    const buyu = document.createElement('i'), bs = A.w * (KART[o.a].nadir > 3 ? 1.5 : 1.2), bp = `translate3d(${cx}px,${Ay}px,1.2px)`; buyu.className = 'buyu'; buyu.style.cssText = `width:${bs}px;height:${bs}px;left:${-bs / 2}px;top:${-bs / 2}px;background-image:url("${buyuSvg(o.kure ? '#ff8a3c' : ren)}")`; dunya.append(buyu);
+    buyu.animate([{ transform: bp + ' rotate(0deg)' }, { transform: bp + ' rotate(360deg)' }], { duration: 7000, iterations: Infinity });
 
     // ---------- giriş: kamera yatar, fener atılır ----------
     oyn(kok.querySelector('.gok'), [{ opacity: 0 }, { opacity: 1 }], 500);
@@ -54,7 +87,7 @@
     const fen = document.createElement('div'); fen.className = 'fener'; fen.innerHTML = '<i style="transform:translateZ(0)"></i><i style="transform:translateZ(5px)"></i><i style="transform:translateZ(10px) scale(.8)"></i><b style="transform:translateZ(14px)"></b>'; dunya.append(fen);
     const oy = (Ay + Dy) / 2, dis = p ? -160 : H + 160, ft = (y, z, a, s) => ({ transform: `translate3d(${cx}px,${y}px,${z}px) rotateX(${a}deg) rotateZ(${a * 1.5}deg) scale3d(${s},${s},${s})` });
     await oyn(fen, [ft(dis, 220, 900, 1.6), { ...ft(oy, 0, 0, 1), offset: .7 }, { ...ft(oy, 34, 0, 1), offset: .84 }, ft(oy, 0, 0, 1)], 900, { easing: 'ease-in' });
-    let m = orta(fen); FX.sars(6); FX.halka(m.x, m.y, '#8ff0ff', 1.6); FX.sac(m.x, m.y, 'bakir', 10, 80);
+    let m = orta(fen); FX.sars(6); FX.halka(m.x, m.y, '#8ff0ff', 1.6); FX.sac(m.x, m.y, 'bakir', 10, 80); flas('#8ff0ff', .3, 280);
     await kamera;
     // ışık huzmeleri ve yükselen hologramlar
     const isiklar = [[A, 0], [D, 1]].map(([c, t]) => {
@@ -62,6 +95,7 @@
       oyn(h, [{ opacity: 0 }, { opacity: 1 }], 250); return h;
     });
     const kunye = kok.querySelector('.kunye'); kunye.innerHTML = (p ? '<small>Rakip saldırıyor</small>' : '') + adi(o.a, o.asv); oyn(kunye, [{ opacity: 0, transform: 'translateY(-20px)' }, { opacity: 1, transform: 'none' }], 260);
+    sok(A, '#7fe9ff', .9, 520); sok(D, '#7fe9ff', .9, 520); oyn(buyu, [{ opacity: 0 }, { opacity: .9 }], 420);
     await Promise.all([git(A, [{ sy: 1.25, sx: .8, don: 360, at: .7 }, { don: 360 }], 520, 'ease-out'), git(D, [{ sy: 1.25, sx: .8, don: -360, at: .7 }, { don: -360 }], 520, 'ease-out')]);
     A.d.don = D.d.don = 0;
     let kubbe = null;
@@ -75,12 +109,12 @@
       a: (kf, ms, e) => git(A, kf, ms, e), d: (kf, ms, e) => git(D, kf, ms, e), dur,
       sac: (soy, n, u) => { const p = yer(D); FX.sac(p.x, p.y, soy, n, u); },
       vur(gk = 6) { // ara vuruş
-        const p = yer(D); SES.cal('vur', .8); FX.sars(gk); FX.parla(p.x, p.y, '#fff3c9', .8); FX.halka(p.x, p.y, ren, 1.3); FX.sac(p.x, p.y, KART[o.a].soy, 7, 80);
+        const p = yer(D); durak(45); sok(D, ren, .7, 380); SES.cal('vur', .8); FX.sars(gk); FX.parla(p.x, p.y, '#fff3c9', .8); FX.halka(p.x, p.y, ren, 1.3); FX.sac(p.x, p.y, KART[o.a].soy, 7, 80);
         return git(D, [{ t: 1.07, yat: 9, sy: .86, sx: 1.1 }, {}], 170);
       },
       async at(ad, n, ms, { z0 = 60, z1 = 50, boy = 34, yay = 60, ara = 70, dag = 24, t0 = 0, t1 = 1, don = 0 } = {}) { // savunana doğru nesne atar
         await Promise.all(Array.from({ length: n }, async (_, i) => {
-          await dur(i * ara); SES.cal({ su: 'su', dalgaSes: 'ofke', kahve: 'su', buhar: 'alev', alev: 'alev', isik: 'isik', para: 'akce', kum: 'tut', ruh: 'isik', yildiz: 'isik', kabarcik: 'su', murekkep: 'su', simsek: 'carp', bulut: 'tut', dalga: 'ofke', tuy: 'tut', yaprak: 'tut' }[ad] || 'mermi', .5); const c = koy(cisim(boy, boy * .8, nes(ad), null, 0), { t: t0, z: z0 }), x = (Math.random() - .5) * dag;
+          await dur(i * ara); SES.cal({ su: 'su', dalgaSes: 'ofke', kahve: 'su', buhar: 'alev', alev: 'alev', isik: 'isik', para: 'akce', kum: 'tut', ruh: 'isik', yildiz: 'isik', kabarcik: 'su', murekkep: 'su', simsek: 'carp', bulut: 'tut', dalga: 'ofke', tuy: 'tut', yaprak: 'tut' }[ad] || 'mermi', .5); const c = koy(golge(cisim(boy, boy * .8, nes(ad), null, 0), .6), { t: t0, z: z0 }), x = (Math.random() - .5) * dag;
           await git(c, [{ t: (t0 + t1) / 2, x: x * 1.5, z: Math.max(z0, z1) + yay, yat: don / 2 }, { t: t1, x, z: z1, yat: don }], ms, 'ease-in'); c.el.remove();
         }));
       },
@@ -89,11 +123,12 @@
         if (o.koru) { // destekteki Kalkan kartı araya atlar
           const kd = doku(o.koru.id), K = koy(cisim(ks(o.koru.sv) * 1.08, ks(o.koru.sv) * .86, kd[0], kd[1], -bak), { t: 1.5, x: 70, z: 10, sx: .4, sy: .4 });
           git(A, [{ ...A.d, t: A.d.t - .12, z: A.d.z + 14 }], 190); await git(K, [{ t: 1.2, x: 40, z: 90, don: 200, at: .55 }, { t: .84, z: 6, don: 360 }], 300, 'ease-in'); K.d.don = 0;
-          const q = orta(K.el), y = document.createElement('div'); SES.cal('savus'); FX.sars(13); FX.parla(q.x, q.y, '#63b7ff', 2, 460); FX.isin(q.x, q.y, '#c8ecff'); FX.halka(q.x, q.y, '#63b7ff', 2.6, 560); FX.sac(q.x, q.y, 'bakir', 18, 160);
+          const q = orta(K.el), y = document.createElement('div'); SES.cal('savus'); durak(90); flas('#63b7ff', .45, 260); sok(K, '#63b7ff', 1.4, 560); FX.sars(13); FX.parla(q.x, q.y, '#63b7ff', 2, 460); FX.isin(q.x, q.y, '#c8ecff'); FX.halka(q.x, q.y, '#63b7ff', 2.6, 560); FX.sac(q.x, q.y, 'bakir', 18, 160);
           y.className = 'evad savus'; y.textContent = 'Savuşturdu!'; document.getElementById('fx').append(y); oyn(y, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .2 }, { transform: 'scale(1)', opacity: 1, offset: .8 }, { transform: 'scale(1)', opacity: 0 }], 1100).then(() => y.remove());
           await Promise.all([git(K, [{ t: .9, sy: .85, sx: 1.12 }, { t: .84 }], 260), git(A, [{ t: .3, z: 90, yat: -200 }, { t: 0, yat: -360 }], 480, 'ease-out')]); A.d.yat = 0;
           await dur(260); await git(K, [{ t: 1.3, x: 60, z: 60 }, { t: 1.5, x: 70, sx: 0, sy: 0 }], 300); return;
         }
+        durak(o.olur ? 130 : 80); flas(o.olur ? ren : '#fff', o.olur ? .6 : .4, o.olur ? 340 : 220); sok(D, ren, 1.6, 620); setTimeout(() => sok(D, '#ffc94d', 1.1, 520), 70);
         const p = yer(D); SES.cal(gk > 11 || o.n > 5 ? 'agir' : 'vur'); if (o.olur) setTimeout(() => SES.cal('kir', .8), 130); FX.sars(gk); FX.parla(p.x, p.y, '#fff', 1.5, 380); FX.halka(p.x, p.y, ren, 2.2, 520); FX.halka(p.x, p.y, '#ffc94d', 1.7, 460, 60);
         FX.sac(p.x, p.y, KART[o.a].soy, 16, 150); FX.sayi(p.x, p.y - 40, -o.n); if (o.kure) FX.sac(p.x, p.y, 'kalp', 10, 130);
         if (kubbe) git(kubbe, [{ t: 1.02, sx: 1.4, sy: 1.4 }, { t: 1.02, sx: 0, sy: 0 }], 300);
@@ -107,7 +142,7 @@
 
     // ---------- çıkış ----------
     git(A, [{ sy: 1.2, sx: .8 }, { sy: 0, sx: .1 }], 280); if (!o.olur) git(D, [{ sy: 0, sx: .1 }], 280);
-    isiklar.forEach(h => oyn(h, [{ opacity: 1 }, { opacity: 0 }], 250)); oyn(kunye, [{ opacity: 1 }, { opacity: 0 }], 200);
+    oyn(buyu, [{ opacity: .9 }, { opacity: 0 }], 250); isiklar.forEach(h => oyn(h, [{ opacity: 1 }, { opacity: 0 }], 250)); oyn(kunye, [{ opacity: 1 }, { opacity: 0 }], 200);
     oyn(fen, [ft(oy, 0, 0, 1), ft(dis, 160, 540, 1.3)], 420, { easing: 'ease-in' });
     await dur(200);
     oyn(kok.querySelector('.gok'), [{ opacity: 1 }, { opacity: 0 }], 420);

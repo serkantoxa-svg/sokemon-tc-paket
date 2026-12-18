@@ -52,8 +52,8 @@
   function parla(x, y, renk, buy, sure = 320) { const c = isikTopu(renk); parcacik(sure, 0, k => { const p = yavas(k), b = 200 * (.3 + (buy - .3) * p); tx.globalAlpha = 1 - p; tx.setTransform(1, 0, 0, 1, x, y); tx.drawImage(c, -b / 2, -b / 2, b, b); }); }
   function isin(x, y, renk) { parcacik(520, 0, k => { const p = yavas(k); tx.globalAlpha = 1 - p; tx.fillStyle = renk; for (let i = 0; i < 10; i++) { yer(x, y, 1, i * Math.PI / 5); tx.fillRect(34, -2.5, 120 * (.1 + 1.4 * p), 5); } }); }
   function sars(g = 5) {
-    const el = document.getElementById('meydan'); if (!el) return;
-    el.animate([0, 1, -.8, .6, -.4, .2, 0].map((k, i) => ({ transform: `translate3d(${k * g * (i % 2 ? 1 : .6)}px,${k * g}px,0) rotate(${k * g * .06}deg)` })), { duration: 330 });
+    const k3 = document.querySelector('#uc3 .kamera'), el = k3 || document.getElementById('meydan'); if (!el) return;
+    el.animate([0, 1, -.8, .6, -.4, .2, 0].map((k, i) => ({ transform: `translate3d(${k * g * (i % 2 ? 1 : .6)}px,${k * g}px,0) rotate(${k * g * .06}deg)` + (k3 ? ` scale(${(1 + Math.abs(k) * g * .005).toFixed(3)})` : '') })), { duration: 330 });
     if (navigator.vibrate) try { navigator.vibrate(Math.min(60, g * 5)); } catch (e) { }
   }
   function sayi(x, y, n, iyi) {
