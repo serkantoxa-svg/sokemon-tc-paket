@@ -30,7 +30,7 @@
     emici: n => `Can Emici: her saldırısında sana ${n} can verir.`,
     dondur: () => 'Dondurucu: vurduğu kart kırılmazsa 1 güç kaybeder.',
     av: () => 'Avcı: rakip kartı kırınca +2 güç kazanır.',
-    ajan: () => 'Gizli El: destekteyken her turunun başında kartından tabancalı bir el uzanır, rakibin rastgele bir destek kartını vurup kesin kırar.'
+    ajan: () => 'Gizli El: desteğe girince ve destekteyken her turunun başında kartından tabancalı bir el uzanır, rakibin rastgele bir destek kartını vurup kesin kırar.'
   };
   // ad, soy, nadirlik(1-3), bedel, güç, can, yetenek, değer
   const K = [

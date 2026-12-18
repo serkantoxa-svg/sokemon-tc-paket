@@ -249,6 +249,19 @@
     hk.style.opacity = 0; SES.cal('tik', .5); await bekle(260);
     await oyn(car, [p(dur), p(dur + (sol ? -6 : 6)), p(git)], { duration: 1000, easing: 'ease-in' }); car.remove();
   }
+  async function gizliBos(ky) { // vuracak destek kartı yok: el uzanır, tabancayla etrafa bakınır, geri döner
+    const { bekle, oyn } = FX, ns = 'http://www.w3.org/2000/svg', ka = ky.getBoundingClientRect(), m = $('#meydan').getBoundingClientRect(), sag = ka.left + ka.width / 2 >= m.left + m.width / 2, yon = ka.top > m.top + m.height / 2 ? -1 : 1;
+    const kx = sag ? Math.min(innerWidth - 10, m.right - 4) : Math.max(10, m.left + 4), P0 = { x: sag ? ka.right - 6 : ka.left + 6, y: ka.top + ka.height * .55 }, P1 = { x: kx, y: P0.y }, P2 = { x: kx, y: P0.y + yon * 110 };
+    const L1 = Math.abs(P1.x - P0.x), L = L1 + 110, a1 = sag ? 0 : 180, a2 = yon < 0 ? -90 : 90, t1 = L1 / L, ms = 380 + L * .9, poz = (p, a) => ({ transform: `translate(${p.x}px,${p.y}px) rotate(${a}deg)` });
+    bilgi = '<span><b>Bay Kare</b>\'nin eli vuracak destek kartı bulamadı.</span>'; yaz('#bilgi', bilgi);
+    const sv = document.createElementNS(ns, 'svg'); sv.setAttribute('class', 'gizlisvg'); sv.innerHTML = `<path d="M${P0.x} ${P0.y}H${P1.x}V${P2.y}" fill="none" stroke="#fff8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M${P0.x} ${P0.y}H${P1.x}V${P2.y}" fill="none" stroke="#141414" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g>${TABANCA}</g>`; $('#fx').append(sv);
+    const kol = [...sv.querySelectorAll('path')].slice(0, 2), el = sv.querySelector('g'); kol.forEach(k => { k.style.strokeDasharray = L; k.style.strokeDashoffset = L; });
+    SES.cal('tut', .6);
+    await Promise.all([...kol.map(k => oyn(k, [{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: ms, easing: 'linear' })), oyn(el, [poz(P0, a1), { ...poz(P1, a1), offset: t1 * .92 }, { ...poz(P1, a2), offset: Math.min(.99, t1 + .04) }, poz(P2, a2)], { duration: ms, easing: 'linear' })]);
+    await oyn(el, [poz(P2, a2), poz(P2, a2 - 45), poz(P2, a2 + 45), poz(P2, a2)], { duration: 1100, easing: 'ease-in-out' }); await bekle(150);
+    await Promise.all([...kol.map(k => oyn(k, [{ strokeDashoffset: 0 }, { strokeDashoffset: L }], { duration: ms * .7, easing: 'ease-in' })), oyn(el, [poz(P2, a2), { ...poz(P1, a2), offset: 1 - t1 }, { ...poz(P1, a1), offset: Math.min(.99, 1 - t1 + .04) }, poz(P0, a1)], { duration: ms * .7, easing: 'ease-in' })]);
+    sv.remove(); await bekle(120);
+  }
   async function gizliEl(ky, hy, e) { // kartın yanından bir kol çıkar, masanın kenarından uzanır, tabancayla rakibin destek kartını vurur
     const { orta, bekle, oyn } = FX, ns = 'http://www.w3.org/2000/svg', ka = ky.getBoundingClientRect(), hb = hy.getBoundingClientRect(), m = $('#meydan').getBoundingClientRect();
     const sag = ka.left + ka.width / 2 >= m.left + m.width / 2, kx = sag ? Math.min(innerWidth - 10, m.right - 4) : Math.max(10, m.left + 4), yon = hb.top < ka.top ? -1 : 1;
@@ -370,7 +383,7 @@
         if (e.t === 'degis') is.push(FX.kay(yerEl(e.p, e.y).firstElementChild, b, 380));
         await Promise.all(is); FX.halka(b.x, b.y, '#ffc94d', 1.5); FX.sars(4);
       } else if (e.t === 'gizliel') { // Bay Kare'nin kartından tabancalı bir el uzanır, rakibin destek kartını vurur
-        uc = -1; await gizliEl(yerEl(e.p, e.y), yerEl(1 - e.p, e.a), e); if (m !== nesil) return;
+        uc = -1; await (e.a < 0 ? gizliBos(yerEl(e.p, e.y)) : gizliEl(yerEl(e.p, e.y), yerEl(1 - e.p, e.a), e)); if (m !== nesil) return;
       } else if (e.t === 'kivilcim') {
         const a = orta(yerEl(e.p, e.y)), hv = yerEl(1 - e.p, 0), h = orta(hv.querySelector('.kart') ? hv : $('#c' + (1 - e.p)));
         await Promise.all([0, 1, 2, 3].map(i => bekle(i * 70).then(() => FX.mermi(a, h, '#ffb13c', 300, 1.2)))); FX.sac(h.x, h.y, 'bakir', 12, 110);

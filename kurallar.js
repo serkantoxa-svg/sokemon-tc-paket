@@ -32,13 +32,15 @@
     o.ust = Math.min(AKCE, o.ust + 1); o.akce = o.ust + (o.hediye || 0); o.hediye = 0;
     o.saha.forEach(v => { if (v) v.savun = false; });
     ol(G, 'tur', { p: G.sira }); cek(G, G.sira);
-    o.saha.forEach((v, y) => { // Gizli El: destekteki Bay Kare'nin tabancalı eli rakibin bir destek kartını vurur
-      if (!v || !y || KART[v.id].yet !== 'ajan' || G.biten !== null) return;
-      const s = G.o[1 - G.sira].saha, h = [1, 2, 3].filter(a => s[a]); if (!h.length) return;
-      const a = h[Math.random() * h.length | 0], id = s[a].id; s[a] = null; // vurduğu kart kesin kırılır
-      ol(G, 'gizliel', { p: G.sira, y, a, id, olur: true });
-    });
+    o.saha.forEach((v, y) => gizliEl(G, G.sira, y));
     if (G.biten === null && !o.kure && (G.ogr ? !G.sira && o.ust === G.ogr : Math.random() < KURE_SANS)) { o.kure = 1; ol(G, 'kure', { p: G.sira }); }
+  }
+  function gizliEl(G, p, y) { // Gizli El: destekteki Bay Kare'nin tabancalı eli rakibin bir destek kartını kesin kırar
+    const v = G.o[p].saha[y]; if (!v || !y || KART[v.id].yet !== 'ajan' || G.biten !== null) return;
+    const s = G.o[1 - p].saha, h = [1, 2, 3].filter(a => s[a]);
+    if (!h.length) { ol(G, 'gizliel', { p, y, a: -1 }); return; } // vuracak kart yok: el bakınıp geri döner
+    const a = h[Math.random() * h.length | 0], id = s[a].id; s[a] = null;
+    ol(G, 'gizliel', { p, y, a, id, olur: true });
   }
   // Öncünün gücü: kendi gücü + aynı soydan her destek için 1.
   function guc(G, p, y = 0) {
@@ -94,6 +96,7 @@
     if (k.yet === 'bereket') { o.akce += k.n; ol(G, 'bereket', { p, y, n: k.n }); }
     if (k.yet === 'cek') for (let a = 0; a < k.n; a++) cek(G, p);
     if (k.yet === 'cosku') { o.saha.forEach((v, a) => { if (v && a !== y) v.guc++; }); ol(G, 'cosku', { p, y }); }
+    if (k.yet === 'ajan' && y > 0) gizliEl(G, p, y); // desteğe girer girmez de ateş eder
     return true;
   }
   const degisir = (G, p, y) => G.biten === null && G.sira === p && !G.degisti && y > 0 && !!G.o[p].saha[y] && !!G.o[p].saha[0];
