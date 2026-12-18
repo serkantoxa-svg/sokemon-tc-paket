@@ -29,7 +29,7 @@
       ws.onclose = () => { clearInterval(nabiz); if (kapali) return; durum(false); setTimeout(bag, bekleme); bekleme = Math.min(8000, bekleme * 1.7); };
     };
     bag();
-    return { yolla(k, v) { if (ws && ws.readyState === 1) { const b = metin(k), d = enc.encode(JSON.stringify(v)), t = new Uint8Array(b.length + d.length); t.set(b); t.set(d, b.length); ws.send(paket(0x30, t)); } }, kapat() { kapali = true; clearInterval(nabiz); if (ws) ws.close(); } };
+    return { yolla(k, v, kalici) { if (ws && ws.readyState === 1) { const b = metin(k), d = enc.encode(JSON.stringify(v)), t = new Uint8Array(b.length + d.length); t.set(b); t.set(d, b.length); ws.send(paket(kalici ? 0x31 : 0x30, t)); } }, kapat() { kapali = true; clearInterval(nabiz); if (ws) ws.close(); } };
   }
   // ---- gelen veriyi denetle: yalnızca bilinen kartlar ve makul sayılar geçer ----
   const say = (x, a, b) => { x = Math.round(+x); return x >= a && x <= b ? x : a; };
@@ -75,5 +75,16 @@
   // Oda kuran, önce hangi aktarıcıya ulaşabiliyorsa onu seçer; kodun ilk harfi aktarıcıyı söyler.
   const dene = k => new Promise((ok, yok) => { const w = new WebSocket(SUNUCU[k], 'mqtt'), z = setTimeout(() => { w.close(); yok(); }, 7000); w.onopen = () => { clearTimeout(z); w.close(); ok(k); }; w.onerror = () => { clearTimeout(z); yok(); }; });
   async function kur(haber) { let k; try { k = await dene('E'); } catch (e) { k = await dene('H'); } return oturum(k + rast(6), true, haber); }
-  g.ONLINE = { kur, katil: (kod, haber) => oturum(kod, false, haber), kodMu: k => /^[EH][A-Z2-9]{6}$/.test(k), paketle, coz, desteMi };
+  // ---- profil: arkadaş kodu konusuna kalıcı (retain) ileti olarak yazılır; kodu bilen okuyabilir ----
+  const profKonu = k => `tilsimdestesi/v1/profil/${k}`;
+  const temizP = v => v && typeof v === 'object' && typeof v.ad === 'string' ? { ad: v.ad.replace(/[<>&"'`]/g, '').slice(0, 14) || 'Yolcu', simge: kartMi(v.simge) ? v.simge : 'yumak', vitrin: Array.isArray(v.vitrin) ? v.vitrin.filter(kartMi).slice(0, 3) : [], kart: say(v.kart, 0, 5000), galip: say(v.galip, 0, 1e6), rozet: say(v.rozet, 0, 500), ser: say(v.ser, 0, 500), altin: say(v.altin, 0, 5000) } : null;
+  function profilYayinla(kod, v) {
+    Object.values(SUNUCU).forEach(url => { let h = null; const z = setTimeout(() => h && h.kapat(), 10000); h = mqtt(url, profKonu(kod) + '/yok', () => { }, ok => { if (ok && h) { h.yolla(profKonu(kod), v, true); setTimeout(() => { clearTimeout(z); h.kapat(); }, 1200); } }); });
+  }
+  const profilAl = kod => new Promise(ok => {
+    const hs = []; let bitti = false; const son = v => { if (bitti) return; bitti = true; hs.forEach(h => h.kapat()); ok(v); };
+    setTimeout(() => son(null), 9000); Object.values(SUNUCU).forEach(url => hs.push(mqtt(url, profKonu(kod), v => { const p = temizP(v); if (p) son(p); }, () => { })));
+  });
+  const arkKodMu = k => /^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(k), arkKodUret = () => rast(4) + '-' + rast(4);
+  g.ONLINE = { profilYayinla, profilAl, arkKodMu, arkKodUret, kur, katil: (kod, haber) => oturum(kod, false, haber), kodMu: k => /^[EH][A-Z2-9]{6}$/.test(k), paketle, coz, desteMi };
 })(this);

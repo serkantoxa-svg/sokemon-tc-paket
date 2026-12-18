@@ -16,7 +16,7 @@
       }
     } } catch (e) { }
   if (!kayitlar.length) D.yeni = 1; // ilk açılışta öğretici sunulur
-  D.evrim = 1; D.st = D.st || {}; D.altin = D.altin || {}; D.efsane = D.efsane || 0;
+  D.evrim = 1; D.prof = D.prof || { simge: 'yumak', vitrin: [] }; D.ark = D.ark || []; D.st = D.st || {}; D.altin = D.altin || {}; D.efsane = D.efsane || 0;
   if (!D.hKare) { D.hKare = 1; D.kol.baykare = (D.kol.baykare || 0) + 1; setTimeout(() => tost('Hediye: Bay Kare koleksiyonuna eklendi!'), 1800); } // oyuncunun kendi çizdiği kart
   const art = (k, n = 1) => { D.st[k] = (D.st[k] || 0) + n; };
   const kaydet = () => {
@@ -117,6 +117,15 @@
       ic = ust1('Serüven') + `<p class="ipucu">Yeryüzünden Öte Âlem’e, oradan denizin dibine uzanan uzun bir yolculuk. Her bölümü kazanınca yeni bir kart ve akçe kazanırsın. Bitirdiğin bölümleri yeniden oynayabilirsin.</p>
       ${kitap.map(x => { const ac = x.l[0].i <= ser; return `<h2 class="kitap${ac ? '' : ' kilit'}">${x.ad}</h2><p class="ipucu">${ac ? x.not : 'Önce bir önceki kitabı bitir.'}</p>${ac ? x.l.map(({ b, i }) => { const bit = i < ser, simdi = i === ser; return `<button class="rakip bolum${simdi ? ' simdi' : ''}" data-a="bolum" data-i="${i}" ${i > ser ? 'disabled' : ''}>${i > ser ? '<span class="kilitk" aria-hidden="true">🔒</span>' : svg(KISI_RESIM(b))}<span><b>${i + 1}. ${b.ad}</b><small>${b.bolge}${bit ? ' · bitti' : simdi ? ' · sıradaki' : ''}</small></span><span>${bit ? '✓' : simdi ? '▶' : ''}</span></button>`; }).join('') : ''}`; }).join('')}
       ${ser >= BOLUM.length ? '<p class="ipucu" style="text-align:center">Bütün bölümleri bitirdin. Dördüncü Kitap yakında!</p>' : ''}`;
+    } else if (sayfa === 'profil') {
+      benimKod(); profilYay(); const p = benimProf();
+      ic = ust1('Profil') + `<div class="profkart"><button class="profsimge" data-a="simgesec" aria-label="Simgeni değiştir"><img src="r-s-${p.simge}.webp" alt=""></button><div><b>${benAd()}</b> <button class="adbtn" data-a="adim" aria-label="Takma adını değiştir">✎</button><small>Arkadaş kodun: <b class="arkkod">${D.kod}</b></small><button class="ikinci kucuk" data-a="kodpaylas">Kodumu paylaş</button></div></div>
+      ${profIstat(p)}
+      <h2>Vitrinim</h2><p class="ipucu">En sevdiğin üç kartı burada sergile. Arkadaşların profiline bakınca bunları görür. Değiştirmek için bir yere dokun.</p>
+      <div class="vitrin profvitrin">${[0, 1, 2].map(i => p.vitrin[i] ? kart(p.vitrin[i], { tag: 'button', altin: D.altin[p.vitrin[i]] > 0, at: `data-a="vitrinsec" data-i="${i}"` }) : `<button class="bosyer" data-a="vitrinsec" data-i="${i}">+</button>`).join('')}</div>
+      <h2>Arkadaşlarım ${D.ark.length ? `(${D.ark.length})` : ''}</h2><button class="ana" data-a="arkekle">Arkadaş ekle</button>
+      ${D.ark.length ? D.ark.map((f, i) => `<button class="rakip" data-a="arkbak" data-i="${i}">${svg(f.simge)}<span><b>${temiz(f.ad)}</b><small>${f.kart} kart · ${f.galip} galibiyet</small></span><span>Bak</span></button>`).join('') : '<p class="ipucu">Henüz arkadaşın yok. Arkadaşından kodunu iste ve ekle.</p>'}
+      <p class="ipucu">Profilin (takma adın, vitrinin ve sayıların), kodunu bilen herkese görünür. Başka bir bilgi gönderilmez.</p><h2>Sürüm</h2><p class="ipucu">Sokemon 1.${window.SURUM_NO || 0}</p><button class="ikinci" data-a="gunceldenetle">Güncelleme var mı?</button>`;
     } else if (sayfa === 'paket') {
       const bedava = D.gun !== bugun();
       ic = ust1('Paketler') + `<div class="vitrin" style="margin:44px 0">${['avize', 'hali', 'firin'].map(i => kart(i, { tag: 'div' })).join('')}</div>
@@ -132,7 +141,7 @@
       <div class="izgara" id="kol">${(kalan = KARTLAR.slice().sort((a, b) => Object.keys(SOY).indexOf(a.soy) - Object.keys(SOY).indexOf(b.soy) || a.bedel - b.bedel).map(k => kart(k.id, { altin: D.altin[k.id] > 0, cls: D.kol[k.id] || D.altin[k.id] ? '' : 'yok', at: `data-a="incele" data-i="${k.id}"`, ek: D.kol[k.id] || D.altin[k.id] ? `<span class="adet">×${D.kol[k.id] || 0}${D.altin[k.id] ? ` · ${D.altin[k.id]} altın` : ''}</span>` : '' }))).splice(0, 8).join('')}</div>`;
     }
     const eski = $('.kay'), kay = eski && eski.dataset.s === sayfa ? eski.scrollTop : 0;
-    app.innerHTML = `<div class="sayfa"><div class="kay" data-s="${sayfa}">${ic}</div><nav class="alt">${[['duello', 'Düello'], ['seruven', 'Serüven'], ['paket', 'Paketler'], ['kartlar', 'Kartlar']].map(([a, b]) => `<button class="${a === sayfa ? 'sec' : ''}" data-a="git" data-i="${a}">${b}${a === 'duello' && hazirGorev() ? `<span class="nokta" aria-label="Alınacak ödül var">${hazirGorev()}</span>` : ''}</button>`).join('')}</nav></div>`;
+    app.innerHTML = `<div class="sayfa"><div class="kay" data-s="${sayfa}">${ic}</div><nav class="alt">${[['duello', 'Düello'], ['seruven', 'Serüven'], ['paket', 'Paketler'], ['kartlar', 'Kartlar'], ['profil', 'Profil']].map(([a, b]) => `<button class="${a === sayfa ? 'sec' : ''}" data-a="git" data-i="${a}">${b}${a === 'duello' && hazirGorev() ? `<span class="nokta" aria-label="Alınacak ödül var">${hazirGorev()}</span>` : ''}</button>`).join('')}</nav></div>`;
     const kol = $('#kol'), ekle = () => { if (!kol || !kol.isConnected || !kalan.length) return; kol.insertAdjacentHTML('beforeend', kalan.splice(0, 12).join('')); if (kalan.length) requestAnimationFrame(ekle); };
     if (kol && kay) { kol.insertAdjacentHTML('beforeend', kalan.splice(0).join('')); } else requestAnimationFrame(ekle);
     $('.kay').scrollTop = kay;
@@ -277,6 +286,40 @@
     await oyn(car, [p(dur), p(dur + (sol ? -6 : 6)), p(git)], { duration: 1000, easing: 'ease-in' }); car.remove();
   }
   const CEKET = '<svg class="ceket" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 38L6 14Q8 8 15 6L20 16 25 6Q32 8 34 14L36 38Z" fill="#1b1b22" stroke="#000" stroke-width="1.2"/><path d="M15 6L20 16 25 6 22 5 20 9 18 5Z" fill="#fff"/><path d="M19 9H21L22 20 20 23 18 20Z" fill="#d2202c"/><path d="M15 6L18 22 14 18 12 12ZM25 6L22 22 26 18 28 12Z" fill="#2c2c36"/></svg>';
+  // ---------- profil ve arkadaşlar ----------
+  // ---------- online güncelleme: sitede daha yeni bir sürüm varsa haber verir ----------
+  const SITE = 'https://serkantoxa-svg.github.io/sokemon-tc-paket/';
+  async function guncelDenetle(elle) {
+    let no = 0; try { const r = await fetch(SITE + 'surum.json?' + Date.now(), { cache: 'no-store' }); no = +(await r.json()).no || 0; } catch (e) { if (elle) tost('İnternete bağlanılamadı.'); return; }
+    if (!TEL) { if (elle) tost('Bu sürüm kendiliğinden güncellenir.'); return; }
+    if (no > (window.SURUM_NO || 0)) ust.innerHTML = `<h1>Yeni güncelleme var!</h1>${kart('baykare', { tag: 'div', cls: 'buyuk' })}<p>Sokemon 1.${no} çıktı. Senin sürümün 1.${window.SURUM_NO || 0}.<br>İndirip kurunca kartların ve ilerlemen yerinde kalır.</p><div class="dizi"><button class="ikinci" data-a="kapat">Sonra</button><button class="ana" data-a="guncelindir">İndir ve kur</button></div>`;
+    else if (elle) tost('En yeni sürümü kullanıyorsun.');
+  }
+  setTimeout(() => { if (!G) guncelDenetle(false); }, 4000);
+  const benimKod = () => { if (!D.kod) { D.kod = ONLINE.arkKodUret(); kaydet(); } return D.kod; };
+  const benimProf = () => ({ ad: benAd(), simge: D.kol[D.prof.simge] || D.altin[D.prof.simge] ? D.prof.simge : 'yumak', vitrin: D.prof.vitrin.filter(id => KART[id] && (D.kol[id] || D.altin[id])), kart: KARTLAR.filter(k => D.kol[k.id] || D.altin[k.id]).length, galip: D.galip || 0, rozet: Object.keys(D.rozet || {}).length, ser: D.ser || 0, altin: Object.values(D.altin).filter(n => n > 0).length });
+  let sonYayin = '';
+  const profilYay = () => { const p = JSON.stringify(benimProf()); if (p === sonYayin) return; sonYayin = p; try { ONLINE.profilYayinla(benimKod(), JSON.parse(p)); } catch (e) { } };
+  const profIstat = p => `<div class="profistat">${[['Kart', `${p.kart}/${KARTLAR.length}`], ['Galibiyet', p.galip], ['Rozet', `${p.rozet}/${ROZET.length}`], ['Serüven', `${p.ser}/${BOLUM.length}`], ['Altın kart', p.altin]].map(([b, v]) => `<span><b>${v}</b><small>${b}</small></span>`).join('')}</div>`;
+  const kartSecici = (baslik, hedef) => { const l = KARTLAR.filter(k => D.kol[k.id] || D.altin[k.id]); ust.innerHTML = `<h1>${baslik}</h1><div class="izgara secici">${l.map(k => kart(k.id, { tag: 'button', altin: D.altin[k.id] > 0, at: `data-a="${hedef}" data-i="${k.id}"` })).join('')}</div><div class="dizi">${hedef === 'vitrinkoy' ? '<button class="ikinci" data-a="vitrinbos">Bu yeri boşalt</button>' : ''}<button class="ana" data-a="kapat">Vazgeç</button></div>`; };
+  let vitrinYer = 0;
+  const arkSor = (hata = '') => ust.innerHTML = `<h1>Arkadaş ekle</h1><form id="arkform" class="katil"><label for="arkgir">Arkadaşının kodu (örneğin ABCD-EFGH)</label><input id="arkgir" class="adgir" maxlength="9" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="ABCD-EFGH">${hata ? `<p class="ipucu" style="color:#ff8a8a">${hata}</p>` : ''}<button class="ana" type="submit">Ekle</button></form><button class="ikinci" data-a="kapat">Vazgeç</button>`;
+  async function arkEkle(k) {
+    k = k.toUpperCase().replace(/[^A-Z0-9]/g, ''); k = k.slice(0, 4) + '-' + k.slice(4, 8);
+    if (!ONLINE.arkKodMu(k)) { arkSor('Kod 8 harf ve rakamdan oluşur.'); return; } if (k === benimKod()) { arkSor('Bu senin kendi kodun.'); return; }
+    if (D.ark.some(f => f.kod === k)) { arkSor('Bu arkadaş zaten listende.'); return; }
+    ust.innerHTML = '<h1>Aranıyor...</h1><p>Arkadaşının profili bulunuyor. İnternete bağlı olmalısın.</p>'; const p = await ONLINE.profilAl(k);
+    if (!p) { arkSor('Bu koda ait profil bulunamadı. Arkadaşın oyunda bir kez Profil sayfasını açmış olmalı.'); return; }
+    D.ark.push({ kod: k, ...p }); kaydet(); SES.cal('kazan'); arkGoster(D.ark.length - 1, p); ciz();
+  }
+  function arkGoster(i, p) {
+    const f = D.ark[i]; if (!f) return; p = p || f;
+    ust.innerHTML = `<div class="profkart"><span class="profsimge"><img src="r-s-${p.simge}.webp" alt=""></span><div><b>${temiz(p.ad)}</b><small>Kod: ${f.kod}</small></div></div>${profIstat(p)}<h2>Vitrini</h2><div class="vitrin profvitrin">${p.vitrin.length ? p.vitrin.map(id => kart(id, { tag: 'div' })).join('') : '<p class="ipucu">Vitrini boş.</p>'}</div><div class="dizi"><button class="ikinci" data-a="arksil" data-i="${i}">Arkadaşlıktan çıkar</button><button class="ana" data-a="kapat">Kapat</button></div>`;
+  }
+  async function arkBak(i) {
+    const f = D.ark[i]; if (!f) return; arkGoster(i); const p = await ONLINE.profilAl(f.kod); if (!p || D.ark[i] !== f) return;
+    Object.assign(f, p); kaydet(); if (ust.innerHTML.includes(f.kod)) arkGoster(i); if (sayfa === 'profil') ciz();
+  }
   async function kareVeda(on, p) { // "Demek buraya kadardı..." der, ajanlarına veda eder, yürüyüp gider
     const { orta, bekle } = FX, el = on.firstElementChild, h = orta(on), fx = $('#fx'); if (!el) return; SES.sahne(null);
     const bal = t => { const b = document.createElement('div'); b.className = 'vedaBalon'; b.textContent = t; b.style.cssText = `left:${h.x}px;top:${h.y - on.offsetHeight * .55}px`; fx.append(b); const w = b.offsetWidth / 2 + 6; b.style.left = Math.max(w, Math.min(innerWidth - w, h.x)) + 'px'; return FX.oyn(b, [{ opacity: 0, transform: 'translate(-50%,-100%) scale(.5)' }, { opacity: 1, transform: 'translate(-50%,-100%) scale(1)' }], { duration: 220, fill: 'forwards' }).then(() => b); };
@@ -567,7 +610,8 @@
 
   function sahneHazirla(g2, mac) { nesil++; mesgul = false; $('#fx').innerHTML = ''; app.innerHTML = ''; G = g2; G.olay = []; D.mac = { ...mac, G }; history.pushState({ s: 1 }, ''); }
   document.addEventListener('submit', e => {
-    e.preventDefault(); if (e.target.id === 'katilform') odaKatil($('#kod').value.trim().toUpperCase());
+    e.preventDefault(); if (e.target.id === 'arkform') arkEkle($('#arkgir').value);
+    if (e.target.id === 'katilform') odaKatil($('#kod').value.trim().toUpperCase());
     if (e.target.id === 'adform') { const v = temiz($('#adgir').value); if (!v) { $('#adgir').focus(); return; } const s = e.target.dataset.s; D.ad = v; kaydet(); kapat(); ciz(); tost(`Merhaba, ${v}!`); if (s === 'ogr') ogrSor(); }
   });
 
@@ -823,6 +867,12 @@
       adim() { adSor(); },
       bolum() { kapat(); bolumAc(n); }, ileri() { if (!K) return; K.n++; konus(); }, serbasla() { if (K) serBasla(); },
       serkapat() { K = null; kapat(); if (history.state && history.state.s === 4) history.back(); },
+      simgesec() { kartSecici('Simgeni seç', 'simgekoy'); }, simgekoy() { D.prof.simge = i; kaydet(); kapat(); ciz(); },
+      vitrinsec() { vitrinYer = +i; kartSecici('Vitrine kart seç', 'vitrinkoy'); }, vitrinkoy() { const v = D.prof.vitrin.slice(0, 3); while (v.length < vitrinYer) v.push(null); v[vitrinYer] = i; D.prof.vitrin = v.filter(Boolean).filter((x, j, l) => l.indexOf(x) === j); kaydet(); kapat(); ciz(); },
+      vitrinbos() { D.prof.vitrin.splice(vitrinYer, 1); kaydet(); kapat(); ciz(); },
+      kodpaylas() { const t = `Sokemon'da arkadaş olalım! Arkadaş kodum: ${benimKod()}`; if (TEL) TEL.yaziPaylas(t); else if (navigator.share) navigator.share({ text: t }).catch(() => { }); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => tost('Kodun kopyalandı.')); },
+      guncelindir() { if (TEL && TEL.guncellemeIndir) TEL.guncellemeIndir(); kapat(); tost('İndirme başladı. Bitince dosyaya dokunup kur.'); }, gunceldenetle() { guncelDenetle(true); },
+      arkekle() { arkSor(); }, arkbak() { arkBak(+i); }, arksil() { D.ark.splice(+i, 1); kaydet(); kapat(); ciz(); },
       rehbergeri() { rehber(Math.max(0, +ust.dataset.r - 1)); }, rehberileri() { const i = +ust.dataset.r + 1; if (i < REHBER.length) rehber(i); else if (rehberSon) { const f = rehberSon; rehberSon = null; f(); } else kapat(); },
       ogren: ogrBasla, ogratla() { D.yeni = 0; kaydet(); kapat(); },
       sifirla() { ust.innerHTML = `<h1>Hesap sıfırlansın mı?</h1><p>Kartların, akçelerin, desten ve görevlerin baştan başlar.<br><br>Şimdiki hesabın yedekte kalır. Ana sayfadaki “Eski hesaba dön” ile geri alabilirsin.${D.yedek ? ' Yedekteki daha eski hesap ise silinir.' : ''}</p><div class="dizi"><button class="ana" data-a="kapat">Vazgeç</button><button class="ikinci" data-a="sifirlaevet">Evet, sıfırla</button></div>`; },
