@@ -31,6 +31,7 @@
   }
   // Soy başına farklı parçacık: kıvılcım, cam kırığı, iplik halkası, toprak.
   const SEKIL = {
+    kum() { tx.fillStyle = '#e8c890'; for (const [x, y, r] of [[0, 0, 3], [5, 3, 2], [-4, 4, 1.6]]) { tx.beginPath(); tx.arc(x, y, r, 0, 7); tx.fill(); } }, // kum taneleri
     gok() { tx.fillStyle = '#ffe66a'; tx.beginPath(); tx.moveTo(2, -8); tx.lineTo(-4, 1); tx.lineTo(0, 1); tx.lineTo(-2, 8); tx.lineTo(4, -1); tx.lineTo(0, -1); tx.fill(); }, // şimşek
     derin() { tx.strokeStyle = '#a0ffe0'; tx.lineWidth = 2; tx.beginPath(); tx.arc(0, 0, 5, 0, 7); tx.stroke(); }, // kabarcık
     ote() { tx.fillStyle = '#e9a6ff'; tx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 2.4 : 7, a = i * Math.PI / 5; tx.lineTo(Math.sin(a) * r, -Math.cos(a) * r); } tx.fill(); }, // mor yıldız
