@@ -175,7 +175,34 @@
       <p>Destende ${D.deste.length} kart var. Kartlar sayfasından düzenleyebilirsin.</p><div class="dizi">${mac === undefined ? '' : `<button class="ana" data-a="mac" data-i="${mac}">Yeni düello</button>`}<button class="${mac === undefined ? 'ana' : 'ikinci'}" data-a="kapat">Tamam</button></div>`;
     ciz();
   }
-  const nasil = () => ust.innerHTML = `<h1>Nasıl oynanır?</h1><p style="text-align:left">Rakibin canını 15'ten 0'a indiren kazanır.<br><br><b>Kart koy:</b> Kartı tut, masaya sürükle ve bırak. Sarı sayı akçe bedelidir.<br><br><b>Evrim:</b> Aynı kartı üst üste koy: önce Dev, sonra Mega olur. Her evrimde gücü iki katına çıkar, canı artar.<br><br><b>Öncü:</b> Öndeki kart dövüşür. Turun sonunda <b>Saldır</b> ya da <b>Savun</b> seç. Savunan öncü yarım hasar alır. Yeni koyduğun kart da aynı tur saldırabilir.<br><br><b>Savuşturma:</b> Destekteki bir Kalkan kartı, öncüne gelen ölümcül darbeyi yüzde 50 şansla savuşturur.<br><br><b>Güç küresi:</b> Her turunda yüzde 10 ihtimalle gelir. Bir karta sürükle, +2 güç ve +2 can verir.<br><br><b>Destek:</b> Arkadaki üç kart korunur. Öncüyle aynı renkten her destek ona +1 güç verir.<br><br><b>Kırılma:</b> Öncün kırılırsa bedeli kadar can kaybedersin ve sıradaki destek öne geçer. Önün boşsa hasar doğrudan sana gelir.<br><br><b>Takas:</b> Arkadaşınla aynı odaya girip birer kart seçin. İkiniz de onaylayınca kartlar yer değiştirir.<br><br><b>Değişim:</b> Turda bir kez bir desteği öncünün üstüne sürükleyip yerlerini değiştirebilirsin.</p><button class="ana" data-a="kapat">Anladım</button>`;
+  // ---------- rehber: oyunun her şeyini sayfa sayfa anlatır (öğreticinin sonunda ve "Nasıl oynanır?" düğmesinde) ----------
+  const REHBER = [
+    ['Amaç', 'yumak', 'Rakibin canını <b>15</b>’ten <b>0</b>’a indiren kazanır. Kalp, canını gösterir.'],
+    ['Akçe', 'kumbara', 'Kartın köşesindeki sarı sayı, onu oynamanın <b>akçe bedelidir</b>. Her turun başında <b>5 akçe</b> gelir. Harcamadığın akçe silinmez, sonraki tura kalır. En fazla 30 akçe birikir.'],
+    ['Kart koymak', 'cezve', 'Kartı elinden tut, masaya sürükle ve bırak. Öndeki yere <b>Öncü</b>, arkadaki üç yere <b>Destek</b> denir.'],
+    ['Öncü', 'kurt', 'Öncü dövüşen karttır. Turunu bitirirken <b>Saldır</b> ya da <b>Savun</b> seç. Savunan öncü yarım hasar alır. Yeni koyduğun kart aynı tur saldırabilir.'],
+    ['Destek', 'makara', 'Arkadaki kartlar korunur. Öncüyle <b>aynı renkten</b> her destek ona +1 güç verir. Turda bir kez bir desteği öncünün üstüne sürükleyip yerlerini değiştirebilirsin.'],
+    ['Kırılma', 'tepsi', 'Öncün kırılırsa kartın bedeli kadar can kaybedersin ve sıradaki destek öne geçer. Önün boşsa hasar doğrudan canına gider.'],
+    ['Evrim', 'yumak', 'Aynı kartı masadakinin <b>üstüne</b> bırak: önce <b>Dev</b>, sonra <b>Mega</b> olur. Her evrimde gücü iki katına çıkar, canı artar.'],
+    ['Yetenekler', 'asena', 'Kartın altında yeteneği yazar: Çevik, Kalkan, Zehir, Diken, Şifa, Öfke ve daha fazlası. Elindeki bir karta dokunursan ne yaptığı alttaki yazıda çıkar.'],
+    ['Savuşturma', 'tepsi', 'Destekteki bir <b>Kalkan</b> kartı, öncüne gelen ölümcül darbeyi yüzde 50 şansla savuşturur. Ama darbe kalkanın kendi canından gider, canı biterse kırılır.'],
+    ['Güç küresi', 'semaver', 'Her turunda yüzde 10 ihtimalle bir küre gelir. Bir kartın üstüne sürükle: +2 güç, +2 can verir.'],
+    ['Ultra Mega', 'evren', 'Her pakette yüzde 1 şansla <b>Ultra Mega</b> çıkar. Her birinin kendi müziği, hikâyesi ve özel gücü var. Bay Kare ise paketten çıkınca seninle konuşur.'],
+    ['Düello', 'kartal', '<b>Düello</b> sayfasında rakibini seçersin. Orada ayrıca <b>günün görevleri</b>, 60 akçelik <b>turnuva</b> (art arda dört rakip), <b>haftanın özel rakibi</b> ve <b>rozetler</b> var.'],
+    ['Serüven', 'dusbocek', '<b>Serüven</b> sekmesi hikâye modudur: Yeryüzü, Öte Âlem ve Derin Deniz kitapları. Her bölümde karakterlerle konuşur, sonra düello yaparsın. İlk kazanışta kart ve akçe alırsın.'],
+    ['Paketler', 'fener', '<b>Paketler</b> sayfasında her soyun kendi paketi 150 akçe. Son iki kartı kesin Nadide çıkan <b>Efsane Paketi</b> 400 akçe.'],
+    ['Kartlar ve deste', 'ayna', '<b>Kartlar</b> sayfasında koleksiyonunu görür, desteni kurarsın. Deste 12 ile 20 kart arası olur. Aynı karttan en çok 3, Ultra Mega’dan 1 tane konur.'],
+    ['Birleştirme', 'boncuk', 'Fazla kartlar birikir. Bir kartın <b>5 fazla kopyası</b> birleşince <b>altın kart</b> olur. Ultra Mega’da 3 kopya yeter.'],
+    ['Arkadaşlarınla', 'bork', '<b>Online düello</b> ile arkadaşınla oynarsın. <b>Kart takası</b> ile birer kart seçip değiştirirsiniz. İkinizin de oyunu aynı sürümde olmalı.'],
+    ['Hazırsın!', 'baykare', 'Takma adını ana sayfadan değiştirebilirsin. Bu rehberi istediğin zaman <b>Nasıl oynanır?</b> düğmesinden yeniden açabilirsin.']
+  ];
+  let rehberSon = null; // rehber bitince ne olacağı (öğreticide ödül ekranı)
+  function rehber(i = 0, son = rehberSon) {
+    rehberSon = son; const [b, id, m] = REHBER[i], n = REHBER.length;
+    ust.innerHTML = `<h1>${b}</h1><small class="ipucu">${i + 1}/${n}</small><div style="width:150px;margin:6px auto">${kart(id, { tag: 'div' })}</div><p style="text-align:left">${m}</p><div class="dizi">${i ? '<button class="ikinci" data-a="rehbergeri">Geri</button>' : ''}<button class="ana" data-a="rehberileri">${i < n - 1 ? 'İleri' : 'Anladım'}</button></div>`;
+    ust.dataset.r = i;
+  }
+  const nasil = () => rehber(0, null);
 
   // ---------- savaş ----------
   const onbellek = new Map();
@@ -611,6 +638,9 @@
   }
   function ogrBitti() {
     const ilk = !D.ogrendi; if (ilk) D.odul = (D.odul || 0) + 1; D.ogrendi = 1; D.yeni = 0; D.mac = null; G = null; nesil++; mesgul = false; SES.cal('kazan'); kaydet(); ciz();
+    rehber(0, () => ogrOdul(ilk));
+  }
+  function ogrOdul(ilk) {
     ust.innerHTML = `<h1>Artık hazırsın!</h1>${kart('semaver', { tag: 'div', cls: 'buyuk' })}<p>Kart koymayı, evrimi, savunmayı ve küreyi öğrendin. İlk rakibin Çırak Nuri olsun.</p><div class="dizi">${ilk ? '<button class="ana" data-a="odul">Hediye paketini aç</button>' : '<button class="ana" data-a="kapat">Ana sayfa</button>'}</div>`;
   }
   // ---------- hesap sıfırlama: eski hesap silinmez, yedekte bekler ----------
@@ -793,6 +823,7 @@
       adim() { adSor(); },
       bolum() { kapat(); bolumAc(n); }, ileri() { if (!K) return; K.n++; konus(); }, serbasla() { if (K) serBasla(); },
       serkapat() { K = null; kapat(); if (history.state && history.state.s === 4) history.back(); },
+      rehbergeri() { rehber(Math.max(0, +ust.dataset.r - 1)); }, rehberileri() { const i = +ust.dataset.r + 1; if (i < REHBER.length) rehber(i); else if (rehberSon) { const f = rehberSon; rehberSon = null; f(); } else kapat(); },
       ogren: ogrBasla, ogratla() { D.yeni = 0; kaydet(); kapat(); },
       sifirla() { ust.innerHTML = `<h1>Hesap sıfırlansın mı?</h1><p>Kartların, akçelerin, desten ve görevlerin baştan başlar.<br><br>Şimdiki hesabın yedekte kalır. Ana sayfadaki “Eski hesaba dön” ile geri alabilirsin.${D.yedek ? ' Yedekteki daha eski hesap ise silinir.' : ''}</p><div class="dizi"><button class="ana" data-a="kapat">Vazgeç</button><button class="ikinci" data-a="sifirlaevet">Evet, sıfırla</button></div>`; },
       sifirlaevet() { hesapDegis(JSON.parse(ILK)); },
