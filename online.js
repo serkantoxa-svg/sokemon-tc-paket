@@ -1,7 +1,7 @@
 // Online düello: iki telefon, oda koduyla herkese açık bir MQTT aktarıcısı üzerinden konuşur.
 // Kişisel bilgi gönderilmez; yalnızca oda kodu, rastgele kimlik, deste ve hamleler gider.
 (function (g) {
-  const SURUM = 13, SUNUCU = { E: 'wss://broker.emqx.io:8084/mqtt', H: 'wss://broker.hivemq.com:8884/mqtt' }, HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
+  const SURUM = 14, SUNUCU = { E: 'wss://broker.emqx.io:8084/mqtt', H: 'wss://broker.hivemq.com:8884/mqtt' }, HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
   const KOPTU = 14000, GITTI = 75000, enc = new TextEncoder(), dec = new TextDecoder();
   const rast = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => HARF[b % HARF.length]).join('');
   // ---- küçük MQTT 3.1.1 istemcisi (yalnızca QoS 0) ----
@@ -36,7 +36,7 @@
   const kartMi = id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(KART, id);
   const desteMi = d => Array.isArray(d) && d.length >= 12 && d.length <= 20 && d.every(kartMi) && d.every(c => d.filter(x => x === c).length <= kopya(c));
   const temizV = v => v && kartMi(v.id) ? { id: v.id, sv: say(v.sv, 1, 3), guc: say(v.guc, 0, 999), can: say(v.can, 0, 999), kure: say(v.kure || 0, 0, 99), savun: !!v.savun } : null;
-  const temizO = (o, kendi) => ({ can: say(o.can, 0, 15), akce: say(o.akce, 0, 40), ust: say(o.ust, 0, 6), kure: say(o.kure || 0, 0, 1), deste: Array(say(o.deste, 0, 40)).fill(null), el: kendi && Array.isArray(o.el) ? o.el.filter(kartMi).slice(0, 6) : Array(say(o.el, 0, 6)).fill(null), saha: [0, 1, 2, 3].map(i => temizV(o.saha && o.saha[i])) });
+  const temizO = (o, kendi) => ({ can: say(o.can, 0, 15), akce: say(o.akce, 0, 40), ust: say(o.ust, 0, 6), kure: say(o.kure || 0, 0, 1), ceket: say(o.ceket || 0, 0, 1), deste: Array(say(o.deste, 0, 40)).fill(null), el: kendi && Array.isArray(o.el) ? o.el.filter(kartMi).slice(0, 6) : Array(say(o.el, 0, 6)).fill(null), saha: [0, 1, 2, 3].map(i => temizV(o.saha && o.saha[i])) });
   const OLAY = ['can', 'son', 'cek', 'tur', 'kure', 'hasar', 'olum', 'ilerle', 'evrim', 'koy', 'kivilcim', 'cosku', 'degis', 'kureVer', 'savun', 'saldir', 'sifa', 'koru', 'ofke', 'bereket', 'nefes', 'dogus', 'hukum', 'zehir', 'sonnefes', 'dondur'];
   const cift = s => [temizO(s[0], true), temizO(s[1], false)];
   function coz(m) { // ev sahibinin iletisi -> misafirin kendi gözünden durum
@@ -46,7 +46,7 @@
     return { G, ol };
   }
   // Durumu karşı tarafın gözünden yazar; rakibin eli ve desteler yalnızca sayı olarak gider.
-  const cevir = o => [1, 0].map(p => ({ can: o[p].can, akce: o[p].akce, ust: o[p].ust, kure: o[p].kure, deste: o[p].deste.length, el: p ? o[p].el : o[p].el.length, saha: o[p].saha }));
+  const cevir = o => [1, 0].map(p => ({ can: o[p].can, akce: o[p].akce, ust: o[p].ust, kure: o[p].kure, ceket: o[p].ceket, deste: o[p].deste.length, el: p ? o[p].el : o[p].el.length, saha: o[p].saha }));
   const paketle = (G, ol) => ({ G: { o: cevir(G.o), sira: 1 - G.sira, biten: G.biten === null ? null : 1 - G.biten, degisti: G.degisti }, ol: ol.map(({ s, p, ...e }) => ({ ...e, p: 1 - p, s: cevir(s) })) });
 
   // ---- sıralı ve kayıpsız iletim: onaylanmayan ileti yeniden gönderilir ----

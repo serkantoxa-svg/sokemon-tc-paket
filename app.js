@@ -202,7 +202,7 @@
         yaz(`#y${p}${y}`, v ? kart(v.id, { tag: 'span', saha: 1, sv: v.sv, guc: KURAL.guc({ o }, p, y), can: Math.max(0, v.can), tam: KURAL.enCok(v), altin: p === 0 && D.altin[v.id] > 0, cls: (v.kure ? 'kureli ' : '') + (v.id === 'baykare' && !y ? 'beyefendi' : ''), cz: v.id === 'baykare' && !y ? SAPKA : '', ek: v.savun ? KALKAN : '' }) : `<i>${y ? 'Destek' : 'Öncü'}</i>`);
       }
       yaz('#k' + p, o[p].kure ? '<span class="kure"></span>' : `<small>${p ? 'Rakip' : 'Küren'}</small>`);
-      yaz('#c' + p, `♥︎ ${o[p].can}`);
+      yaz('#c' + p, `♥︎ ${o[p].can}` + (o[p].ceket ? CEKET : '')); // Bay Kare'nin ceketi maç bitene kadar kalplerin üzerinde
       yaz('#d' + p, `<span class="sirt"></span><small>${o[p].deste.length}</small>`);
     }
     yaz('#relt', `Elinde ${o[1].el.length} kart`);
@@ -249,6 +249,7 @@
     hk.style.opacity = 0; SES.cal('tik', .5); await bekle(260);
     await oyn(car, [p(dur), p(dur + (sol ? -6 : 6)), p(git)], { duration: 1000, easing: 'ease-in' }); car.remove();
   }
+  const CEKET = '<svg class="ceket" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 38L6 14Q8 8 15 6L20 16 25 6Q32 8 34 14L36 38Z" fill="#1b1b22" stroke="#000" stroke-width="1.2"/><path d="M15 6L20 16 25 6 22 5 20 9 18 5Z" fill="#fff"/><path d="M19 9H21L22 20 20 23 18 20Z" fill="#d2202c"/><path d="M15 6L18 22 14 18 12 12ZM25 6L22 22 26 18 28 12Z" fill="#2c2c36"/></svg>';
   async function kareVeda(on, p) { // "Demek buraya kadardı..." der, ajanlarına veda eder, yürüyüp gider
     const { orta, bekle } = FX, el = on.firstElementChild, h = orta(on), fx = $('#fx'); if (!el) return; SES.sahne(null);
     const bal = t => { const b = document.createElement('div'); b.className = 'vedaBalon'; b.textContent = t; b.style.cssText = `left:${h.x}px;top:${h.y - on.offsetHeight * .55}px`; fx.append(b); const w = b.offsetWidth / 2 + 6; b.style.left = Math.max(w, Math.min(innerWidth - w, h.x)) + 'px'; return FX.oyn(b, [{ opacity: 0, transform: 'translate(-50%,-100%) scale(.5)' }, { opacity: 1, transform: 'translate(-50%,-100%) scale(1)' }], { duration: 220, fill: 'forwards' }).then(() => b); };
@@ -259,6 +260,8 @@
     SES.cal('tik', .5); b = await bal('Hoşça kalın beyler. İyi iş çıkardınız.'); await bekle(1700); b.remove();
     await Promise.all(aj.map(([a, s]) => { const y = s > 0 ? ' scaleX(-1)' : ''; return FX.oyn(a, [{ transform: `translate(-50%,-50%) scale(.9)${y}` }, { transform: `translate(-50%,-40%) scale(.9,.75)${y}`, offset: .5 }, { transform: `translate(-50%,-50%) scale(.9)${y}` }], { duration: 700 }); }));
     const yon = p ? -1 : 1; await FX.oyn(el, Array.from({ length: 9 }, (_, i) => ({ transform: `translate(${yon * i * 34}px,${i % 2 ? -6 : 0}px) rotate(${i % 2 ? 4 : -4}deg)`, opacity: i < 6 ? 1 : 1 - (i - 5) / 3 })), { duration: 1500, fill: 'forwards' });
+    const hc = $('#c' + p); if (hc) { const c = document.createElement('div'); c.className = 'ucanCeket'; c.innerHTML = CEKET; const a = h, b = orta(hc); c.style.cssText = `left:${a.x}px;top:${a.y}px`; fx.append(c); SES.cal('tut', .6); // ceketini çıkarıp kalplerin üzerine bırakır
+      await FX.oyn(c, [{ transform: 'translate(-50%,-50%) scale(.6) rotate(-20deg)' }, { transform: `translate(calc(-50% + ${(b.x - a.x) / 2}px),calc(-50% + ${(b.y - a.y) / 2 - 50}px)) scale(1.2) rotate(10deg)` }, { transform: `translate(calc(-50% + ${b.x - a.x}px),calc(-50% + ${b.y - a.y}px)) scale(.8) rotate(0)` }], { duration: 750, easing: 'ease-in-out', fill: 'forwards' }); c.remove(); FX.parla(b.x, b.y, '#ffe066', 1, 300); }
     await Promise.all(aj.map(([a]) => FX.oyn(a, [{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }))); aj.forEach(([a]) => a.remove()); el.style.filter = '';
   }
   async function gizliBos(ky) { // vuracak destek kartı yok: el uzanır, tabancayla etrafa bakınır, geri döner

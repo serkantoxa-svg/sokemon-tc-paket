@@ -65,8 +65,8 @@
     if (v.can > 0) { if (n > 0 && KART[v.id].yet === 'ofke') { v.guc++; ol(G, 'ofke', { p, n: 1 }); } return 0; }
     const artan = -v.can;
     if (KART[v.id].yet === 'dogus' && !v.dogdu) { v.dogdu = 1; v.can = Math.ceil(enCok(v) / 2); ol(G, 'dogus', { p, n: v.can }); return artan; }
-    o.saha[0] = null; ol(G, 'olum', { p, id: v.id });
-    canDegis(G, p, -KART[v.id].bedel);
+    o.saha[0] = null; if (v.id === 'baykare') o.ceket = 1; ol(G, 'olum', { p, id: v.id }); // Bay Kare ceketini süs olarak kalplerin üzerine bırakır
+    if (v.id !== 'baykare') canDegis(G, p, -KART[v.id].bedel); // Bay Kare ölünce kalplere hasar gelmez
     const y = o.saha.findIndex(Boolean);
     if (y > 0 && G.biten === null) { o.saha[0] = o.saha[y]; o.saha[y] = null; ol(G, 'ilerle', { p, y }); }
     if (KART[v.id].yet === 'sonnefes' && G.biten === null && G.o[1 - p].saha[0]) { ol(G, 'sonnefes', { p, id: v.id }); vur(G, 1 - p, KART[v.id].n); }
