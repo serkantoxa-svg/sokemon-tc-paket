@@ -187,3 +187,16 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
 .cisim.iz img{opacity:1}
 #uc3 .gok::before{content:'';position:absolute;inset:0;background-image:radial-gradient(1.4px 1.4px at 14px 22px,#fff 50%,transparent),radial-gradient(1px 1px at 70px 64px,#fff 50%,transparent),radial-gradient(1.8px 1.8px at 112px 18px,#bfefff 50%,transparent),radial-gradient(1px 1px at 40px 110px,#fff 50%,transparent),radial-gradient(1.2px 1.2px at 96px 128px,#ffe9b0 50%,transparent);background-size:140px 150px;opacity:.55;animation:yildizla 3.4s ease-in-out infinite alternate}
 @keyframes yildizla{from{opacity:.3}to{opacity:.75}}
+
+/* Bay Kare: öncüde beyefendi selamı, gizli el, sinema şeritleri, konuşma balonu */
+#y00 .beyefendi .cz,#y10 .beyefendi .cz{animation:selam 5s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes selam{0%,52%,90%,100%{transform:none}8%,40%{transform:scale(1.02,.99)}62%,76%{transform:rotate(-5deg) scale(.98,.95)}}
+.cz .sapka{position:absolute;left:-10%;top:-10%;width:120%;height:120%;overflow:visible;pointer-events:none}
+.sapka g{transform-box:fill-box;transform-origin:50% 100%;animation:sapka 5s ease-in-out infinite}
+@keyframes sapka{0%,52%,90%,100%{transform:none}62%,76%{transform:translate(-3px,-10px) rotate(-20deg)}}
+.gizlisvg{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:visible;pointer-events:none;z-index:6}
+.gizlisvg g{filter:drop-shadow(0 2px 2px #0008)}
+.cenaze{position:fixed;left:0;top:0;z-index:7;pointer-events:none;filter:drop-shadow(0 4px 3px #000a)}.cenaze svg{display:block}
+.sinema{position:absolute;inset:0;pointer-events:none;z-index:4}.sinema i{position:absolute;left:0;right:0;height:11%;background:#000;transform:scaleY(0)}.sinema i:first-child{top:0;transform-origin:top}.sinema i:last-child{bottom:0;transform-origin:bottom}
+.balon{position:absolute;z-index:5;padding:7px 13px;background:#fff;color:#111;border-radius:14px;font:700 15px/1.2 Georgia,'Noto Serif',serif;white-space:nowrap;box-shadow:0 3px 0 #0005;pointer-events:none}
+.balon::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-7px;border-style:solid;border-width:9px 7px 0;border-color:#fff transparent transparent}

@@ -32,6 +32,12 @@
     o.ust = Math.min(AKCE, o.ust + 1); o.akce = o.ust + (o.hediye || 0); o.hediye = 0;
     o.saha.forEach(v => { if (v) v.savun = false; });
     ol(G, 'tur', { p: G.sira }); cek(G, G.sira);
+    o.saha.forEach((v, y) => { // Gizli El: destekteki Bay Kare'nin tabancalı eli rakibin bir destek kartını vurur
+      if (!v || !y || KART[v.id].yet !== 'ajan' || G.biten !== null) return;
+      const s = G.o[1 - G.sira].saha, h = [1, 2, 3].filter(a => s[a]); if (!h.length) return;
+      const a = h[Math.random() * h.length | 0], id = s[a].id; s[a] = null; // vurduğu kart kesin kırılır
+      ol(G, 'gizliel', { p: G.sira, y, a, id, olur: true });
+    });
     if (G.biten === null && !o.kure && (G.ogr ? !G.sira && o.ust === G.ogr : Math.random() < KURE_SANS)) { o.kure = 1; ol(G, 'kure', { p: G.sira }); }
   }
   // Öncünün gücü: kendi gücü + aynı soydan her destek için 1.

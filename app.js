@@ -17,6 +17,7 @@
     } } catch (e) { }
   if (!kayitlar.length) D.yeni = 1; // ilk açılışta öğretici sunulur
   D.evrim = 1; D.st = D.st || {}; D.altin = D.altin || {}; D.efsane = D.efsane || 0;
+  if (!D.hKare) { D.hKare = 1; D.kol.baykare = (D.kol.baykare || 0) + 1; setTimeout(() => tost('Hediye: Bay Kare koleksiyonuna eklendi!'), 1800); } // oyuncunun kendi çizdiği kart
   const art = (k, n = 1) => { D.st[k] = (D.st[k] || 0) + n; };
   const kaydet = () => {
     rozetBak(); D.z = (D.z || 0) + 1; const s = JSON.stringify(D);
@@ -38,10 +39,13 @@
     const k = KART[id], s = SOY[k.soy], t = o.tag || 'button';
     const sv = o.sv || 1, kg = k.guc * 2 ** (sv - 1), kc = o.tam ?? k.can * sv, g = o.guc ?? kg, c = o.can ?? kc, ad = adi(id, sv);
     return `<${t} class="kart n${k.nadir} ${sv > 1 ? 'sv' + sv : ''} ${o.altin ? 'altin' : ''} ${o.cls || ''}" style="--r:${s.renk};--a:${s.acik};${o.st || ''}" ${o.at || ''} aria-label="${ad}, bedel ${k.bedel}, güç ${g}, can ${c}">
-      <span class="res">${svg(id, sv)}</span><span class="ad" style="font-size:${Math.min(13, 158 / ad.length).toFixed(1)}cqw">${ad}</span>${k.nadir > 3 ? '<span class="yildiz">ULTRA</span>' : sv > 1 ? `<span class="yildiz">${'★'.repeat(sv)}</span>` : ''}
+      <span class="res">${o.cz ? svg(id, sv).replace(/<\/span>$/, o.cz + '</span>') : svg(id, sv)}</span><span class="ad" style="font-size:${Math.min(13, 158 / ad.length).toFixed(1)}cqw">${ad}</span>${k.nadir > 3 ? '<span class="yildiz">ULTRA</span>' : sv > 1 ? `<span class="yildiz">${'★'.repeat(sv)}</span>` : ''}
       <span class="say"><span class="${g > kg ? 'art' : ''}">${KILIC}${g}</span><span class="${c < kc ? 'eksi' : ''}">♥︎${c}</span></span>
       ${o.saha ? '' : `<span class="bed">${k.bedel}</span>`}${o.ek || ''}</${t}>`;
   }
+  const SAPKA = '<svg class="sapka" viewBox="-10 -8 120 96" aria-hidden="true"><g><path d="M37 6q0-13 13-13t13 13z" fill="#151515" stroke="#000" stroke-width="1"/><path d="M38 2.6h24" stroke="#7a1420" stroke-width="2.4"/><ellipse cx="50" cy="6" rx="19" ry="2.6" fill="#151515" stroke="#000" stroke-width="1"/><path d="M42 -3q3-3 7-3" stroke="#555" stroke-width="1" fill="none"/></g></svg>'; // öncüdeki Bay Kare'nin melon şapkası
+  const CENAZE = '<svg viewBox="0 0 150 60" width="150" height="60" aria-hidden="true"><path d="M6 44V30q0-6 6-7l22-3 16-12h78q12 0 16 14v22z" fill="#121214" stroke="#000" stroke-width="2"/><path d="M52 12h34v14H40zM90 12h36q8 0 10 14H90z" fill="#3a4250" stroke="#000" stroke-width="1.6"/><path d="M98 15q8 0 14 4-6 4-14 4z" fill="#d8d0c0" opacity=".85"/><path d="M8 34h136" stroke="#8a8f98" stroke-width="1.6"/><path d="M6 38h6M138 38h6" stroke="#ffd84a" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="46" r="9" fill="#1a1a1a" stroke="#000" stroke-width="2"/><circle cx="34" cy="46" r="3.4" fill="#9aa"/><circle cx="118" cy="46" r="9" fill="#1a1a1a" stroke="#000" stroke-width="2"/><circle cx="118" cy="46" r="3.4" fill="#9aa"/></svg>';
+  const TABANCA = '<path d="M-2 -6q-6 0-6 6t6 6h8v-12z" fill="#fff" stroke="#111" stroke-width="2"/><path d="M4 -7h26v7H18l-2 9H9l2-9H4z" fill="#fff" stroke="#111" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 0q0 4 4 4" stroke="#111" stroke-width="1.6" fill="none"/>'; // beyaz eldivenli elde tabanca, namlu +x yönünde
   const KILIC = '<svg class="kl" viewBox="0 0 20 20" aria-hidden="true"><path d="M18 2l-1 5-8 8-4-4 8-8zM3 10l7 7-2 1-2-2-3 3-2-2 3-3-2-2z" fill="currentColor"/></svg>';
   const NADIR = ['', 'Sıradan', 'Ender', 'Nadide', 'Ultra Mega'];
   const kapat = () => { ust.innerHTML = ''; SES.sahne(); };
@@ -195,7 +199,7 @@
       for (let y = 0; y < 4; y++) {
         if (atla === `${p}${y}`) continue;
         const v = o[p].saha[y];
-        yaz(`#y${p}${y}`, v ? kart(v.id, { tag: 'span', saha: 1, sv: v.sv, guc: KURAL.guc({ o }, p, y), can: Math.max(0, v.can), tam: KURAL.enCok(v), altin: p === 0 && D.altin[v.id] > 0, cls: v.kure ? 'kureli' : '', ek: v.savun ? KALKAN : '' }) : `<i>${y ? 'Destek' : 'Öncü'}</i>`);
+        yaz(`#y${p}${y}`, v ? kart(v.id, { tag: 'span', saha: 1, sv: v.sv, guc: KURAL.guc({ o }, p, y), can: Math.max(0, v.can), tam: KURAL.enCok(v), altin: p === 0 && D.altin[v.id] > 0, cls: (v.kure ? 'kureli ' : '') + (v.id === 'baykare' && !y ? 'beyefendi' : ''), cz: v.id === 'baykare' && !y ? SAPKA : '', ek: v.savun ? KALKAN : '' }) : `<i>${y ? 'Destek' : 'Öncü'}</i>`);
       }
       yaz('#k' + p, o[p].kure ? '<span class="kure"></span>' : `<small>${p ? 'Rakip' : 'Küren'}</small>`);
       yaz('#c' + p, `♥︎ ${o[p].can}`);
@@ -234,6 +238,45 @@
     const son = { x, y: yy, s: s * 1.06 };
     await FX.firlat(d, son, y, { bedel: mega ? 7 : 4, soy, renk: SOY[soy].acik, rakip: e.p, kisa: son });
     if (y.firstElementChild) y.firstElementChild.style.opacity = '';
+  }
+  async function cenaze(hy, hk) { // siyah cenaze arabası gelir, kartı arkasına alır ve götürür
+    const { oyn, bekle } = FX, r = hy.getBoundingClientRect(), m = $('#meydan').getBoundingClientRect(), sol = r.left + r.width / 2 > m.left + m.width / 2, w = 150, y = r.bottom - 52;
+    const car = document.createElement('div'); car.className = 'cenaze'; car.innerHTML = CENAZE; $('#fx').append(car); if (sol) car.firstElementChild.style.transform = 'scaleX(-1)'; // burnu gittiği yöne baksın
+    const dur = r.left + r.width / 2 - (sol ? w * .18 : w * .82), dis = sol ? -w - 20 : innerWidth + 20, git = sol ? innerWidth + 20 : -w - 20, p = x => ({ transform: `translate(${x}px,${y}px)` });
+    SES.cal('firlat', .5); await oyn(car, [p(dis), { ...p(dur + (sol ? 8 : -8)), offset: .85 }, p(dur)], { duration: 900, easing: 'ease-out' });
+    await bekle(180); // kart sessizce arka kapıdan içeri kayar
+    await oyn(hk, [{ transform: 'none', opacity: 1 }, { transform: `translateY(${r.height * .28}px) scale(.4)`, opacity: .9, offset: .7 }, { transform: `translateY(${r.height * .36}px) scale(.2)`, opacity: 0 }], { duration: 560, easing: 'ease-in' });
+    hk.style.opacity = 0; SES.cal('tik', .5); await bekle(260);
+    await oyn(car, [p(dur), p(dur + (sol ? -6 : 6)), p(git)], { duration: 1000, easing: 'ease-in' }); car.remove();
+  }
+  async function gizliEl(ky, hy, e) { // kartın yanından bir kol çıkar, masanın kenarından uzanır, tabancayla rakibin destek kartını vurur
+    const { orta, bekle, oyn } = FX, ns = 'http://www.w3.org/2000/svg', ka = ky.getBoundingClientRect(), hb = hy.getBoundingClientRect(), m = $('#meydan').getBoundingClientRect();
+    const sag = ka.left + ka.width / 2 >= m.left + m.width / 2, kx = sag ? Math.min(innerWidth - 10, m.right - 4) : Math.max(10, m.left + 4), yon = hb.top < ka.top ? -1 : 1;
+    const P0 = { x: sag ? ka.right - 6 : ka.left + 6, y: ka.top + ka.height * .55 }, P1 = { x: kx, y: P0.y }, P2 = { x: kx, y: yon < 0 ? hb.bottom + 70 : hb.top - 70 }, H = orta(hy);
+    const L1 = Math.abs(P1.x - P0.x), L2 = Math.abs(P2.y - P1.y), L = L1 + L2, a1 = sag ? 0 : 180, a2 = yon < 0 ? -90 : 90, a3 = Math.atan2(H.y - P2.y, H.x - P2.x) * 180 / Math.PI;
+    bilgi = `<span><b>Bay Kare</b>'nin gizli eli ${KART[e.id].ad} kartını vurdu!</span>`; yaz('#bilgi', bilgi);
+    const sv = document.createElementNS(ns, 'svg'); sv.setAttribute('class', 'gizlisvg'); sv.innerHTML = `<path d="M${P0.x} ${P0.y}H${P1.x}V${P2.y}" fill="none" stroke="#fff8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M${P0.x} ${P0.y}H${P1.x}V${P2.y}" fill="none" stroke="#141414" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g>${TABANCA}</g>`; $('#fx').append(sv);
+    const kol = [...sv.querySelectorAll('path')].slice(0, 2), el = sv.querySelector('g'), poz = (p, a) => ({ transform: `translate(${p.x}px,${p.y}px) rotate(${a}deg)` }), ks = ky.firstElementChild;
+    kol.forEach(k => { k.style.strokeDasharray = L; k.style.strokeDashoffset = L; });
+    SES.cal('tut', .6); if (ks) oyn(ks, [{ transform: 'none' }, { transform: 'scale(1.08) rotate(-3deg)' }, { transform: 'none' }], { duration: 420, fill: 'none' });
+    const t1 = L1 / L, ms = 380 + L * .9;
+    await Promise.all([...kol.map(k => oyn(k, [{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: ms, easing: 'linear' })), oyn(el, [poz(P0, a1), { ...poz(P1, a1), offset: t1 * .92 }, { ...poz(P1, a2), offset: Math.min(.99, t1 + .04) }, poz(P2, a2)], { duration: ms, easing: 'linear' })]);
+    await oyn(el, [poz(P2, a2), poz(P2, a3)], { duration: 220, easing: 'ease-out' }); await bekle(140);
+    const uc = { x: P2.x + Math.cos(a3 * Math.PI / 180) * 32, y: P2.y + Math.sin(a3 * Math.PI / 180) * 32 }, hk = hy.firstElementChild;
+    for (let i = 0; i < 3; i++) { // üç el ateş
+      SES.cal('ates', .8); FX.parla(uc.x, uc.y, '#ffe066', .7, 140); oyn(el, [poz(P2, a3), poz({ x: P2.x - Math.cos(a3 * Math.PI / 180) * 6, y: P2.y - Math.sin(a3 * Math.PI / 180) * 6 }, a3 - 8), poz(P2, a3)], { duration: 150 });
+      await FX.mermi(uc, { x: H.x + (i - 1) * 10, y: H.y }, '#e8202a', 170, 1.3);
+      FX.parla(H.x, H.y, '#ffd0a8', .8, 200); FX.sac(H.x, H.y, KART[e.id].soy, 6, 90); FX.sars(5 + i * 2);
+      if (hk) oyn(hk, [0, 8, -6, 3, 0].map(k => ({ transform: `translateX(${k}px) rotate(${k * .8}deg)` })), { duration: 220, fill: 'none' });
+      await bekle(110);
+    }
+    SES.cal('kir', .8); FX.halka(H.x, H.y, '#e8202a', 1.6, 420);
+    await bekle(200);
+    if (hk && e.olur) await cenaze(hy, hk); // vurulan kart kırıldıysa cenaze arabası gelip alır
+    savasCiz(e.s);
+    await oyn(el, [poz(P2, a3), poz(P2, a2)], { duration: 160 });
+    await Promise.all([...kol.map(k => oyn(k, [{ strokeDashoffset: 0 }, { strokeDashoffset: L }], { duration: ms * .7, easing: 'ease-in' })), oyn(el, [poz(P2, a2), { ...poz(P1, a2), offset: 1 - t1 }, { ...poz(P1, a1), offset: Math.min(.99, 1 - t1 + .04) }, poz(P0, a1)], { duration: ms * .7, easing: 'ease-in' })]);
+    sv.remove(); await bekle(140);
   }
   // Olayları sırayla canlandırır; her olay o andaki durumun kopyasını taşır.
   async function oynat(ol, kaynak) {
@@ -326,6 +369,8 @@
         const is = [FX.kay(on.firstElementChild, a, 380)];
         if (e.t === 'degis') is.push(FX.kay(yerEl(e.p, e.y).firstElementChild, b, 380));
         await Promise.all(is); FX.halka(b.x, b.y, '#ffc94d', 1.5); FX.sars(4);
+      } else if (e.t === 'gizliel') { // Bay Kare'nin kartından tabancalı bir el uzanır, rakibin destek kartını vurur
+        uc = -1; await gizliEl(yerEl(e.p, e.y), yerEl(1 - e.p, e.a), e); if (m !== nesil) return;
       } else if (e.t === 'kivilcim') {
         const a = orta(yerEl(e.p, e.y)), hv = yerEl(1 - e.p, 0), h = orta(hv.querySelector('.kart') ? hv : $('#c' + (1 - e.p)));
         await Promise.all([0, 1, 2, 3].map(i => bekle(i * 70).then(() => FX.mermi(a, h, '#ffb13c', 300, 1.2)))); FX.sac(h.x, h.y, 'bakir', 12, 110);

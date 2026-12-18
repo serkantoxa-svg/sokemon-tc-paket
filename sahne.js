@@ -118,7 +118,16 @@
           await git(c, [{ t: (t0 + t1) / 2, x: x * 1.5, z: Math.max(z0, z1) + yay, yat: don / 2 }, { t: t1, x, z: z1, yat: don }], ms, 'ease-in'); c.el.remove();
         }));
       },
-      nesne: (ad, boy, k) => koy(cisim(boy, boy * .8, nes(ad), null, 0), k), git,
+      nesne: (ad, boy, k, g) => { const c = cisim(boy, boy * .8, nes(ad), null, 0); return koy(g ? golge(c, g) : c, k); }, git,
+      sinema(ac) { // sinema şeritleri
+        let b = kok.querySelector('.sinema'); if (!b) { b = document.createElement('div'); b.className = 'sinema'; b.innerHTML = '<i></i><i></i>'; kok.append(b); }
+        oyn(kunye, [{ opacity: ac ? 1 : 0 }, { opacity: ac ? 0 : 1 }], 300);
+        return Promise.all([...b.children].map(e => oyn(e, [{ transform: `scaleY(${ac ? 0 : 1})` }, { transform: `scaleY(${ac ? 1 : 0})` }], 420, { easing: 'ease-out' })));
+      },
+      async konus(c, yazi, ms = 1100) { // konuşma balonu
+        if (!kok) return; const p = orta(c.el), e = document.createElement('div'); e.className = 'balon'; e.textContent = yazi; e.style.cssText = `left:${p.x}px;top:${p.y - c.h * .55}px`; kok.append(e);
+        await oyn(e, [{ transform: 'translate(-50%,-100%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-100%) scale(1.08)', opacity: 1, offset: .14 }, { transform: 'translate(-50%,-100%) scale(1)', opacity: 1, offset: .86 }, { transform: 'translate(-50%,-100%) scale(.9)', opacity: 0 }], ms); e.remove();
+      },
       async son(tur, gk = 11) { // son vuruş: hasar yazılır, kart kırılıyorsa kendine özgü biter
         if (o.koru) { // destekteki Kalkan kartı araya atlar
           const kd = doku(o.koru.id), K = koy(cisim(ks(o.koru.sv) * 1.08, ks(o.koru.sv) * .86, kd[0], kd[1], -bak), { t: 1.5, x: 70, z: 10, sx: .4, sy: .4 });
@@ -497,6 +506,39 @@
     },
     async umay(s) { // güneş gibi doğar, ışık kanatlarıyla örter
       await s.a([{ z: 110, sx: 1.2, sy: 1.2 }], 480, 'ease-out'); for (let i = 0; i < 3; i++) { const p = orta(s.A.el); FX.isin(p.x, p.y, i % 2 ? '#5fe6dc' : '#ffe2a0'); FX.halka(p.x, p.y, '#ffe2a0', 2 + i * .6, 460); s.at('isik', 3, 300, { z0: 120, z1: 40, ara: 40, dag: 60, boy: 44 }).then(() => s.vur(6 + i)); await s.a([{ z: 116, sx: 1.3, sy: 1.25 }, { z: 110, sx: 1.2, sy: 1.2 }], 260); } await s.dur(200); await s.a([{ t: .9, z: 150, sx: 1.5, sy: 1.4 }], 340, 'ease-out'); await s.a([{ t: 1, z: 20, sx: 1.8, sy: 1.5 }], 180, 'ease-in'); const q = orta(s.D.el); FX.parla(q.x, q.y, '#fff8e0', 3.6, 620); await s.son('yak', 17);
+    },
+    // ---------- Bay Kare ----------
+    async baykare(s) { // telefonla birini arar; arkadan silahlı ajanlar gelir ve ateş eder; sonra dikkatlice geri çekilir
+      const { A } = s, hy = A.h;
+      await s.sinema(true);
+      await s.a([{ z: 4, yat: -4 }], 260);
+      const tel = s.nesne('telefon', 24, { t: -.01, x: 26, z: hy * .62, sx: 0, sy: 0 });
+      await s.git(tel, [{ t: -.01, x: 24, z: hy * .66, sx: 1, sy: 1, yat: -14 }], 280, 'ease-out');
+      for (let i = 0; i < 2; i++) { SES.cal('zil', .7); s.git(tel, [{ ...tel.d, x: 22, yat: -24 }, { ...tel.d, x: 26, yat: -4 }, { ...tel.d, x: 24, yat: -14 }], 300); await s.dur(420); }
+      await s.konus(A, 'Alo... Çocuklar, iş var.', 1400);
+      // ajanlar arkadan (aşağıdan) yürüyerek gelir, yanına dizilir
+      const yer = [[70, .05], [70, .22], [150, .1], [150, .28]], aj = yer.map(([x, t]) => s.nesne('ajan', 70, { t, x: x + 260, z: 0, sx: .8, sy: .8 }, .7));
+      await Promise.all(aj.map(async (c, i) => {
+        await s.dur(i * 120); const [x, t] = yer[i];
+        for (let k = 1; k <= 4; k++) { SES.cal('tik', .3); await s.git(c, [{ t, x: x + 260 - (k - .5) * 65, z: 7, sx: .8 + k * .05, sy: .8 + k * .05 }, { t, x: x + 260 - k * 65, z: 0, sx: .8 + k * .05, sy: .8 + k * .05 }], 250); }
+      }));
+      await s.a([{ yat: 0, z: 0 }], 160);
+      await s.konus(A, 'Şimdi!', 650);
+      for (let r = 0; r < 3; r++) { // üç yaylım ateşi
+        await Promise.all(aj.map(async (c, i) => {
+          await s.dur(i * 60); const p = orta(c.el); SES.cal('ates', .7); FX.parla(p.x, p.y - c.h * .2, '#ffe066', .9, 150);
+          s.git(c, [{ ...c.d, yat: -7, z: 3 }, { ...c.d, yat: 0, z: 0 }], 150);
+          const b = s.nesne('kursun', 16, { t: c.d.t + .04, x: c.d.x, z: c.h * .62 }); await s.git(b, [{ t: .97, x: (Math.random() - .5) * 24, z: s.ust * .5 }], 210, 'linear'); b.el.remove();
+        }));
+        s.vur(4 + r * 2); await s.dur(170);
+      }
+      await s.son('parcala', 13);
+      // telefonu kapatır, ajanlar çekilir, kendisi parmak uçlarında geri gider
+      s.git(tel, [{ ...tel.d, sx: 0, sy: 0 }], 220).then(() => tel.el.remove());
+      s.konus(A, 'Teşekkürler beyler.', 1200);
+      aj.forEach((c, i) => s.dur(i * 90).then(() => s.git(c, [{ ...c.d, x: c.d.x + 120, z: 6 }, { ...c.d, x: c.d.x + 260, z: 0, sx: .7, sy: .7 }, { ...c.d, x: c.d.x + 360, sx: 0, sy: 0 }], 900)).then(() => c.el.remove()));
+      for (let k = 0; k < 3; k++) { SES.cal('tik', .25); await s.a([{ t: -.035 * (k + .5), z: 5, yat: k % 2 ? 7 : -7 }, { t: -.035 * (k + 1), z: 0, yat: 0 }], 340); await s.dur(140); }
+      await s.dur(300); await s.sinema(false);
     },
     // ---------- Gök ----------
     async ruzgarcin(s) { // hortum gibi döner, rüzgârla savurur
