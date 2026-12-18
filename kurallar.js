@@ -3,7 +3,7 @@
 (function (g) {
   const KART = typeof module !== 'undefined' ? require('./kartlar.js').KART : g.KART;
   const SV = 3, sv = v => v.sv || 1, temel = (id, s) => KART[id].guc * 2 ** (s - 1), enCok = v => KART[v.id].can * sv(v) + (v.kure || 0) * KURE_CAN;
-  const CAN = 15, EL = 6, AKCE = 6, KURE_SANS = .1, KURE_GUC = 2, KURE_CAN = 2, KORU_SANS = .5, AJAN_SANS = .5, HUKUM_SANS = .25;
+  const CAN = 15, EL = 6, AKCE = 6, TUR_AKCE = 5, BIRIKIM = 30, KURE_SANS = .1, KURE_GUC = 2, KURE_CAN = 2, KORU_SANS = .5, AJAN_SANS = .5, HUKUM_SANS = .25;
   const karistir = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // iz: arayüz her olayın ardından çizebilsin diye durumun kopyası saklanır.
   function yeni(d0, d1, ilk = Math.random() < .5 ? 0 : 1, iz = false) {
@@ -29,7 +29,7 @@
   }
   function turBasla(G) {
     const o = G.o[G.sira]; G.degisti = false;
-    o.ust = Math.min(AKCE, o.ust + 1); o.akce = o.ust + (o.hediye || 0); o.hediye = 0;
+    o.ust = Math.min(AKCE, o.ust + 1); o.akce = G.ogr ? o.ust + (o.hediye || 0) : Math.min(BIRIKIM, o.akce + TUR_AKCE + (o.hediye || 0)); o.hediye = 0; // her tur 5 akçe gelir, harcanmayan birikir
     o.saha.forEach(v => { if (v) v.savun = false; });
     ol(G, 'tur', { p: G.sira }); cek(G, G.sira);
     o.saha.forEach((v, y) => gizliEl(G, G.sira, y));

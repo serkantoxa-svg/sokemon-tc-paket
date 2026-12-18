@@ -208,7 +208,7 @@
     yaz('#relt', `Elinde ${o[1].el.length} kart`);
     const n = o[0].el.length, ar = Math.min(60, 270 / Math.max(1, n - 1));
     yaz('#el', o[0].el.map((c, i) => { const k = i - (n - 1) / 2; return kart(c, { cls: KART[c].bedel > o[0].akce && G.sira === 0 ? 'pas' : '', st: `--x:${k * ar}px;--y:${k * k * 2.4}px;--a:${k * 4.5}deg`.replace('--a', '--d'), at: `data-a="el" data-i="${i}"` }); }).join(''));
-    yaz('#akce', `${'<i class="dolu"></i>'.repeat(o[0].akce)}${'<i></i>'.repeat(Math.max(0, o[0].ust - o[0].akce))}`);
+    yaz('#akce', G.ogr ? `${'<i class="dolu"></i>'.repeat(o[0].akce)}${'<i></i>'.repeat(Math.max(0, o[0].ust - o[0].akce))}` : '<i class="dolu"></i>'.repeat(o[0].akce)); $('#akce').classList.toggle('cok', !G.ogr && o[0].akce > 10);
     yaz('#bilgi', bilgi);
     const f = o[0].saha[0], ac = benim();
     yaz('#secim', !ac ? '<button class="ana" disabled>Bekle</button>' : !f ? '<button class="ana" data-a="bitir" data-i="gec">Turu bitir</button>'
