@@ -508,9 +508,11 @@
     return false;
   }
   function yap(h, kaynak) {
-    if (!izinli(h)) return Promise.resolve(false);
+    if (!izinli(h)) { if (kaynak && kaynak.d) kaynak.d.remove(); ciz(); return Promise.resolve(false); } // izin yoksa kart eline döner
     if (!misafir()) return adim(() => { if (uygula(0, h) && G.ogr) D.mac.adm++; }, kaynak);
-    mesgul = true; askida = kaynak || null; savasCiz(); NET.yolla({ h }); return Promise.resolve(false); // sonucu ev sahibi bildirir
+    mesgul = true; askida = kaynak || null; savasCiz(); NET.yolla({ h });
+    const bek = askida, n0 = nesil; setTimeout(() => { if (askida === bek && bek && nesil === n0) { askida = null; mesgul = false; if (bek.d) bek.d.remove(); bilgi = 'Bağlantı yavaş, hamle gitmedi. Yeniden dene.'; ciz(); } }, 9000); // cevap gelmezse kart havada kalmaz
+    return Promise.resolve(false); // sonucu ev sahibi bildirir
   }
   async function misafirDongu() { // oda kuranın telefonu oyunu yürütür, burası gelen sonucu oynatır
     const m = nesil, net = NET;

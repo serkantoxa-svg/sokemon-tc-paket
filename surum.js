@@ -1,1 +1,1 @@
-window.SURUM_NO = 32;
+window.SURUM_NO = 33;
