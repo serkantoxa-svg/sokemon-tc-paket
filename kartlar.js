@@ -12,7 +12,7 @@
   };
   const YETENEK = {
     cevik: () => 'Çevik: savunan rakibe bile tam hasar vurur.',
-    kalkan: () => 'Kalkan: 1 az hasar alır. Destekteyken ölümcül darbeyi %50 şansla savuşturur.',
+    kalkan: () => 'Kalkan: 1 az hasar alır. Destekteyken ölümcül darbeyi %50 şansla savuşturur, ama darbe kendi canından gider.',
     sifa: n => `Şifa: her tur sonunda öncüne ${n} can verir.`,
     delici: () => 'Delici: artan hasar rakibin canına geçer.',
     kivilcim: n => `Kıvılcım: girince rakip öncüye ${n} hasar verir.`,
@@ -30,7 +30,7 @@
     emici: n => `Can Emici: her saldırısında sana ${n} can verir.`,
     dondur: () => 'Dondurucu: vurduğu kart kırılmazsa 1 güç kaybeder.',
     av: () => 'Avcı: rakip kartı kırınca +2 güç kazanır.',
-    ajan: () => 'Gizli El: desteğe girince ve destekteyken her turunun başında kartından tabancalı bir el uzanır, rakibin rastgele bir destek kartını vurup kesin kırar.'
+    ajan: () => 'Gizli El: desteğe girince ve destekteyken her turunun başında kartından tabancalı bir el uzanır, rakibin rastgele bir destek kartını vurup kesin kırar. Vurulunca %50 şansla ajanları onu korur.'
   };
   // ad, soy, nadirlik(1-3), bedel, güç, can, yetenek, değer
   const K = [
@@ -83,7 +83,7 @@
     ['gokkale', 'Gök Kalesi', 'gok', 3, 5, 4, 8, 'kalkan'], ['ruzgarejder', 'Rüzgâr Ejderi', 'gok', 3, 6, 6, 8, 'kivilcim', 3], ['safakperi', 'Şafak Perisi', 'gok', 3, 5, 5, 7, 'cosku'], ['firtinadev', 'Fırtına Devi', 'gok', 3, 5, 4, 9, 'ofke'],
     ['gunessaati', 'Güneş Saati', 'gok', 3, 4, 3, 7, 'bereket', 2], ['gokkapi', 'Gök Kapısı Bekçisi', 'gok', 3, 6, 6, 9, 'dondur'], ['kuyruklu', 'Kuyrukluyıldız', 'gok', 3, 6, 7, 7, 'emici', 2], ['firtinaefendi', 'Fırtınaların Efendisi', 'gok', 3, 6, 7, 8, 'ezici'],
     // Bay Kare: oyuncunun kendi çizdiği kart
-    ['baykare', 'Bay Kare', 'ote', 3, 4, 4, 6, 'ajan', 2]
+    ['baykare', 'Bay Kare', 'ote', 4, 4, 4, 6, 'ajan', 2]
   ].map(([id, ad, soy, nadir, bedel, guc, can, yet, n]) => ({ id, ad, soy, nadir, bedel, guc, can, yet, n }));
   const KART = Object.fromEntries(K.map(k => [k.id, k]));
   const KISA = { baykare: 'Bay Kare', ruzgarcin: 'Rüzgâr', bulutkuzu: 'Kuzu', simsektilki: 'Tilki', gunesarisi: 'Arı', yagmurruhu: 'Yağmur', ucurtma: 'Uçurtma', karcicek: 'Kar', ruzgargulu: 'Gül', kanatlifener: 'Kanatlı', yildizkedi: 'Kedi', firtinaati: 'Fırtına Atı', tankusu: 'Tan', gokkusagi: 'Gökkuşağı', aytavsani: 'Tavşan', dolugolem: 'Dolu', yildirimkus: 'Yıldırım', gokkale: 'Kale', ruzgarejder: 'R. Ejder', safakperi: 'Peri', firtinadev: 'Fırtına', gunessaati: 'Güneş', gokkapi: 'Kapı', kuyruklu: 'Kuyruklu', firtinaefendi: 'Efendi', kabarcik: 'Kabarcık', fenerkuyruk: 'Fener', incigoz: 'İnci', murekkep: 'Mürekkep', capayengec: 'Yengeç', dalgatay: 'Tay', tuzkurdu: 'Tuz Kurdu', mercankale: 'Mercan', batikcan: 'Batık Çan', kopukruhu: 'Köpük', kilcikat: 'Kılçık', girdap: 'Girdap', yosunnine: 'Nine', kaptan: 'Kaptan', zipkin: 'Zıpkın', hazine: 'Hazine', denizcadisi: 'Cadı', kabukdev: 'Kabuk', incikralice: 'Kraliçe', ucurum: 'Uçurum', mercanejder: 'M. Ejder', gemiyiyen: 'Gemi Yiyen', karagirdap: 'Kara Girdap', derinana: 'Ana', dusbocek: 'Böcek', mumcin: 'Mum Cini', fanus: 'Fanus', saatkurdu: 'Saat Kurdu', anahtar: 'Anahtar', yuzgec: 'Yüzgeç', sisyiyen: 'Sis Yiyen', dikenkabuk: 'Kabuk', aynacin: 'Ayna Cini', tasgozcu: 'Gözcü', kabus: 'Kâbus', sisatli: 'Sis Atı', gozagac: 'Göz Ağacı', golgeatli: 'Gölge Atlı', yildizyilan: 'Yılan', ucanada: 'Ada', dusdokuyan: 'Dokuyan', gokbalina: 'Balina', billurboynuz: 'Boynuz', aybekci: 'Bekçi', bulutdev: 'Bulut', zamanyiyen: 'Zaman', isikyutan: 'Yutan', sonsuz: 'Kara Güneş', ok: 'Ok', bork: 'Börk', kopuz: 'Kopuz', kilic: 'Kılıç', akalkan: 'Kalkan', yay: 'Yay', deve: 'Deve', kartal: 'Kartal', yeniceri: 'Yeniçeri', yazit: 'Yazıt', tulpar: 'Tulpar', otag: 'Otağ', kos: 'Kös', asena: 'Asena', dedekorkut: 'Korkut', alp: 'Alp', umay: 'Umay', migfer: 'Miğfer', mizrak: 'Mızrak', pusula: 'Pusula', davul: 'Davul', top: 'Top', boga: 'Boğa', kelebek: 'Kelebek', kristal: 'Küre', hancer: 'Hançer', medusa: 'Medusa', yildiz: 'Yıldız', kurt: 'Kurt', maske: 'Maske', kukla: 'Kukla', orumcek: 'Örümcek', yarasa: 'Yarasa', sancak: 'Sancak', cellat: 'Cellat', mantar: 'Mantar', akrep: 'Akrep', totem: 'Totem', kaplumbaga: 'Tosbağa', mumya: 'Mumya', ejder: 'Ejder', evren: 'Evren', simurg: 'Simurg', erlik: 'Erlik Han', sahmeran: 'Şahmeran', tepegoz: 'Tepegöz', cingirak: 'Çan', tava: 'Balta', kazan: 'Kazan', gozluk: 'Mercek', kumsaati: 'Kum Saati', kavanoz: 'Kavanoz', eldiven: 'Pençe', semsiye: 'Şemsiye', perde: 'Perde', tugla: 'Golem', kumbara: 'Sandık', heykel: 'Muhafız', cezve: 'Cezve', tepsi: 'Tepsi', havan: 'Havan', ibrik: 'İbrik', mangal: 'Mangal', semaver: 'Semaver', boncuk: 'Göz', bardak: 'Kadeh', sise: 'Şişe', ayna: 'Ayna', fener: 'Fener', avize: 'Avize', makara: 'Makara', yumak: 'Yumak', corap: 'Heybe', kilim: 'Kilim', yastik: 'Kaftan', hali: 'Halı', saksi: 'Sarmaşık', testi: 'Testi', kiremit: 'Kiremit', cini: 'Anka', kup: 'Küp', firin: 'Fırın' };

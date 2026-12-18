@@ -54,7 +54,7 @@
   const adSor = (sonra = '') => ust.innerHTML = `<h1>${D.ad ? 'Takma adını değiştir' : 'Sana ne diyelim?'}</h1>${kart('dusbocek', { tag: 'div', cls: 'buyuk' })}<form id="adform" class="katil" data-s="${sonra}"><label for="adgir">Takma adın (en çok 14 harf)</label><input id="adgir" class="adgir" maxlength="14" autocomplete="off" spellcheck="false" value="${temiz(D.ad)}" placeholder="Örneğin Kara Kartal"><button class="ana">Kaydet</button></form>${D.ad ? '<button class="ikinci" data-a="kapat">Vazgeç</button>' : ''}`;
 
   // Olayların sesi ve günlük görev sayımı
-  const OLAY_SES = { evrim: 0, koru: 'savus', kure: 'kure', kureVer: 'kure', savun: 'savun', ofke: 'ofke', bereket: 'akce', nefes: 'evren', dogus: 'simurg', hukum: 'erlik', zehir: 'zehir', sifa: 'sifa', cosku: 'sifa', sonnefes: 'ofke', dondur: 'isik', cek: 'cek', kivilcim: 'mermi', ilerle: 'tut', degis: 'tut' };
+  const OLAY_SES = { evrim: 0, koru: 'savus', ajankoru: 'savus', kure: 'kure', kureVer: 'kure', savun: 'savun', ofke: 'ofke', bereket: 'akce', nefes: 'evren', dogus: 'simurg', hukum: 'erlik', zehir: 'zehir', sifa: 'sifa', cosku: 'sifa', sonnefes: 'ofke', dondur: 'isik', cek: 'cek', kivilcim: 'mermi', ilerle: 'tut', degis: 'tut' };
   let tema = null; // masadaki Ultra Mega kendi müziğini çaldırır; en son inen önceliklidir
   function muzikSec(o) {
     if (!o) { tema = null; SES.muzik('menu'); return; }
@@ -296,7 +296,7 @@
     const m = nesil, { orta, bekle } = FX; let uc = -1; // 3B sahnede vurulan taraf
     for (const [sira, e] of ol.entries()) {
       if (m !== nesil) return;
-      const on = e.p === undefined ? null : yerEl(e.p, 0), can = $('#c' + e.p); if (OLAY_SES[e.t] && !(e.t === 'koru' && uc === e.p)) SES.cal(OLAY_SES[e.t]);
+      const on = e.p === undefined ? null : yerEl(e.p, 0), can = $('#c' + e.p); if (OLAY_SES[e.t] && !((e.t === 'koru' || e.t === 'ajankoru') && uc === e.p)) SES.cal(OLAY_SES[e.t]);
       if (e.t === 'koy') {
         const k = KART[e.id], y = yerEl(e.p, e.y), yuz = kart(e.id, { tag: 'div' });
         savasCiz(e.s, `${e.p}${e.y}`);
@@ -317,16 +317,22 @@
         await evrimOynat(e, on); if (m !== nesil) return;
       } else if (e.t === 'saldir') { // her saldırı 3 boyutlu sahnede oynanır
         const r = 1 - e.p;
-        const kl = ol.slice(sira + 1), zh = kl.findIndex(x => x.t === 'zehir'), s = zh < 0 ? kl : kl.slice(0, zh), vu = s.find(x => (x.t === 'hasar' || x.t === 'can' || x.t === 'koru') && x.p === r), koru = vu && vu.t === 'koru' ? { id: vu.id, sv: vu.sv } : null, a = e.s[e.p].saha[0], d = e.s[r].saha[0];
-        await SAHNE.oyna({ p: e.p, a: a.id, asv: a.sv, kure: a.kure, d: d && d.id, dsv: d ? d.sv : 1, savun: d && d.savun, koru, n: Math.abs(vu && vu.n || 0), olur: koru ? false : d ? s.some(x => x.t === 'olum' && x.p === r) : s.some(x => x.t === 'son' && x.p === e.p) });
+        const kl = ol.slice(sira + 1), zh = kl.findIndex(x => x.t === 'zehir'), s = zh < 0 ? kl : kl.slice(0, zh), vu = s.find(x => (x.t === 'hasar' || x.t === 'can' || x.t === 'koru' || x.t === 'ajankoru') && x.p === r), koru = vu && vu.t === 'koru' ? { id: vu.id, sv: vu.sv, n: vu.n, olur: vu.olur } : null, ajan = !!vu && vu.t === 'ajankoru', a = e.s[e.p].saha[0], d = e.s[r].saha[0];
+        await SAHNE.oyna({ p: e.p, a: a.id, asv: a.sv, kure: a.kure, d: d && d.id, dsv: d ? d.sv : 1, savun: d && d.savun, koru, ajan, n: Math.abs(vu && vu.n || 0), olur: koru || ajan ? false : d ? s.some(x => x.t === 'olum' && x.p === r) : s.some(x => x.t === 'son' && x.p === e.p) });
         if (m !== nesil) return; uc = r;
       } else if (e.t === 'hasar' && e.p === uc) { savasCiz(e.s); await bekle(120);
       } else if (e.t === 'koru') {
-        const y = yerEl(e.p, e.y), a = orta(y), h = orta(on), el = y.firstElementChild; if (uc === e.p) { await bekle(120); continue; }
+        const y = yerEl(e.p, e.y), a = orta(y), h = orta(on), el = y.firstElementChild; if (uc === e.p) { await bekle(120); savasCiz(e.s); continue; }
         y.style.zIndex = 5; const t = `translate3d(${h.x - a.x}px,${h.y - a.y}px,0) scale(1.5)`;
         await FX.oyn(el, [{ transform: 'none' }, { transform: t }], { duration: 220, easing: 'ease-in' }); FX.sars(10); FX.parla(h.x, h.y, '#63b7ff', 1.6, 460); FX.halka(h.x, h.y, '#63b7ff', 2.2, 520); FX.sac(h.x, h.y, 'bakir', 14, 130);
         bilgi = `<span><b>${adi(e.id, e.sv)}</b> darbeyi savuşturdu!</span>`; yaz('#bilgi', bilgi); await bekle(320);
-        await FX.oyn(el, [{ transform: t }, { transform: 'none' }], { duration: 240 }); el.getAnimations().forEach(x => x.cancel()); y.style.zIndex = '';
+        FX.sayi(h.x, h.y - 20, -e.n); await FX.oyn(el, [{ transform: t }, { transform: e.olur ? 'scale(0) rotate(90deg)' : 'none' }], { duration: 240 }); if (e.olur) { SES.cal('kir', .8); FX.sac(h.x, h.y, 'cam', 16, 130); } el.getAnimations().forEach(x => x.cancel()); y.style.zIndex = ''; savasCiz(e.s);
+      } else if (e.t === 'ajankoru') { // Bay Kare'nin ajanı araya atlar
+        if (uc === e.p) { await bekle(120); continue; }
+        const h = orta(on), aj = document.createElement('img'); aj.src = 'r-n-ajan.webp'; aj.className = 'korumaAjan'; aj.style.cssText = `left:${h.x}px;top:${h.y}px`; $('#fx').append(aj);
+        await FX.oyn(aj, [{ transform: 'translate(70px,-50%) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.1)', opacity: 1 }], { duration: 260, easing: 'ease-out' });
+        FX.sars(8); FX.parla(h.x, h.y, '#63b7ff', 1.4, 400); FX.halka(h.x, h.y, '#63b7ff', 1.8, 480); bilgi = '<span><b>Bay Kare</b>\'nin ajanı onu korudu!</span>'; yaz('#bilgi', bilgi); await bekle(450);
+        await FX.oyn(aj, [{ transform: 'translate(-50%,-50%) scale(1.1)', opacity: 1 }, { transform: 'translate(60px,-50%) scale(.6)', opacity: 0 }], { duration: 300, easing: 'ease-in' }); aj.remove();
       } else if (e.t === 'nefes') {
         const a = orta(yerEl(e.p, e.y)), h = [0, 1, 2, 3].map(y => yerEl(1 - e.p, y)); FX.sars(9); FX.parla(a.x, a.y, '#ff7a1e', 2.6, 620);
         await Promise.all(h.flatMap((el, y) => [0, 1, 2, 3].map(i => bekle(i * 80 + y * 50).then(() => { const b = orta(el); return FX.mermi(a, { x: b.x + (i - 1.5) * 12, y: b.y }, i % 2 ? '#ffb638' : '#ff4a12', 360, 2.6); }))));

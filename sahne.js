@@ -129,13 +129,25 @@
         await oyn(e, [{ transform: 'translate(-50%,-100%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-100%) scale(1.08)', opacity: 1, offset: .14 }, { transform: 'translate(-50%,-100%) scale(1)', opacity: 1, offset: .86 }, { transform: 'translate(-50%,-100%) scale(.9)', opacity: 0 }], ms); e.remove();
       },
       async son(tur, gk = 11) { // son vuruş: hasar yazılır, kart kırılıyorsa kendine özgü biter
+        if (o.ajan) { // Bay Kare'nin koruması araya atlar, darbeyi o karşılar
+          const K = koy(golge(cisim(84, 67, nes('ajan'), null, -bak), .7), { t: 1.4, x: 120, z: 0, sx: .6, sy: .6 });
+          await git(K, [{ t: 1.12, x: 50, z: 50, sx: .9, sy: .9 }, { t: .86, x: 0, z: 0, sx: 1, sy: 1 }], 300, 'ease-in');
+          const q = orta(K.el), y = document.createElement('div'); SES.cal('savus'); durak(90); flas('#63b7ff', .45, 260); sok(K, '#63b7ff', 1.4, 560); FX.sars(12); FX.parla(q.x, q.y, '#ffe066', 1.6, 400); FX.sac(q.x, q.y, 'bakir', 14, 140);
+          y.className = 'evad savus'; y.textContent = 'Korundu!'; document.getElementById('fx').append(y); oyn(y, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .2 }, { transform: 'scale(1)', opacity: 1, offset: .8 }, { transform: 'scale(1)', opacity: 0 }], 1100).then(() => y.remove());
+          await Promise.all([git(K, [{ t: .8, yat: -14, sy: .9 }, { t: .86, yat: 0, sy: 1 }], 260), git(A, [{ t: .3, z: 80, yat: -180 }, { t: 0, yat: -360 }], 480, 'ease-out')]); A.d.yat = 0;
+          await dur(320); await git(K, [{ t: 1.2, x: 80, z: 40 }, { t: 1.5, x: 120, sx: 0, sy: 0 }], 360); K.el.remove(); return;
+        }
         if (o.koru) { // destekteki Kalkan kartı araya atlar
           const kd = doku(o.koru.id), K = koy(cisim(ks(o.koru.sv) * 1.08, ks(o.koru.sv) * .86, kd[0], kd[1], -bak), { t: 1.5, x: 70, z: 10, sx: .4, sy: .4 });
           git(A, [{ ...A.d, t: A.d.t - .12, z: A.d.z + 14 }], 190); await git(K, [{ t: 1.2, x: 40, z: 90, don: 200, at: .55 }, { t: .84, z: 6, don: 360 }], 300, 'ease-in'); K.d.don = 0;
           const q = orta(K.el), y = document.createElement('div'); SES.cal('savus'); durak(90); flas('#63b7ff', .45, 260); sok(K, '#63b7ff', 1.4, 560); FX.sars(13); FX.parla(q.x, q.y, '#63b7ff', 2, 460); FX.isin(q.x, q.y, '#c8ecff'); FX.halka(q.x, q.y, '#63b7ff', 2.6, 560); FX.sac(q.x, q.y, 'bakir', 18, 160);
           y.className = 'evad savus'; y.textContent = 'Savuşturdu!'; document.getElementById('fx').append(y); oyn(y, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .2 }, { transform: 'scale(1)', opacity: 1, offset: .8 }, { transform: 'scale(1)', opacity: 0 }], 1100).then(() => y.remove());
           await Promise.all([git(K, [{ t: .9, sy: .85, sx: 1.12 }, { t: .84 }], 260), git(A, [{ t: .3, z: 90, yat: -200 }, { t: 0, yat: -360 }], 480, 'ease-out')]); A.d.yat = 0;
-          await dur(260); await git(K, [{ t: 1.3, x: 60, z: 60 }, { t: 1.5, x: 70, sx: 0, sy: 0 }], 300); return;
+          if (o.koru.n) FX.sayi(q.x, q.y - 34, -o.koru.n);
+          await dur(260);
+          if (o.koru.olur) { const q2 = orta(K.el); SES.cal('kir', .8); FX.sac(q2.x, q2.y, 'cam', 22, 170); FX.parla(q2.x, q2.y, '#fff', 1.4, 300); await git(K, [{ ...K.d, sx: 1.3, sy: 1.3 }, { ...K.d, sx: 0, sy: 0 }], 260); } // kalkan darbede kırıldı
+          else await git(K, [{ t: 1.3, x: 60, z: 60 }, { t: 1.5, x: 70, sx: 0, sy: 0 }], 300);
+          return;
         }
         durak(o.olur ? 130 : 80); flas(o.olur ? ren : '#fff', o.olur ? .6 : .4, o.olur ? 340 : 220); sok(D, ren, 1.6, 620); setTimeout(() => sok(D, '#ffc94d', 1.1, 520), 70);
         const p = yer(D); SES.cal(gk > 11 || o.n > 5 ? 'agir' : 'vur'); if (o.olur) setTimeout(() => SES.cal('kir', .8), 130); FX.sars(gk); FX.parla(p.x, p.y, '#fff', 1.5, 380); FX.halka(p.x, p.y, ren, 2.2, 520); FX.halka(p.x, p.y, '#ffc94d', 1.7, 460, 60);
@@ -145,7 +157,7 @@
         await BITIR[tur](s);
       }
     };
-    if (KART[o.a].nadir > 3) SES.cal(o.a); else if (o.asv > 1) SES.cal('ofke', .6);
+    if (KART[o.a].nadir > 3 && o.a !== 'baykare') SES.cal(o.a); else if (o.asv > 1) SES.cal('ofke', .6);
     await HAREKET[o.a](s);
     await Promise.all([git(A, [{ t: A.d.t * .5, z: 46 }, {}], 320), dur(260)]);
 
@@ -158,7 +170,7 @@
     await oyn(dunya, [kam(56, F + 12, 1.26, 14), kam(0, 0, 1)], 460, { easing: 'ease-in-out' });
     document.removeEventListener('pointerdown', hizli); temizle();
   }
-  function temizle() { document.querySelectorAll('#uc3').forEach(e => e.remove()); kok = null; }
+  function temizle() { if (kok && kok.querySelector('.sinema')) SES.sahne(null); document.querySelectorAll('#uc3').forEach(e => e.remove()); kok = null; }
 
   // Kırılan kartın sonu
   const BITIR = {
@@ -510,6 +522,7 @@
     // ---------- Bay Kare ----------
     async baykare(s) { // telefonla birini arar; arkadan silahlı ajanlar gelir ve ateş eder; sonra dikkatlice geri çekilir
       const { A } = s, hy = A.h;
+      SES.sahne('baykaresal'); // havalı ajan müziği, masanın müziğinin yerine geçer
       await s.sinema(true);
       await s.a([{ z: 4, yat: -4 }], 260);
       const tel = s.nesne('telefon', 24, { t: -.01, x: 26, z: hy * .62, sx: 0, sy: 0 });
@@ -538,7 +551,7 @@
       s.konus(A, 'Teşekkürler beyler.', 1200);
       aj.forEach((c, i) => s.dur(i * 90).then(() => s.git(c, [{ ...c.d, x: c.d.x + 120, z: 6 }, { ...c.d, x: c.d.x + 260, z: 0, sx: .7, sy: .7 }, { ...c.d, x: c.d.x + 360, sx: 0, sy: 0 }], 900)).then(() => c.el.remove()));
       for (let k = 0; k < 3; k++) { SES.cal('tik', .25); await s.a([{ t: -.035 * (k + .5), z: 5, yat: k % 2 ? 7 : -7 }, { t: -.035 * (k + 1), z: 0, yat: 0 }], 340); await s.dur(140); }
-      await s.dur(300); await s.sinema(false);
+      await s.dur(300); await s.sinema(false); SES.sahne(null);
     },
     // ---------- Gök ----------
     async ruzgarcin(s) { // hortum gibi döner, rüzgârla savurur

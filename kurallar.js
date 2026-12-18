@@ -3,7 +3,7 @@
 (function (g) {
   const KART = typeof module !== 'undefined' ? require('./kartlar.js').KART : g.KART;
   const SV = 3, sv = v => v.sv || 1, temel = (id, s) => KART[id].guc * 2 ** (s - 1), enCok = v => KART[v.id].can * sv(v) + (v.kure || 0) * KURE_CAN;
-  const CAN = 15, EL = 6, AKCE = 6, KURE_SANS = .1, KURE_GUC = 2, KURE_CAN = 2, KORU_SANS = .5, HUKUM_SANS = .25;
+  const CAN = 15, EL = 6, AKCE = 6, KURE_SANS = .1, KURE_GUC = 2, KURE_CAN = 2, KORU_SANS = .5, AJAN_SANS = .5, HUKUM_SANS = .25;
   const karistir = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // iz: arayüz her olayın ardından çizebilsin diye durumun kopyası saklanır.
   function yeni(d0, d1, ilk = Math.random() < .5 ? 0 : 1, iz = false) {
@@ -52,9 +52,13 @@
     const o = G.o[p], v = o.saha[0]; if (!v) { canDegis(G, p, -n); return 0; }
     if (v.savun && !del) n = Math.ceil(n / 2);
     if (kesin) n = v.can; else if (KART[v.id].yet === 'kalkan') n = Math.max(0, n - 1);
+    if (v.id === 'baykare' && !kesin && n > 0 && Math.random() < AJAN_SANS) { ol(G, 'ajankoru', { p }); return 0; } // ajanları araya atlar
     if (n >= v.can && !kesin) { // ölümcül darbe: destekteki bir Kalkan kartı öne atlayıp savuşturabilir
       const y = o.saha.findIndex((d, i) => i && d && KART[d.id].yet === 'kalkan');
-      if (y > 0 && Math.random() < KORU_SANS) { ol(G, 'koru', { p, y, id: o.saha[y].id, sv: sv(o.saha[y]) }); return 0; }
+      if (y > 0 && Math.random() < KORU_SANS) { // savuşturan kalkan darbeyi kendi canından öder
+        const d = o.saha[y], k = Math.max(1, n - 1), id = d.id, s = sv(d); d.can -= k; const olur = d.can <= 0; if (olur) o.saha[y] = null;
+        ol(G, 'koru', { p, y, id, sv: s, n: k, olur }); return 0;
+      }
     }
     v.can -= n; ol(G, 'hasar', { p, n });
     if (v.can > 0) { if (n > 0 && KART[v.id].yet === 'ofke') { v.guc++; ol(G, 'ofke', { p, n: 1 }); } return 0; }

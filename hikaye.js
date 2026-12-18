@@ -6,6 +6,7 @@
     simurg: ['dag', 'yildiz', 'Kaf Dağı\'nın ardında, kimsenin ulaşamadığı bir ağaçta yaşardı.', 'Her bin yılda bir yuvasını yıldız ateşiyle tutuşturdu ve kül oldu.', 'Küller her seferinde kanat açtı. Simurg ölümü bir uyku sayar.'],
     erlik: ['magara', 'kan', 'Göğün kapısından kovuldu ve yerin yedi kat altına indi.', 'Orada demirden bir saray kurdu. Adı anılan her ruh, kapısında diz çöktü.', 'Erlik Han hükmünü bir kez verir. İkinciye gerek kalmaz.'],
     sahmeran: ['magara', 'zehir', 'Bir kuyunun dibinde, yılanların bahçesinde hüküm sürüyordu.', 'Güvendiği tek insan yerini söyledi. İhanet, bilgeliğini zehre çevirdi.', 'Şahmeran affetmeyi unuttu. Uzaktan bakışı bile yavaş yavaş öldürür.'],
+    baykare: ['dag', 'yildiz', 'Şehrin ışıkları sönünce sokaklarda kare kafalı bir gölge belirirdi.', 'Kimse onu koşarken görmedi. Yalnızca kibar bir selam ve uzakta çalan bir telefon.', 'Bay Kare tek bir arama yapar. Gerisini ajanları halleder.'],
     tepegoz: ['dag', 'yildirim', 'Bir çoban, peri pınarının başında parlayan bir yığın buldu.', 'Yığına vurdukça büyüdü. Gök yarıldı, içinden tek gözlü bir dev çıktı.', 'Tepegöz\'e ne kılıç işler ne kalkan dayanır. O yalnızca ezer.']
   };
   // ---------- mekânlar: gökyüzü renkleri, uzak ve yakın siluet, ışık rengi ----------
@@ -136,6 +137,33 @@
       o.style.opacity = 0; parca(a.k, 46, 22, 'linear-gradient(135deg,#7de8d8,#115a66)', i => [0, 1, 2, 3, 4].map(j => ({ transform: T(a.cx + Math.cos(i * .4 + j * 1.5) * (260 - j * 62), a.cy + Math.sin(i * .4 + j * 1.5) * (260 - j * 62), 1.2 - j * .15, i * 23 + j * 86), opacity: [0, 1, 1, 1, 0][j] })), 1900, { yay: 800, tek: true, st: 'border-radius:80% 8%;' });
       await bekle(1700); a.olay('zehir', a.arka, a.cx, a.cy + 60); a.flas('#9be83a'); a.halka('#9be83a', 4); a.sars(400, 8); o.style.opacity = '';
       await oyn(o, [{ transform: 'rotate(-200deg) scale(.1)', opacity: 0 }, { transform: 'rotate(14deg) scale(1.45)', opacity: 1, offset: .45 }, { transform: 'translateX(-26px) rotate(-9deg) scale(1.4)', offset: .65 }, { transform: 'translateX(20px) rotate(6deg) scale(1.3)', offset: .82 }, { transform: 'none', opacity: 1 }], { duration: 1900, easing: 'ease-out' });
+    },
+    async baykare(a, o) { // karanlıkta telefon çalar, spot ışığı yanar, ajanlar iki yandan belirir, şapka çıkarıp selam verir
+      o.style.opacity = 0; await bekle(450);
+      const spot = ekle(a.k, 'hhale', `left:${a.cx - 120}px;top:${a.cy - 150}px;width:240px;height:300px;color:#fff6d0`);
+      await oyn(spot, [{ opacity: 0, transform: 'scaleX(.15)' }, { opacity: .9, transform: 'none' }], { duration: 450 });
+      o.style.opacity = ''; await oyn(o, [{ transform: 'translateY(40px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'ease-out' });
+      const aj = [-1, 1].map(s => [ekle(a.k, 'hajan', `left:${a.cx + s * 125 - 55}px;top:${a.cy - 20}px`, '<img src="r-n-ajan.webp" alt="">'), s]);
+      await Promise.all(aj.map(([e, s]) => oyn(e, [{ transform: `translateX(${s * 220}px)`, opacity: 0 }, { transform: s > 0 ? 'scaleX(-1)' : 'none', opacity: 1 }], { duration: 600, easing: 'ease-out' })));
+      a.flas('#fff', .6); a.halka('#b060ff', 4); a.sars(400, 8);
+      await oyn(o, [{ transform: 'none' }, { transform: 'rotate(-6deg) scale(1.05,.96)', offset: .45 }, { transform: 'none' }], { duration: 900 });
+      // Bay Kare seninle konuşur: kartlar arasında bunu yapan tek karakter
+      const ad = (() => { try { return JSON.parse(localStorage.getItem('tilsim1')).ad; } catch (e) { return ''; } })() || 'yolcu', bas = a.k.querySelector('.hbaslik');
+      if (bas) oyn(bas, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
+      const bal = ekle(a.k, 'hbalon', `left:${a.cx}px;top:${a.cy - 150}px`);
+      const soyle = async (t, ms = 1600) => { bal.textContent = t; SES.cal('tik', .5); await oyn(bal, [{ transform: 'translate(-50%,-100%) scale(.5)', opacity: 0 }, { transform: 'translate(-50%,-100%) scale(1)', opacity: 1 }], { duration: 220, easing: 'ease-out', fill: 'forwards' }); await bekle(ms); };
+      const sec = l => new Promise(r => { const kt = ekle(a.k, 'hsec'); l.forEach((t, i) => { const b = document.createElement('button'); b.textContent = t; b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('click', e => { e.stopPropagation(); SES.cal('tik'); kt.remove(); r(i); }); kt.append(b); }); oyn(kt, [{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { duration: 260 }); });
+      const egil = () => Promise.all(aj.map(([e, s]) => { const y = s > 0 ? 'scaleX(-1) ' : ''; return oyn(e, [{ transform: y || 'none' }, { transform: y + 'translateY(8px) scaleY(.9)' }, { transform: y || 'none' }], { duration: 500 }); }));
+      await soyle(`İyi akşamlar, ${ad}.`, 1300);
+      await soyle('Beni paketten çıkaran sen misin?', 200);
+      const c1 = await sec(['Evet, benim!', 'Sen de kimsin?']);
+      await soyle(c1 ? 'Adım Kare. Bay Kare. Bunlar da ajanlarım.' : 'Ne güzel. Uzun zamandır bir patron bekliyordum.', 1900);
+      await soyle('Beni öne koyarsan şapkamla selam veririm. Arkaya koyarsan gizli elim iş görür.', 2700);
+      await soyle('Anlaştık mı?', 200);
+      const c2 = await sec(['Anlaştık!', 'Biraz düşüneyim.']);
+      if (c2) await soyle('Acele yok. Ama telefonum hep açık.', 1900);
+      else { await soyle(`Mükemmel. Çocuklar, yeni patronumuz ${ad}.`, 400); await egil(); await bekle(900); }
+      await oyn(bal, [{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); bal.remove();
     },
     async tepegoz(a, o) { // karanlıkta dev bir göz açılır, sonra yer sarsılır
       o.style.opacity = 0; const u = Math.min(340, W() * .94), gz = ekle(a.k, 'hgoz', `left:${a.cx - u / 2}px;top:${a.cy - u * .3}px;width:${u}px;height:${u * .6}px`, '<i></i>'), b = gz.firstChild;
