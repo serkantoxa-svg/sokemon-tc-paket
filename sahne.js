@@ -125,7 +125,7 @@
         return Promise.all([...b.children].map(e => oyn(e, [{ transform: `scaleY(${ac ? 0 : 1})` }, { transform: `scaleY(${ac ? 1 : 0})` }], 420, { easing: 'ease-out' })));
       },
       async konus(c, yazi, ms = 1100) { // konuşma balonu
-        if (!kok) return; const p = orta(c.el), e = document.createElement('div'); e.className = 'balon'; e.textContent = yazi; e.style.cssText = `left:${p.x}px;top:${p.y - c.h * .55}px`; kok.append(e);
+        if (!kok) return; const p = orta(c.el), e = document.createElement('div'); e.className = 'balon'; e.textContent = yazi; e.style.cssText = `left:${p.x}px;top:${p.y - c.h * .55}px`; kok.append(e); const w = e.offsetWidth / 2 + 6; e.style.left = Math.max(w, Math.min(innerWidth - w, p.x)) + 'px'; // ekranın dışına taşmasın
         await oyn(e, [{ transform: 'translate(-50%,-100%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-100%) scale(1.08)', opacity: 1, offset: .14 }, { transform: 'translate(-50%,-100%) scale(1)', opacity: 1, offset: .86 }, { transform: 'translate(-50%,-100%) scale(.9)', opacity: 0 }], ms); e.remove();
       },
       async son(tur, gk = 11) { // son vuruş: hasar yazılır, kart kırılıyorsa kendine özgü biter
@@ -142,12 +142,13 @@
           git(A, [{ ...A.d, t: A.d.t - .12, z: A.d.z + 14 }], 190); await git(K, [{ t: 1.2, x: 40, z: 90, don: 200, at: .55 }, { t: .84, z: 6, don: 360 }], 300, 'ease-in'); K.d.don = 0;
           const q = orta(K.el), y = document.createElement('div'); SES.cal('savus'); durak(90); flas('#63b7ff', .45, 260); sok(K, '#63b7ff', 1.4, 560); FX.sars(13); FX.parla(q.x, q.y, '#63b7ff', 2, 460); FX.isin(q.x, q.y, '#c8ecff'); FX.halka(q.x, q.y, '#63b7ff', 2.6, 560); FX.sac(q.x, q.y, 'bakir', 18, 160);
           y.className = 'evad savus'; y.textContent = 'Savuşturdu!'; document.getElementById('fx').append(y); oyn(y, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .2 }, { transform: 'scale(1)', opacity: 1, offset: .8 }, { transform: 'scale(1)', opacity: 0 }], 1100).then(() => y.remove());
+          if (o.koru.kare && s.kareKalkan) await s.kareKalkan(K, o.koru.n); else { // Bay Kare takviye çağırır; değilse saldıran geri seker
           await Promise.all([git(K, [{ t: .9, sy: .85, sx: 1.12 }, { t: .84 }], 260), git(A, [{ t: .3, z: 90, yat: -200 }, { t: 0, yat: -360 }], 480, 'ease-out')]); A.d.yat = 0;
           if (o.koru.n) FX.sayi(q.x, q.y - 34, -o.koru.n);
           await dur(260);
           if (o.koru.olur) { const q2 = orta(K.el); SES.cal('kir', .8); FX.sac(q2.x, q2.y, 'cam', 22, 170); FX.parla(q2.x, q2.y, '#fff', 1.4, 300); await git(K, [{ ...K.d, sx: 1.3, sy: 1.3 }, { ...K.d, sx: 0, sy: 0 }], 260); } // kalkan darbede kırıldı
           else await git(K, [{ t: 1.3, x: 60, z: 60 }, { t: 1.5, x: 70, sx: 0, sy: 0 }], 300);
-          return;
+          return; }
         }
         durak(o.olur ? 130 : 80); flas(o.olur ? ren : '#fff', o.olur ? .6 : .4, o.olur ? 340 : 220); sok(D, ren, 1.6, 620); setTimeout(() => sok(D, '#ffc94d', 1.1, 520), 70);
         const p = yer(D); SES.cal(gk > 11 || o.n > 5 ? 'agir' : 'vur'); if (o.olur) setTimeout(() => SES.cal('kir', .8), 130); FX.sars(gk); FX.parla(p.x, p.y, '#fff', 1.5, 380); FX.halka(p.x, p.y, ren, 2.2, 520); FX.halka(p.x, p.y, '#ffc94d', 1.7, 460, 60);
@@ -537,6 +538,23 @@
       }));
       await s.a([{ yat: 0, z: 0 }], 160);
       await s.konus(A, 'Şimdi!', 650);
+      const ates = (hd, ms = 210) => Promise.all(aj.map(async (c, i) => { // bütün ajanlar bir yaylım ateşi açar
+        await s.dur(i * 50); const p = orta(c.el); SES.cal('ates', .7); FX.parla(p.x, p.y - c.h * .2, '#ffe066', .9, 150);
+        s.git(c, [{ ...c.d, yat: -7, z: 3 }, { ...c.d, yat: 0, z: 0 }], 150);
+        const b = s.nesne('kursun', 16, { t: c.d.t + .04, x: c.d.x, z: c.h * .62 }); await s.git(b, [hd()], ms, 'linear'); b.el.remove();
+      }));
+      s.kareKalkan = async (K, n) => { // tepsi araya girerse: "Demek iki kişisiniz ha?" der, daha çok adam çağırır
+        await s.dur(250); await s.konus(A, 'Demek iki kişisiniz ha?', 1500);
+        SES.cal('zil', .7); await s.git(tel, [{ ...tel.d, x: 22, yat: -24 }, { ...tel.d, x: 24, yat: -14 }], 300);
+        await s.konus(A, 'Çocuklar, daha çok adam lazım!', 1300);
+        const yer2 = [[110, -.04], [190, .02], [190, .2]], yeni = yer2.map(([x, t]) => s.nesne('ajan', 70, { t, x: x + 260, z: 0, sx: .8, sy: .8 }, .7));
+        await Promise.all(yeni.map(async (c, i) => { await s.dur(i * 110); const [x, t] = yer2[i]; for (let k = 1; k <= 4; k++) { SES.cal('tik', .3); await s.git(c, [{ t, x: x + 260 - (k - .5) * 65, z: 7, sx: .8 + k * .05, sy: .8 + k * .05 }, { t, x: x + 260 - k * 65, z: 0, sx: .8 + k * .05, sy: .8 + k * .05 }], 230); } }));
+        aj.push(...yeni); await s.konus(A, 'Önce şu tepsi.', 800);
+        for (let r = 0; r < 2; r++) { await ates(() => ({ t: K.d.t, x: K.d.x + (Math.random() - .5) * 30, z: 30 + Math.random() * 30 }), 200); const q = orta(K.el); FX.parla(q.x, q.y, '#fff', 1.2, 200); s.git(K, [{ ...K.d, yat: r ? 12 : -12 }, { ...K.d }], 180); await s.dur(120); }
+        const q = orta(K.el); SES.cal('kir', .9); FX.sars(14); FX.sac(q.x, q.y, 'cam', 26, 190); FX.parla(q.x, q.y, '#fff', 1.8, 320); FX.sayi(q.x, q.y - 34, -n);
+        await s.git(K, [{ ...K.d, sx: 1.3, sy: 1.3 }, { ...K.d, sx: 0, sy: 0 }], 260); K.el.remove();
+        await s.konus(A, 'Şimdi asıl hedef!', 800); await ates(() => ({ t: .97, x: (Math.random() - .5) * 24, z: s.ust * .5 })); s.vur(10);
+      };
       for (let r = 0; r < 3; r++) { // üç yaylım ateşi
         await Promise.all(aj.map(async (c, i) => {
           await s.dur(i * 60); const p = orta(c.el); SES.cal('ates', .7); FX.parla(p.x, p.y - c.h * .2, '#ffe066', .9, 150);

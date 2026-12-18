@@ -249,6 +249,18 @@
     hk.style.opacity = 0; SES.cal('tik', .5); await bekle(260);
     await oyn(car, [p(dur), p(dur + (sol ? -6 : 6)), p(git)], { duration: 1000, easing: 'ease-in' }); car.remove();
   }
+  async function kareVeda(on, p) { // "Demek buraya kadardı..." der, ajanlarına veda eder, yürüyüp gider
+    const { orta, bekle } = FX, el = on.firstElementChild, h = orta(on), fx = $('#fx'); if (!el) return; SES.sahne(null);
+    const bal = t => { const b = document.createElement('div'); b.className = 'vedaBalon'; b.textContent = t; b.style.cssText = `left:${h.x}px;top:${h.y - on.offsetHeight * .55}px`; fx.append(b); const w = b.offsetWidth / 2 + 6; b.style.left = Math.max(w, Math.min(innerWidth - w, h.x)) + 'px'; return FX.oyn(b, [{ opacity: 0, transform: 'translate(-50%,-100%) scale(.5)' }, { opacity: 1, transform: 'translate(-50%,-100%) scale(1)' }], { duration: 220, fill: 'forwards' }).then(() => b); };
+    el.style.filter = 'grayscale(.6)'; SES.cal('tik', .5);
+    let b = await bal('Demek buraya kadardı...'); await bekle(1500); b.remove();
+    const aj = [-1, 1].map(s => { const a = document.createElement('img'); a.src = 'r-n-ajan.webp'; a.className = 'korumaAjan'; a.style.cssText = `left:${h.x + s * 70}px;top:${h.y + 10}px`; fx.append(a); return [a, s]; });
+    await Promise.all(aj.map(([a, s]) => FX.oyn(a, [{ opacity: 0, transform: `translate(${s * 60 - 50}%,-50%) scale(.6)` }, { opacity: 1, transform: `translate(-50%,-50%) scale(.9)${s > 0 ? ' scaleX(-1)' : ''}` }], { duration: 420, easing: 'ease-out', fill: 'forwards' })));
+    SES.cal('tik', .5); b = await bal('Hoşça kalın beyler. İyi iş çıkardınız.'); await bekle(1700); b.remove();
+    await Promise.all(aj.map(([a, s]) => { const y = s > 0 ? ' scaleX(-1)' : ''; return FX.oyn(a, [{ transform: `translate(-50%,-50%) scale(.9)${y}` }, { transform: `translate(-50%,-40%) scale(.9,.75)${y}`, offset: .5 }, { transform: `translate(-50%,-50%) scale(.9)${y}` }], { duration: 700 }); }));
+    const yon = p ? -1 : 1; await FX.oyn(el, Array.from({ length: 9 }, (_, i) => ({ transform: `translate(${yon * i * 34}px,${i % 2 ? -6 : 0}px) rotate(${i % 2 ? 4 : -4}deg)`, opacity: i < 6 ? 1 : 1 - (i - 5) / 3 })), { duration: 1500, fill: 'forwards' });
+    await Promise.all(aj.map(([a]) => FX.oyn(a, [{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }))); aj.forEach(([a]) => a.remove()); el.style.filter = '';
+  }
   async function gizliBos(ky) { // vuracak destek kartı yok: el uzanır, tabancayla etrafa bakınır, geri döner
     const { bekle, oyn } = FX, ns = 'http://www.w3.org/2000/svg', ka = ky.getBoundingClientRect(), m = $('#meydan').getBoundingClientRect(), sag = ka.left + ka.width / 2 >= m.left + m.width / 2, yon = ka.top > m.top + m.height / 2 ? -1 : 1;
     const kx = sag ? Math.min(innerWidth - 10, m.right - 4) : Math.max(10, m.left + 4), P0 = { x: sag ? ka.right - 6 : ka.left + 6, y: ka.top + ka.height * .55 }, P1 = { x: kx, y: P0.y }, P2 = { x: kx, y: P0.y + yon * 110 };
@@ -317,8 +329,8 @@
         await evrimOynat(e, on); if (m !== nesil) return;
       } else if (e.t === 'saldir') { // her saldırı 3 boyutlu sahnede oynanır
         const r = 1 - e.p;
-        const kl = ol.slice(sira + 1), zh = kl.findIndex(x => x.t === 'zehir'), s = zh < 0 ? kl : kl.slice(0, zh), vu = s.find(x => (x.t === 'hasar' || x.t === 'can' || x.t === 'koru' || x.t === 'ajankoru') && x.p === r), koru = vu && vu.t === 'koru' ? { id: vu.id, sv: vu.sv, n: vu.n, olur: vu.olur } : null, ajan = !!vu && vu.t === 'ajankoru', a = e.s[e.p].saha[0], d = e.s[r].saha[0];
-        await SAHNE.oyna({ p: e.p, a: a.id, asv: a.sv, kure: a.kure, d: d && d.id, dsv: d ? d.sv : 1, savun: d && d.savun, koru, ajan, n: Math.abs(vu && vu.n || 0), olur: koru || ajan ? false : d ? s.some(x => x.t === 'olum' && x.p === r) : s.some(x => x.t === 'son' && x.p === e.p) });
+        const kl = ol.slice(sira + 1), zh = kl.findIndex(x => x.t === 'zehir'), s = zh < 0 ? kl : kl.slice(0, zh), vu = s.find(x => (x.t === 'hasar' || x.t === 'can' || x.t === 'koru' || x.t === 'ajankoru') && x.p === r), koru = vu && vu.t === 'koru' ? { id: vu.id, sv: vu.sv, n: vu.n, olur: vu.olur, kare: vu.kare } : null, ajan = !!vu && vu.t === 'ajankoru', hs = koru && koru.kare ? s.find(x => x.t === 'hasar' && x.p === r) : vu, a = e.s[e.p].saha[0], d = e.s[r].saha[0];
+        await SAHNE.oyna({ p: e.p, a: a.id, asv: a.sv, kure: a.kure, d: d && d.id, dsv: d ? d.sv : 1, savun: d && d.savun, koru, ajan, n: Math.abs(hs && hs.n || 0), olur: (koru && !koru.kare) || ajan ? false : d ? s.some(x => x.t === 'olum' && x.p === r) : s.some(x => x.t === 'son' && x.p === e.p) });
         if (m !== nesil) return; uc = r;
       } else if (e.t === 'hasar' && e.p === uc) { savasCiz(e.s); await bekle(120);
       } else if (e.t === 'koru') {
@@ -373,6 +385,7 @@
         const t = k => `translate3d(${k}px,${e.p ? -Math.abs(k) : Math.abs(k)}px,0) rotate(${k}deg)`;
         await FX.oyn(el, [0, 9, -7, 5, -3, 0].map(k => ({ transform: t(k) })), { duration: 340, fill: 'none' });
         savasCiz(e.s);
+      } else if (e.t === 'olum' && e.id === 'baykare') { await kareVeda(on, e.p); savasCiz(e.s); // Bay Kare ölünce ajanlarına veda edip gider
       } else if (e.t === 'olum') {
         const h = orta(on), soy = KART[e.id].soy, el = on.firstElementChild; if (uc !== e.p) SES.cal('kir');
         FX.parla(h.x, h.y, '#fff', 1.5, 380); FX.halka(h.x, h.y, soyRenk(e.id), 2.4, 520); FX.sac(h.x, h.y, soy, 20, 150); FX.sars(11);

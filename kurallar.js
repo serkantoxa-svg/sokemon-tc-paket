@@ -48,7 +48,7 @@
     return v.guc + (y ? 0 : s.filter((x, i) => i && x && KART[x.id].soy === KART[v.id].soy).length);
   }
   // Öncüye hasar; artan hasarı döndürür. Öncü kırılırsa sahibi bedeli kadar can kaybeder, sıradaki destek öne geçer.
-  function vur(G, p, n, del, kesin) { // del: savunmayı yok sayar, kesin: ölüm hükmü
+  function vur(G, p, n, del, kesin, aId) { // del: savunmayı yok sayar, kesin: ölüm hükmü
     const o = G.o[p], v = o.saha[0]; if (!v) { canDegis(G, p, -n); return 0; }
     if (v.savun && !del) n = Math.ceil(n / 2);
     if (kesin) n = v.can; else if (KART[v.id].yet === 'kalkan') n = Math.max(0, n - 1);
@@ -56,8 +56,9 @@
     if (n >= v.can && !kesin) { // ölümcül darbe: destekteki bir Kalkan kartı öne atlayıp savuşturabilir
       const y = o.saha.findIndex((d, i) => i && d && KART[d.id].yet === 'kalkan');
       if (y > 0 && Math.random() < KORU_SANS) { // savuşturan kalkan darbeyi kendi canından öder
-        const d = o.saha[y], k = Math.max(1, n - 1), id = d.id, s = sv(d); d.can -= k; const olur = d.can <= 0; if (olur) o.saha[y] = null;
-        ol(G, 'koru', { p, y, id, sv: s, n: k, olur }); return 0;
+        const d = o.saha[y], id = d.id, s = sv(d);
+        if (aId === 'baykare') { o.saha[y] = null; ol(G, 'koru', { p, y, id, sv: s, n: d.can, olur: true, kare: true }); } // Bay Kare takviye çağırır: kalkan kırılır, darbe yine de iner
+        else { const k = Math.max(1, n - 1); d.can -= k; const olur = d.can <= 0; if (olur) o.saha[y] = null; ol(G, 'koru', { p, y, id, sv: s, n: k, olur }); return 0; }
       }
     }
     v.can -= n; ol(G, 'hasar', { p, n });
@@ -122,7 +123,7 @@
       const yt = KART[v.id].yet, kesin = yt === 'hukum' && !!h && Math.random() < HUKUM_SANS;
       if (kesin) ol(G, 'hukum', { p });
       ol(G, 'saldir', { p });
-      const artan = vur(G, r, n, yt === 'cevik' || yt === 'ezici', kesin);
+      const artan = vur(G, r, n, yt === 'cevik' || yt === 'ezici', kesin, v.id);
       if ((yt === 'delici' || yt === 'ezici') && artan && G.biten === null) canDegis(G, r, -artan);
       if (yt === 'emici' && G.biten === null && G.o[p].can < CAN) canDegis(G, p, KART[v.id].n);
       if (yt === 'dondur' && h && G.o[r].saha[0] === h && h.guc > 1) { h.guc--; ol(G, 'dondur', { p: r }); }
