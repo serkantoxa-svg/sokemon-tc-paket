@@ -80,7 +80,7 @@
       },
       async at(ad, n, ms, { z0 = 60, z1 = 50, boy = 34, yay = 60, ara = 70, dag = 24, t0 = 0, t1 = 1, don = 0 } = {}) { // savunana doğru nesne atar
         await Promise.all(Array.from({ length: n }, async (_, i) => {
-          await dur(i * ara); SES.cal({ su: 'su', dalgaSes: 'ofke', kahve: 'su', buhar: 'alev', alev: 'alev', isik: 'isik', para: 'akce', kum: 'tut', ruh: 'isik', yildiz: 'isik', kabarcik: 'su', murekkep: 'su', dalga: 'ofke', tuy: 'tut', yaprak: 'tut' }[ad] || 'mermi', .5); const c = koy(cisim(boy, boy * .8, nes(ad), null, 0), { t: t0, z: z0 }), x = (Math.random() - .5) * dag;
+          await dur(i * ara); SES.cal({ su: 'su', dalgaSes: 'ofke', kahve: 'su', buhar: 'alev', alev: 'alev', isik: 'isik', para: 'akce', kum: 'tut', ruh: 'isik', yildiz: 'isik', kabarcik: 'su', murekkep: 'su', simsek: 'carp', bulut: 'tut', dalga: 'ofke', tuy: 'tut', yaprak: 'tut' }[ad] || 'mermi', .5); const c = koy(cisim(boy, boy * .8, nes(ad), null, 0), { t: t0, z: z0 }), x = (Math.random() - .5) * dag;
           await git(c, [{ t: (t0 + t1) / 2, x: x * 1.5, z: Math.max(z0, z1) + yay, yat: don / 2 }, { t: t1, x, z: z1, yat: don }], ms, 'ease-in'); c.el.remove();
         }));
       },
@@ -462,6 +462,103 @@
     },
     async umay(s) { // güneş gibi doğar, ışık kanatlarıyla örter
       await s.a([{ z: 110, sx: 1.2, sy: 1.2 }], 480, 'ease-out'); for (let i = 0; i < 3; i++) { const p = orta(s.A.el); FX.isin(p.x, p.y, i % 2 ? '#5fe6dc' : '#ffe2a0'); FX.halka(p.x, p.y, '#ffe2a0', 2 + i * .6, 460); s.at('isik', 3, 300, { z0: 120, z1: 40, ara: 40, dag: 60, boy: 44 }).then(() => s.vur(6 + i)); await s.a([{ z: 116, sx: 1.3, sy: 1.25 }, { z: 110, sx: 1.2, sy: 1.2 }], 260); } await s.dur(200); await s.a([{ t: .9, z: 150, sx: 1.5, sy: 1.4 }], 340, 'ease-out'); await s.a([{ t: 1, z: 20, sx: 1.8, sy: 1.5 }], 180, 'ease-in'); const q = orta(s.D.el); FX.parla(q.x, q.y, '#fff8e0', 3.6, 620); await s.son('yak', 17);
+    },
+    // ---------- Gök ----------
+    async ruzgarcin(s) { // hortum gibi döner, rüzgârla savurur
+      await s.a([{ don: 720, z: 40 }], 600); s.A.d.don = 0; s.at('bulut', 4, 320, { z0: 50, z1: 30, ara: 60, dag: 60, boy: 30 }); await s.dur(340); for (let i = 0; i < 3; i++) { s.d([{ x: 10 }, { x: -10 }, { x: 0 }], 140); s.vur(3 + i); await s.dur(140); }
+      await s.son('firlat');
+    },
+    async bulutkuzu(s) { // yumuşacık zıplar, tos vurur
+      for (let i = 0; i < 2; i++) await s.a([{ t: .3 + i * .2, z: 60 }, { t: .4 + i * .2, z: 10, sy: .8 }], 260); await s.a([{ t: .95, z: 20, sy: 1, sx: 1.2 }], 160, 'ease-in'); s.vur(6); s.sac('gok', 10, 100);
+      await s.son('ez');
+    },
+    async simsektilki(s) { // kuyruğundan şimşek çakar
+      await s.a([{ yat: -14, z: 20 }], 260); for (let i = 0; i < 3; i++) { const q = orta(s.D.el); SES.cal('carp', .6); FX.isin(q.x, q.y, '#fff06a'); FX.parla(q.x, q.y, '#fff06a', 1.6, 220); s.vur(3 + i); await s.dur(170); }
+      await s.a([{ t: 1, z: s.ust, yat: 0 }], 160, 'ease-in'); await s.son('yak');
+    },
+    async gunesarisi(s) { // vızıldayarak döner, iğnesini saplar
+      await s.a([{ t: .3, x: 40, z: 70 }, { t: .5, x: -40, z: 80 }, { t: .6, x: 0, z: 70 }], 520); await s.a([{ t: .95, z: 20, sx: 1.2 }], 140, 'ease-in'); for (let i = 0; i < 3; i++) { const q = orta(s.D.el); FX.halka(q.x, q.y, '#ffd84a', 1 + i * .3, 300); s.vur(3 + i); await s.dur(110); }
+      await s.son('sar');
+    },
+    async yagmurruhu(s) { // üstüne yağmur yağdırır
+      await s.a([{ t: .8, z: 120 }], 460, 'ease-out'); s.at('su', 10, 340, { t0: .9, z0: 110, z1: 20, yay: 0, ara: 40, dag: 70, boy: 20 }); await s.dur(400); s.vur(6);
+      await s.a([{ t: 1, z: s.ust }], 220, 'ease-in'); await s.son('sel');
+    },
+    async ucurtma(s) { // ipinden kurtulup süzülür, sivri ucuyla dalar
+      await s.a([{ t: .3, x: 50, z: 120, yat: 20 }, { t: .6, x: -40, z: 110, yat: -20 }], 640); await s.a([{ t: 1, x: 0, z: s.ust, yat: 0, sx: 1.2 }], 200, 'ease-in'); s.vur(8);
+      await s.son('ikiye');
+    },
+    async karcicek(s) { // kar taneleri savurur, dondurur
+      await s.a([{ don: 360, z: 40 }], 500); s.A.d.don = 0; s.at('yildiz', 8, 320, { z0: 50, z1: 30, ara: 40, dag: 70, boy: 18 }).then(() => s.sac('cam', 12, 110)); await s.dur(360); const q = orta(s.D.el); FX.parla(q.x, q.y, '#d8f8ff', 2, 400); s.vur(6);
+      await s.son('parcala');
+    },
+    async ruzgargulu(s) { // kanatlarını döndürür, rüzgârla iter
+      await s.a([{ don: 1080 }], 700); s.A.d.don = 0; for (let i = 0; i < 3; i++) { s.at('bulut', 1, 260, { z0: 30, z1: 30, yay: 0, boy: 40 }); await s.dur(160); s.vur(3 + i); s.d([{ t: 1.05 }, {}], 140); }
+      await s.son('firlat');
+    },
+    async kanatlifener(s) { // uçup tepesinde parlar, ışığıyla yakar
+      await s.a([{ t: .7, z: 110 }], 460, 'ease-out'); const p = orta(s.A.el); FX.parla(p.x, p.y, '#fff06a', 3, 500); for (let i = 0; i < 4; i++) { FX.mermi(orta(s.A.el), orta(s.D.el), '#ffe66a', 200, 1.8); await s.dur(110); } s.vur(8);
+      await s.a([{ t: 1, z: s.ust }], 220, 'ease-in'); await s.son('yak');
+    },
+    async yildizkedi(s) { // patisiyle tırmalar, yıldız tozu emer
+      await s.a([{ t: .9, z: 40, sy: .8 }], 300); for (const y of [1, -1, 1]) { await s.a([{ t: .95, x: 14 * y, z: 20, yat: 20 * y }], 110); const q = orta(s.D.el); FX.kesik(q.x, q.y); s.vur(3); } s.A.d.yat = 0; FX.mermi(orta(s.D.el), orta(s.A.el), '#fff3a0', 260, 1.6);
+      await s.son('sar');
+    },
+    async firtinaati(s) { // şimşek yelesiyle dörtnala geçer
+      await s.a([{ t: -.1, z: 20 }], 240); SES.cal('carp', .6); await s.a([{ t: 1.3, z: 30, sx: 1.2 }], 260, 'ease-in'); const q = orta(s.D.el); FX.isin(q.x, q.y, '#fff06a'); s.vur(10); s.sac('gok', 14, 140); await s.a([{ t: 1.6, z: 90 }], 220); await s.a([{ t: 1, z: s.ust }], 220, 'ease-in');
+      await s.son('firlat', 14);
+    },
+    async tankusu(s) { // şafak gibi doğar, alev tüyleri yağdırır
+      await s.a([{ z: 100, sx: 1.2, sy: 1.2 }], 480, 'ease-out'); s.at('alev', 5, 360, { z0: 100, z1: 30, ara: 60, dag: 60, boy: 30 }); await s.dur(400); for (let i = 0; i < 3; i++) { s.vur(4 + i); await s.dur(130); }
+      await s.a([{ t: 1, z: s.ust }], 220, 'ease-in'); await s.son('yak');
+    },
+    async gokkusagi(s) { // gökkuşağı gibi kavis çizip sarar
+      await s.a([{ t: .3, x: -60, z: 100 }, { t: .7, x: 60, z: 100 }], 560); const q = orta(s.D.el); ['#ff4a4a', '#ffe14a', '#5ee06a', '#4ab0ff', '#9a6aff'].forEach((c, i) => FX.halka(q.x, q.y, c, 1 + i * .3, 420, i * 60)); await s.a([{ t: .95, x: 0, z: 20 }], 200, 'ease-in'); s.vur(8);
+      await s.son('sar');
+    },
+    async aytavsani(s) { // aya zıplar, aydan iner
+      await s.a([{ t: .4, z: 160, sx: .8, sy: .8 }], 420, 'ease-out'); FX.parla(orta(s.A.el).x, orta(s.A.el).y, '#fff3c0', 2.4, 500); await s.dur(200); await s.a([{ t: 1, z: s.ust, sx: 1.2, sy: 1.2 }], 220, 'ease-in'); s.vur(8); s.sac('gok', 10, 110);
+      await s.son('ez');
+    },
+    async dolugolem(s) { // buz parçaları fırlatır
+      await s.a([{ sy: 1.15, sx: 1.1 }], 300); s.at('kaya', 6, 340, { z0: 60, z1: 30, ara: 60, dag: 60, boy: 24 }).then(() => s.sac('cam', 14, 120)); await s.dur(360); for (let i = 0; i < 3; i++) { s.vur(3 + i); await s.dur(120); }
+      await s.a([{ t: .9, z: s.ust }], 220, 'ease-in'); await s.son('parcala');
+    },
+    async yildirimkus(s) { // kanat çırpar, yıldırım gibi pike yapar
+      await s.a([{ z: 130, sx: 1.2, sy: 1.2 }], 420, 'ease-out'); SES.cal('carp', .8); await s.a([{ t: 1, z: s.ust, sx: 1.3, sy: 1.1 }], 160, 'ease-in'); const q = orta(s.D.el); FX.isin(q.x, q.y, '#fff06a'); FX.sars(14); s.vur(11);
+      await s.son('ikiye', 14);
+    },
+    async gokkale(s) { // kale toplarından gök taşları atar
+      await s.a([{ z: 60, sy: 1.1 }], 360); for (let i = 0; i < 3; i++) { s.at('kaya', 2, 340, { z0: 70, z1: 30, ara: 80, dag: 40, boy: 26 }); await s.dur(240); s.vur(4 + i); FX.sars(7); }
+      await s.a([{ t: .9, z: s.ust }], 220, 'ease-in'); await s.son('ez', 13);
+    },
+    async ruzgarejder(s) { // kıvrılarak yükselir, fırtına nefesi üfler
+      await s.a([{ t: .3, x: 40, z: 80, yat: 20 }, { t: .5, x: -40, z: 110, yat: -20 }, { t: .6, x: 0, z: 100, yat: 0 }], 640); s.at('bulut', 6, 360, { z0: 100, z1: 30, ara: 50, dag: 70, boy: 34 }); s.at('simsek', 3, 360, { z0: 100, z1: 30, ara: 90, dag: 40, boy: 30 }); await s.dur(420); for (let i = 0; i < 4; i++) { s.vur(4 + i); await s.dur(110); }
+      await s.a([{ t: 1, z: s.ust, sx: 1.3 }], 240, 'ease-in'); await s.son('firlat', 15);
+    },
+    async safakperi(s) { // kanat çırpar, sabah ışığı saçar
+      await s.a([{ z: 90, sx: 1.2, sy: 1.2 }], 460, 'ease-out'); for (let i = 0; i < 3; i++) { const p = orta(s.A.el); FX.halka(p.x, p.y, '#ffd84a', 1.8 + i * .5, 420); s.at('isik', 3, 300, { z0: 90, z1: 30, ara: 40, dag: 60, boy: 28 }).then(() => s.vur(4 + i)); await s.dur(260); }
+      await s.dur(200); await s.a([{ t: 1, z: s.ust }], 220, 'ease-in'); await s.son('parcala');
+    },
+    async firtinadev(s) { // gök gürler, yumruğunu indirir
+      await s.a([{ z: 120, sx: 1.4, sy: 1.3 }], 500, 'ease-out'); for (let i = 0; i < 3; i++) { const q = orta(s.D.el); SES.cal('carp', .7); FX.isin(q.x, q.y, '#fff06a'); FX.sars(8 + i * 2); s.vur(4 + i); await s.dur(180); }
+      await s.a([{ t: 1, z: s.ust, sx: 1.6, sy: 1 }], 240, 'ease-in'); FX.sars(16); await s.son('yassi', 16);
+    },
+    async gunessaati(s) { // gölgesi döner, güneş ışınlarıyla yakar
+      const p = orta(s.A.el); FX.halka(p.x, p.y, '#ffd84a', 3, 700); await s.a([{ don: 360, z: 30 }], 600); s.A.d.don = 0; for (let i = 0; i < 5; i++) { FX.mermi(orta(s.A.el), orta(s.D.el), '#ffe66a', 180, 2); await s.dur(90); } s.vur(8);
+      await s.son('yak');
+    },
+    async gokkapi(s) { // kapıyı açar, gök rüzgârıyla dondurur
+      await s.a([{ sx: 1.3, sy: 1.2, z: 30 }], 420); const p = orta(s.A.el); FX.parla(p.x, p.y, '#d8f8ff', 3, 600); s.at('bulut', 6, 360, { z0: 40, z1: 30, ara: 40, dag: 60, boy: 34 }); await s.dur(380); await s.a([{ t: .4, z: 70 }], 220); await s.a([{ t: .94, z: 20, sx: 1.3 }], 180, 'ease-in'); s.vur(10);
+      await s.son('parcala', 15);
+    },
+    async kuyruklu(s) { // gökten kuyruğuyla düşer
+      await s.a([{ t: -.3, x: -80, z: 200, sx: .8, sy: .8 }], 420); await s.a([{ t: 1, x: 0, z: s.ust, sx: 1.4, sy: 1.4 }], 280, 'ease-in'); const q = orta(s.D.el); FX.parla(q.x, q.y, '#fff06a', 3, 500); FX.halka(q.x, q.y, '#ffd84a', 3, 600); FX.sars(16); s.vur(11); s.sac('gok', 20, 180);
+      await s.son('yak', 16);
+    },
+    async firtinaefendi(s) { // gökleri yarar, şimşek yağmuru indirir
+      const p = orta(s.A.el); FX.parla(p.x, p.y, '#fff06a', 5, 900); FX.halka(p.x, p.y, '#ffd84a', 4, 900); await s.a([{ z: 130, sx: 1.4, sy: 1.4 }], 760, 'ease-out'); s.at('simsek', 8, 360, { z0: 140, z1: 20, ara: 50, dag: 110, boy: 34 }); await s.dur(420); for (let i = 0; i < 5; i++) { SES.cal('carp', .6); FX.sars(8); s.vur(5 + i); await s.dur(110); }
+      await s.a([{ t: 1, z: s.ust, sx: 1.6, sy: 1.5 }], 280, 'ease-in'); FX.sars(20); await s.son('yak', 18);
     },
     // ---------- Derin ----------
     async kabarcik(s) { // kabarcıklar üfler, patlatarak vurur
