@@ -1,0 +1,96 @@
+// Sokemon: kartlar ve çizimler. İçine cin hapsedilmiş yadigârlar.
+(function (g) {
+  const SOY = {
+    bakir: { ad: 'Bakır', renk: '#8a3a18', acik: '#ff9a4a' },
+    cam: { ad: 'Cam', renk: '#14507e', acik: '#6fd6ff' },
+    iplik: { ad: 'İplik', renk: '#7a1230', acik: '#ff6f8f' },
+    toprak: { ad: 'Toprak', renk: '#465a24', acik: '#b4e05a' },
+    turk: { ad: 'Türk', renk: '#0f6468', acik: '#5fe6dc' },
+    ote: { ad: 'Öte', renk: '#3a1670', acik: '#e07cff' },
+    derin: { ad: 'Derin', renk: '#06305a', acik: '#2cf0b0' }
+  };
+  const YETENEK = {
+    cevik: () => 'Çevik: savunan rakibe bile tam hasar vurur.',
+    kalkan: () => 'Kalkan: 1 az hasar alır. Destekteyken ölümcül darbeyi %50 şansla savuşturur.',
+    sifa: n => `Şifa: her tur sonunda öncüne ${n} can verir.`,
+    delici: () => 'Delici: artan hasar rakibin canına geçer.',
+    kivilcim: n => `Kıvılcım: girince rakip öncüye ${n} hasar verir.`,
+    cek: n => `Çağrı: girince ${n} kart çekersin.`,
+    cosku: () => 'Coşku: girince diğer kartların +1 güç kazanır.',
+    ofke: () => 'Öfke: her hasar aldığında +1 güç kazanır.',
+    bereket: n => `Bereket: girince ${n} akçe kazandırır.`,
+    nefes: n => `Ejder Nefesi: girince rakibin bütün kartlarını yakar, her birine ${n} hasar verir.`,
+    dogus: () => 'Küllerinden Doğuş: ilk kırılışında yarı canla yeniden doğar.',
+    hukum: () => 'Ölüm Hükmü: saldırınca %25 şansla rakip öncüyü tek vuruşta kırar.',
+    zehir: n => `Zehir: destekte bile her tur sonunda rakip öncüye ${n} hasar verir.`,
+    ezici: () => 'Ezici: savunmayı yok sayar, artan hasar rakibin canına geçer.',
+    diken: () => 'Diken: ona saldıran 1 hasar alır.',
+    sonnefes: n => `Son Nefes: kırılınca rakip öncüye ${n} hasar verir.`,
+    emici: n => `Can Emici: her saldırısında sana ${n} can verir.`,
+    dondur: () => 'Dondurucu: vurduğu kart kırılmazsa 1 güç kaybeder.',
+    av: () => 'Avcı: rakip kartı kırınca +2 güç kazanır.'
+  };
+  // ad, soy, nadirlik(1-3), bedel, güç, can, yetenek, değer
+  const K = [
+    ['evren', 'Evren', 'bakir', 4, 6, 8, 9, 'nefes', 2], ['simurg', 'Simurg', 'cam', 4, 6, 7, 8, 'dogus'], ['erlik', 'Erlik Han', 'iplik', 4, 6, 8, 8, 'hukum'],
+    ['sahmeran', 'Şahmeran', 'toprak', 4, 6, 6, 9, 'zehir', 2], ['tepegoz', 'Tepegöz', 'toprak', 4, 6, 9, 8, 'ezici'],
+    ['cezve', 'Kor Cezve', 'bakir', 1, 1, 2, 1, 'cevik'], ['tepsi', 'Tunç Tepsi', 'bakir', 1, 2, 1, 3, 'kalkan'], ['havan', 'Savaş Havanı', 'bakir', 1, 3, 3, 4],
+    ['ibrik', 'Şafak İbriği', 'bakir', 2, 3, 2, 4, 'sifa', 1], ['mangal', 'İfrit Mangalı', 'bakir', 2, 4, 3, 4, 'kivilcim', 2], ['semaver', 'Sultan Semaver', 'bakir', 3, 6, 6, 7, 'delici'],
+    ['cingirak', 'Lanet Çanı', 'bakir', 1, 1, 1, 1, 'bereket', 1], ['tava', 'Gazap Baltası', 'bakir', 2, 3, 3, 4, 'ofke'], ['kazan', 'Cadı Kazanı', 'bakir', 3, 5, 4, 7, 'sifa', 2],
+    ['gozluk', 'Kâhin Merceği', 'cam', 1, 2, 2, 2, 'kivilcim', 1], ['kumsaati', 'Ecel Saati', 'cam', 2, 3, 2, 3, 'cek', 2], ['kavanoz', 'Ruh Kavanozu', 'cam', 3, 5, 5, 5, 'cevik'],
+    ['eldiven', 'Zırhlı Pençe', 'iplik', 1, 2, 3, 2, 'delici'], ['semsiye', 'Gece Şemsiyesi', 'iplik', 2, 3, 2, 4, 'kalkan'], ['perde', 'Kızıl Perde', 'iplik', 3, 6, 5, 6, 'kivilcim', 4],
+    ['tugla', 'Kale Golemi', 'toprak', 1, 2, 2, 4], ['kumbara', 'Aç Sandık', 'toprak', 2, 3, 2, 4, 'bereket', 2], ['heykel', 'Taş Muhafız', 'toprak', 3, 6, 5, 8, 'ofke'],
+    ['boncuk', 'Kem Göz', 'cam', 1, 1, 1, 2, 'diken'], ['bardak', 'Buz Kadehi', 'cam', 1, 2, 2, 2, 'cek', 1], ['sise', 'Zehir Şişesi', 'cam', 1, 2, 3, 1, 'cevik'],
+    ['ayna', 'Lanetli Ayna', 'cam', 2, 3, 2, 4, 'diken'], ['fener', 'Ruh Feneri', 'cam', 2, 4, 3, 4, 'cosku'], ['avize', 'Kristal Avize', 'cam', 3, 5, 4, 5, 'kivilcim', 3],
+    ['makara', 'Kader Makarası', 'iplik', 1, 1, 1, 1, 'cek', 1], ['yumak', 'Kızıl Yumak', 'iplik', 1, 2, 2, 3], ['corap', 'Kara Heybe', 'iplik', 1, 3, 4, 3],
+    ['kilim', 'Rüzgâr Kilimi', 'iplik', 2, 3, 3, 3, 'cevik'], ['yastik', 'Zırhlı Kaftan', 'iplik', 2, 4, 2, 6, 'kalkan'], ['hali', 'Saray Halısı', 'iplik', 3, 6, 5, 7, 'cosku'],
+    ['saksi', 'Et Sarmaşığı', 'toprak', 1, 1, 1, 3], ['testi', 'Pınar Testisi', 'toprak', 1, 2, 1, 4, 'sifa', 1], ['kiremit', 'Ejder Kiremit', 'toprak', 1, 3, 2, 4, 'kalkan'],
+    ['cini', 'Çini Anka', 'toprak', 2, 3, 3, 3, 'delici'], ['kup', 'Kadim Küp', 'toprak', 2, 4, 4, 5], ['firin', 'Volkan Fırın', 'toprak', 3, 5, 4, 7, 'diken'],
+    ['migfer', 'Hayalet Miğfer', 'bakir', 1, 2, 1, 4, 'sonnefes', 1], ['mizrak', 'Alev Mızrağı', 'bakir', 1, 2, 3, 2, 'delici'], ['pusula', 'Kayıp Pusula', 'bakir', 1, 3, 3, 4, 'cek', 1],
+    ['davul', 'Savaş Davulu', 'bakir', 2, 3, 2, 4, 'cosku'], ['top', 'Gök Topu', 'bakir', 3, 5, 5, 4, 'kivilcim', 3], ['boga', 'Tunç Boğa', 'bakir', 3, 6, 7, 7, 'av'],
+    ['kelebek', 'Cam Kelebek', 'cam', 1, 1, 2, 1, 'sonnefes', 1], ['kristal', 'Kehanet Küresi', 'cam', 1, 2, 1, 3, 'cek', 1], ['hancer', 'Buz Hançeri', 'cam', 1, 2, 3, 2, 'av'],
+    ['medusa', 'Derin Medusa', 'cam', 2, 3, 2, 4, 'dondur'], ['yildiz', 'Kayan Yıldız', 'cam', 3, 5, 6, 5, 'cevik'], ['kurt', 'Ayaz Kurdu', 'cam', 3, 6, 6, 8, 'dondur'],
+    ['maske', 'Gece Maskesi', 'iplik', 1, 1, 1, 2, 'emici', 1], ['kukla', 'Lanetli Kukla', 'iplik', 1, 2, 2, 2, 'sonnefes', 2], ['orumcek', 'Kara Örümcek', 'iplik', 2, 3, 2, 3, 'zehir', 1],
+    ['yarasa', 'Kan Yarasası', 'iplik', 2, 3, 3, 3, 'emici', 2], ['sancak', 'Zafer Sancağı', 'iplik', 2, 4, 3, 5, 'cosku'], ['cellat', 'Kızıl Cellat', 'iplik', 3, 6, 8, 6, 'av'],
+    ['mantar', 'Zehir Mantarı', 'toprak', 1, 1, 1, 2, 'sonnefes', 1], ['akrep', 'Çöl Akrebi', 'toprak', 1, 2, 2, 2, 'zehir', 1], ['totem', 'Ata Totemi', 'toprak', 2, 3, 2, 5, 'sifa', 1],
+    ['kaplumbaga', 'Dağ Kaplumbağası', 'toprak', 2, 4, 2, 8, 'kalkan'], ['mumya', 'Lanetli Mumya', 'toprak', 3, 5, 4, 6, 'sonnefes', 4], ['ejder', 'Kaya Ejderi', 'toprak', 3, 6, 6, 7, 'diken'],
+    ['ok', 'Islıklı Ok', 'turk', 1, 1, 2, 1, 'delici'], ['bork', 'Akıncı Börkü', 'turk', 1, 1, 1, 2, 'ofke'], ['kopuz', 'Ozan Kopuzu', 'turk', 1, 2, 1, 3, 'cosku'],
+    ['kilic', 'Eğri Kılıç', 'turk', 1, 2, 2, 2, 'av'], ['akalkan', 'Hilal Kalkanı', 'turk', 1, 3, 2, 4, 'kalkan'], ['yay', 'Bozkır Yayı', 'turk', 1, 3, 3, 3, 'kivilcim', 1],
+    ['deve', 'Kervan Devesi', 'turk', 1, 3, 2, 5, 'bereket', 1], ['kartal', 'Gök Kartalı', 'turk', 2, 3, 4, 3, 'av'], ['yeniceri', 'Yeniçeri', 'turk', 2, 3, 3, 4, 'delici'],
+    ['yazit', 'Orhun Yazıtı', 'turk', 2, 3, 2, 6, 'cek', 1], ['tulpar', 'Tulpar', 'turk', 2, 4, 4, 4, 'cevik'], ['otag', 'Han Otağı', 'turk', 2, 4, 2, 7, 'sifa', 1], ['kos', 'Mehter Kösü', 'turk', 2, 4, 3, 5, 'cosku'],
+    ['asena', 'Asena', 'turk', 3, 5, 5, 6, 'emici', 2], ['dedekorkut', 'Dede Korkut', 'turk', 3, 5, 5, 7, 'cek', 2], ['alp', 'Alp Er Tunga', 'turk', 3, 6, 7, 8, 'av'], ['umay', 'Umay Ana', 'turk', 3, 6, 5, 8, 'sifa', 3],
+    // Öte Âlem: aynaların ardındaki düşler diyarından gelenler
+    ['dusbocek', 'Düş Böceği', 'ote', 1, 1, 1, 2, 'cevik'], ['mumcin', 'Mum Cini', 'ote', 1, 1, 1, 1, 'kivilcim', 1], ['fanus', 'Ruh Fanusu', 'ote', 1, 2, 1, 4, 'sifa', 1], ['saatkurdu', 'Saat Kurdu', 'ote', 1, 2, 2, 2, 'av'],
+    ['anahtar', 'Göz Anahtarı', 'ote', 1, 2, 2, 3, 'cek', 1], ['yuzgec', 'Gök Yüzgeci', 'ote', 1, 2, 2, 2, 'dondur'], ['sisyiyen', 'Sis Yiyen', 'ote', 1, 3, 3, 4, 'emici', 1], ['dikenkabuk', 'Diken Kabuk', 'ote', 1, 3, 2, 5, 'diken'],
+    ['aynacin', 'Ayna Cini', 'ote', 2, 3, 3, 3, 'sonnefes', 2], ['tasgozcu', 'Taş Gözcü', 'ote', 2, 3, 2, 5, 'kalkan'], ['kabus', 'Kâbus', 'ote', 2, 3, 3, 3, 'zehir', 1], ['sisatli', 'Sis Atı', 'ote', 2, 4, 4, 5, 'cevik'],
+    ['gozagac', 'Göz Ağacı', 'ote', 2, 4, 3, 7, 'cek', 1], ['golgeatli', 'Gölge Atlı', 'ote', 2, 4, 5, 4, 'delici'], ['yildizyilan', 'Yıldız Yılanı', 'ote', 2, 4, 3, 5, 'zehir', 2], ['ucanada', 'Uçan Ada', 'ote', 2, 5, 4, 8, 'bereket', 2],
+    ['dusdokuyan', 'Düş Dokuyan', 'ote', 3, 4, 3, 6, 'sifa', 2], ['gokbalina', 'Gök Balinası', 'ote', 3, 5, 4, 9, 'ofke'], ['billurboynuz', 'Billur Boynuz', 'ote', 3, 5, 5, 7, 'cosku'], ['aybekci', 'Ay Bekçisi', 'ote', 3, 5, 4, 8, 'kalkan'],
+    ['bulutdev', 'Bulut Devi', 'ote', 3, 6, 6, 8, 'kivilcim', 3], ['zamanyiyen', 'Zaman Yiyen', 'ote', 3, 6, 6, 8, 'dondur'], ['isikyutan', 'Işık Yutan', 'ote', 3, 6, 7, 7, 'emici', 2], ['sonsuz', 'Kara Güneş', 'ote', 3, 6, 7, 8, 'ezici'],
+    // Derin: batık denizin dibinde, kimsenin görmediği canlılar
+    ['kabarcik', 'Kabarcık Cini', 'derin', 1, 1, 1, 2, 'cevik'], ['fenerkuyruk', 'Fener Kuyruk', 'derin', 1, 1, 1, 1, 'kivilcim', 1], ['incigoz', 'İnci Göz', 'derin', 1, 2, 1, 4, 'sifa', 1], ['murekkep', 'Mürekkep Cini', 'derin', 1, 2, 1, 3, 'zehir', 1],
+    ['capayengec', 'Çapa Yengeç', 'derin', 1, 2, 1, 2, 'kalkan'], ['dalgatay', 'Dalga Tayı', 'derin', 1, 2, 2, 2, 'av'], ['tuzkurdu', 'Tuz Kurdu', 'derin', 1, 2, 2, 2, 'dondur'], ['mercankale', 'Mercan Kale', 'derin', 1, 3, 2, 5, 'diken'],
+    ['batikcan', 'Batık Çan', 'derin', 2, 3, 3, 4, 'cek', 1], ['kopukruhu', 'Köpük Ruhu', 'derin', 2, 3, 3, 4, 'emici', 1], ['kilcikat', 'Kılçık Atı', 'derin', 2, 4, 5, 4, 'delici'], ['girdap', 'Girdap Gözü', 'derin', 2, 4, 3, 6, 'dondur'],
+    ['yosunnine', 'Yosun Nine', 'derin', 2, 4, 3, 6, 'sifa', 2], ['kaptan', 'Hayalet Kaptan', 'derin', 2, 4, 4, 5, 'sonnefes', 2], ['zipkin', 'Zıpkın Balık', 'derin', 2, 3, 4, 3, 'av'], ['hazine', 'Batık Hazine', 'derin', 2, 4, 3, 7, 'bereket', 2],
+    ['denizcadisi', 'Deniz Cadısı', 'derin', 3, 4, 3, 6, 'zehir', 2], ['kabukdev', 'Kabuk Dev', 'derin', 3, 5, 4, 9, 'ofke'], ['incikralice', 'İnci Kraliçe', 'derin', 3, 5, 5, 7, 'cosku'], ['ucurum', 'Uçurum Bekçisi', 'derin', 3, 5, 4, 8, 'kalkan'],
+    ['mercanejder', 'Mercan Ejder', 'derin', 3, 6, 6, 8, 'kivilcim', 3], ['gemiyiyen', 'Gemi Yiyen', 'derin', 3, 6, 6, 9, 'dondur'], ['karagirdap', 'Kara Girdap', 'derin', 3, 6, 7, 7, 'emici', 2], ['derinana', 'Derinlerin Anası', 'derin', 3, 6, 7, 8, 'delici']
+  ].map(([id, ad, soy, nadir, bedel, guc, can, yet, n]) => ({ id, ad, soy, nadir, bedel, guc, can, yet, n }));
+  const KART = Object.fromEntries(K.map(k => [k.id, k]));
+  const KISA = { kabarcik: 'Kabarcık', fenerkuyruk: 'Fener', incigoz: 'İnci', murekkep: 'Mürekkep', capayengec: 'Yengeç', dalgatay: 'Tay', tuzkurdu: 'Tuz Kurdu', mercankale: 'Mercan', batikcan: 'Batık Çan', kopukruhu: 'Köpük', kilcikat: 'Kılçık', girdap: 'Girdap', yosunnine: 'Nine', kaptan: 'Kaptan', zipkin: 'Zıpkın', hazine: 'Hazine', denizcadisi: 'Cadı', kabukdev: 'Kabuk', incikralice: 'Kraliçe', ucurum: 'Uçurum', mercanejder: 'M. Ejder', gemiyiyen: 'Gemi Yiyen', karagirdap: 'Kara Girdap', derinana: 'Ana', dusbocek: 'Böcek', mumcin: 'Mum Cini', fanus: 'Fanus', saatkurdu: 'Saat Kurdu', anahtar: 'Anahtar', yuzgec: 'Yüzgeç', sisyiyen: 'Sis Yiyen', dikenkabuk: 'Kabuk', aynacin: 'Ayna Cini', tasgozcu: 'Gözcü', kabus: 'Kâbus', sisatli: 'Sis Atı', gozagac: 'Göz Ağacı', golgeatli: 'Gölge Atlı', yildizyilan: 'Yılan', ucanada: 'Ada', dusdokuyan: 'Dokuyan', gokbalina: 'Balina', billurboynuz: 'Boynuz', aybekci: 'Bekçi', bulutdev: 'Bulut', zamanyiyen: 'Zaman', isikyutan: 'Yutan', sonsuz: 'Kara Güneş', ok: 'Ok', bork: 'Börk', kopuz: 'Kopuz', kilic: 'Kılıç', akalkan: 'Kalkan', yay: 'Yay', deve: 'Deve', kartal: 'Kartal', yeniceri: 'Yeniçeri', yazit: 'Yazıt', tulpar: 'Tulpar', otag: 'Otağ', kos: 'Kös', asena: 'Asena', dedekorkut: 'Korkut', alp: 'Alp', umay: 'Umay', migfer: 'Miğfer', mizrak: 'Mızrak', pusula: 'Pusula', davul: 'Davul', top: 'Top', boga: 'Boğa', kelebek: 'Kelebek', kristal: 'Küre', hancer: 'Hançer', medusa: 'Medusa', yildiz: 'Yıldız', kurt: 'Kurt', maske: 'Maske', kukla: 'Kukla', orumcek: 'Örümcek', yarasa: 'Yarasa', sancak: 'Sancak', cellat: 'Cellat', mantar: 'Mantar', akrep: 'Akrep', totem: 'Totem', kaplumbaga: 'Tosbağa', mumya: 'Mumya', ejder: 'Ejder', evren: 'Evren', simurg: 'Simurg', erlik: 'Erlik Han', sahmeran: 'Şahmeran', tepegoz: 'Tepegöz', cingirak: 'Çan', tava: 'Balta', kazan: 'Kazan', gozluk: 'Mercek', kumsaati: 'Kum Saati', kavanoz: 'Kavanoz', eldiven: 'Pençe', semsiye: 'Şemsiye', perde: 'Perde', tugla: 'Golem', kumbara: 'Sandık', heykel: 'Muhafız', cezve: 'Cezve', tepsi: 'Tepsi', havan: 'Havan', ibrik: 'İbrik', mangal: 'Mangal', semaver: 'Semaver', boncuk: 'Göz', bardak: 'Kadeh', sise: 'Şişe', ayna: 'Ayna', fener: 'Fener', avize: 'Avize', makara: 'Makara', yumak: 'Yumak', corap: 'Heybe', kilim: 'Kilim', yastik: 'Kaftan', hali: 'Halı', saksi: 'Sarmaşık', testi: 'Testi', kiremit: 'Kiremit', cini: 'Anka', kup: 'Küp', firin: 'Fırın' };
+  const adi = (id, sv = 1) => sv > 1 ? (sv > 2 ? 'Mega ' : 'Dev ') + KISA[id] : KART[id].ad;
+  // Kademe arttıkça yaratık büyür; Dev'in ardında tılsım halkası, Mega'nın ardında alevden bir güneş yanar. Resimler resim-uret/ ile hazırlanır.
+  const resim = (id, sv = 1, iri) => `<span class="cz c${sv}" aria-hidden="true">${sv > 1 ? `<img class="aura" src="r-a-${sv}.webp" alt="">` : ''}<img src="r-${iri ? 'b' : 'k'}-${id}.webp" alt="" decoding="sync"></span>`;
+  const yazi = k => k.yet ? YETENEK[k.yet](k.n) : 'Özel yeteneği yok, sağlam dövüşür.';
+  const cift = s => s.split(' ').flatMap(x => [x, x]), uc = s => s.split(' ').flatMap(x => [x, x, x]);
+  const BASLANGIC = uc('yumak cezve havan corap');
+  const RAKIP = [
+    { ad: 'Çırak Nuri', not: 'İplik büyüsünde acemi.', zeka: 0, odul: 80, soy: 'iplik', deste: uc('makara saksi').concat(cift('yumak corap tepsi')) },
+    { ad: 'Kalfa Selvi', not: 'Cam kâhini. Dikenleri can yakar.', zeka: 1, odul: 110, soy: 'cam', deste: uc('boncuk ayna kiremit').concat(['bardak', 'fener', 'cini']) },
+    { ad: 'Usta Zarife', not: 'Bakır hükümdarı. Hızla Mega yapar.', zeka: 1, odul: 150, soy: 'bakir', deste: uc('cezve ibrik havan tepsi') },
+    { ad: 'Alp Börte', not: 'Bozkır beyi. Akıncılarıyla bastırır.', zeka: 1, odul: 130, soy: 'turk', deste: uc('bork kilic akalkan').concat(['yay', 'kartal', 'deve']) }
+  ];
+  // Hazır desteler: seçince eksik kartları hediye gelir.
+  const HAZIR = { turk: { ad: 'Türk Destesi', not: 'Börk, kılıç, yay ve kalkan; başlarında Yeniçeri ile Gök Kartalı.', deste: uc('bork kilic yay').concat(cift('akalkan'), ['yeniceri', 'kartal']) }, ilk: { ad: 'Başlangıç Destesi', not: 'Yumak, cezve, havan ve heybe.', deste: BASLANGIC } };
+  const kopya = id => KART[id].nadir > 3 ? 1 : 3; // destede en çok kaç tane olabilir
+  const api = { kopya, adi, resim, SOY, KARTLAR: K, KART, BASLANGIC, HAZIR, RAKIP, yazi };
+  if (typeof module !== 'undefined') module.exports = api; else Object.assign(g, api);
+})(this);
