@@ -1,7 +1,8 @@
 // Oyun kuralları: arayüzden bağımsız. Durum düz JSON.
 // saha[0] öncüdür (dövüşen tek kart), saha[1..3] destektir.
 (function (g) {
-  const KART = typeof module !== 'undefined' ? require('./kartlar.js').KART : g.KART, ESYA = typeof module !== 'undefined' ? require('./kartlar.js').ESYA : g.ESYA;
+  const KART = typeof module !== 'undefined' ? require('./kartlar.js').KART : g.KART, ESYA = typeof module !== 'undefined' ? require('./kartlar.js').ESYA : g.ESYA, ALAN = typeof module !== 'undefined' ? require('./kartlar.js').ALAN : g.ALAN;
+  const alanNe = o => o[0].alan ? { id: o[0].alan, p: 0 } : o[1].alan ? { id: o[1].alan, p: 1 } : null; // masadaki saha kartı
   const SV = 3, sv = v => v.sv || 1, temel = (id, s) => KART[id].guc * 2 ** (s - 1), enCok = v => KART[v.id].can * sv(v) + (v.kure || 0) * KURE_CAN + (v.ek || 0);
   const CAN = 15, EL = 6, AKCE = 6, TUR_AKCE = 5, BIRIKIM = 30, KURE_SANS = .1, KURE_GUC = 2, KURE_CAN = 2, KORU_SANS = .5, AJAN_SANS = .5, HUKUM_SANS = .25;
   const karistir = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -31,9 +32,19 @@
     const o = G.o[G.sira]; G.degisti = false;
     o.ust = Math.min(AKCE, o.ust + 1); o.akce = G.ogr ? o.ust + (o.hediye || 0) : Math.min(BIRIKIM, o.akce + TUR_AKCE + (o.hediye || 0)); o.hediye = 0; // her tur 5 akçe gelir, harcanmayan birikir
     o.saha.forEach(v => { if (v) v.savun = false; });
-    ol(G, 'tur', { p: G.sira }); cek(G, G.sira);
+    ol(G, 'tur', { p: G.sira }); cek(G, G.sira); alanTur(G);
     o.saha.forEach((v, y) => gizliEl(G, G.sira, y));
     if (G.biten === null && !o.kure && (G.ogr ? !G.sira && o.ust === G.ogr : Math.random() < KURE_SANS)) { o.kure = 1; ol(G, 'kure', { p: G.sira }); }
+  }
+  function alanTur(G) { // saha kartının tur başı etkisi
+    const a = alanNe(G.o); if (!a || G.biten !== null) return; const s = G.sira, o = G.o[s], id = a.id, benim = a.p === s, e = n => ol(G, 'alanetki', { p: s, id, n });
+    if (id === 'bilgekuyu' && benim && o.el.length < EL) { e(1); cek(G, s); }
+    if (id === 'kutuphane' && o.el.length < EL) { e(1); cek(G, s); }
+    if (id === 'yildizyagmuru' && o.el.length <= 2) { e(1); cek(G, s); }
+    if (id === 'kapalicarsi' && benim) { o.akce = Math.min(BIRIKIM, o.akce + 1); e(1); }
+    if (id === 'bayramyeri' && o.saha[0] && o.saha[0].can < enCok(o.saha[0])) { o.saha[0].can++; e(1); }
+    if (id === 'kaplica' && o.can < CAN) { e(1); canDegis(G, s, 1); }
+    if (id === 'firtinatepe' && G.o[1 - s].saha[0]) { e(1); vur(G, 1 - s, 1, true); }
   }
   function gizliEl(G, p, y) { // Gizli El: destekteki Bay Kare'nin tabancalı eli rakibin bir destek kartını kesin kırar
     const v = G.o[p].saha[y]; if (!v || !y || KART[v.id].yet !== 'ajan' || G.biten !== null) return;
@@ -45,7 +56,8 @@
   // Öncünün gücü: kendi gücü + aynı soydan her destek için 1.
   function guc(G, p, y = 0) {
     const s = G.o[p].saha, v = s[y]; if (!v) return 0;
-    return v.guc + (y ? 0 : s.filter((x, i) => i && x && KART[x.id].soy === KART[v.id].soy).length);
+    const t = v.guc + (y ? 0 : s.filter((x, i) => i && x && KART[x.id].soy === KART[v.id].soy).length), a = !y && alanNe(G.o);
+    return a ? Math.max(1, t + (a.id === 'kizilay' ? 2 : a.id === 'tipi' ? -1 : 0)) : t;
   }
   // Öncüye hasar; artan hasarı döndürür. Öncü kırılırsa sahibi bedeli kadar can kaybeder, sıradaki destek öne geçer.
   function vur(G, p, n, del, kesin, aId) { // del: savunmayı yok sayar, kesin: ölüm hükmü
@@ -74,7 +86,7 @@
   }
   const eldYer = (G, p) => G.o[p].saha.findIndex(v => v && v.id === 'baykare'); // Sonsuzluk Eldiveni yalnız Bay Kare'nin üstüne
   const oynanir = (G, p, i) => G.biten === null && G.sira === p && G.o[p].el[i] !== undefined && KART[G.o[p].el[i]].bedel <= G.o[p].akce && (G.o[p].el[i] !== 'sonsuzel' || eldYer(G, p) >= 0) && (!ESYA[G.o[p].el[i]] || G.o[p].saha.some(v => v && ESYA[G.o[p].el[i]].includes(v.id)));
-  const yerUygun = (G, p, y, id) => ESYA[id] ? !!G.o[p].saha[y] && ESYA[id].includes(G.o[p].saha[y].id) : id === 'sonsuzel' ? !!G.o[p].saha[y] && G.o[p].saha[y].id === 'baykare' : y === 0 || (y > 0 && y < 4 && !!G.o[p].saha[0]);
+  const yerUygun = (G, p, y, id) => ALAN[id] ? y >= 0 && y < 4 : ESYA[id] ? !!G.o[p].saha[y] && ESYA[id].includes(G.o[p].saha[y].id) : id === 'sonsuzel' ? !!G.o[p].saha[y] && G.o[p].saha[y].id === 'baykare' : y === 0 || (y > 0 && y < 4 && !!G.o[p].saha[0]);
   // Evrim: aynı kart üst üste gelince kademe atlar, gücü ikiye katlanır, canlar toplanır.
   const evrimlesir = (v, w) => !!v && !!w && v.id === w.id && sv(v) + sv(w) <= SV;
   function evrim(G, p, y, v, w) {
@@ -97,6 +109,7 @@
     const o = G.o[p], id = o.el.splice(i, 1)[0], k = KART[id];
     o.akce -= k.bedel;
     if (id === 'sonsuzel') { eldivenTak(G, p, y, k.n); return true; }
+    if (ALAN[id]) { G.o[0].alan = G.o[1].alan = 0; o.alan = id; ol(G, 'alan', { p, id }); if (id === 'kutuphane' || id === 'yildizyagmuru') { cek(G, p); cek(G, p); } return true; } // saha kartı masayı değiştirir
     if (ESYA[id]) { const v = o.saha[y]; v.guc += k.guc; v.can += k.can; v.ek = (v.ek || 0) + k.can; v.esya = [...(v.esya || []), id]; ol(G, 'esya', { p, y, id, n: k.guc }); return true; } // eşya takılır
     const eski = o.saha[y], taze = { id, sv: 1, guc: k.guc, can: k.can };
     if (evrimlesir(eski, taze)) { ol(G, 'koy', { p, y, id }); evrim(G, p, y, eski, taze); }
@@ -165,6 +178,7 @@
     o.el.forEach((id, i) => {
       if (!oynanir(G, p, i)) return;
       if (ESYA[id]) { const ey = o.saha.findIndex(v => v && ESYA[id].includes(v.id)), es = 10 + KART[id].guc * 2 + KART[id].can + (ey === 0 ? 3 : 0); if (ey >= 0 && (!en || es > en.s)) en = { s: es, i, y: ey }; return; }
+      if (ALAN[id]) { const a = alanNe(G.o), es = a && a.p === p ? -1 : 8 + KART[id].bedel + (id === 'kizilay' && f && (!d || f.guc >= d.guc) ? 3 : 0) + (id === 'tipi' && d && (!f || d.guc > f.guc) ? 3 : 0) + (a ? 2 : 0); if (es > 0 && (!en || es > en.s)) en = { s: es, i, y: 0 }; return; }
       if (id === 'sonsuzel') { const ey = eldYer(G, p), es = ey > 0 ? (d ? 22 : -1) : 15; if (es > 0 && (!en || es > en.s)) en = { s: es, i, y: ey }; return; }
       const k = KART[id]; let y = 0, s = k.bedel * 2 + (k.yet ? 1 : 0);
       if (k.yet === 'kivilcim' && d && d.can <= k.n) s += 5;
@@ -182,6 +196,6 @@
     return en;
   }
   const yap = (G, h) => h.kure ? kureVer(G, G.sira, 0) : h.birles ? birles(G, G.sira, h.birles, h.b) : h.degis ? degis(G, G.sira, h.degis) : oyna(G, G.sira, h.i, h.y);
-  const api = { kureVer, karar, KURE_GUC, KURE_CAN, enCok, CAN, evrimlesir, birlesir, birles, yeni, oyna, bitir, hamle, yap, guc, oynanir, yerUygun, degis, degisir, karistir };
+  const api = { alanNe, kureVer, karar, KURE_GUC, KURE_CAN, enCok, CAN, evrimlesir, birlesir, birles, yeni, oyna, bitir, hamle, yap, guc, oynanir, yerUygun, degis, degisir, karistir };
   if (typeof module !== 'undefined') module.exports = api; else g.KURAL = api;
 })(this);

@@ -3,6 +3,7 @@
 (function (g) {
   const uc = s => s.split(' ').flatMap(x => [x, x, x]), cift = s => s.split(' ').flatMap(x => [x, x]);
   const KISI = {
+    bk: ['Bay Kare', 'baykare'], dh: ['Demir Han', 'demirhan'], sk: ['Saat Kurmacı', 'saatkurmaci'], ot: ['Otomaton', 'otomaton'], db: ['Demirci Baba', 'demircibaba'],
     r: ['Rüstem Usta', 'fener'], n: ['Çırak Nuri', 'makara'], se: ['Kalfa Selvi', 'ayna'], z: ['Usta Zarife', 'semaver'], o: ['Örümcek Ana', 'orumcek'],
     m: ['Taş Muhafız', 'heykel'], b: ['Alp Börte', 'asena'], dk: ['Dede Korkut', 'dedekorkut'], ac: ['Ayna Cini', 'aynacin'], ga: ['Gölge Atlı', 'golgeatli'],
     ni: ['Nilüfer', 'dusdokuyan'], kb: ['Kâbus', 'kabus'], yy: ['Yıldız Yılanı', 'yildizyilan'], bd: ['Bulut Devi', 'bulutdev'], bb: ['Billur Boynuz', 'billurboynuz'],
@@ -13,7 +14,8 @@
   const KITAP = [
     { ad: 'Birinci Kitap: Yeryüzü', not: 'Gökte mor bir yarık açıldı. Yadigârlardaki cinler huzursuz, Öte’nin yaratıkları dünyaya sızıyor.' },
     { ad: 'İkinci Kitap: Öte Âlem', not: 'Aynaların ardındaki düşler diyarı. Gökyüzü ayağının altında, Kara Güneş ise tahtında.' },
-    { ad: 'Üçüncü Kitap: Derin Deniz', not: 'Pusula aşağıyı gösteriyor. Deniz çekildi, batık bir şehir yükseldi ve dipte çok yaşlı bir şey uyanıyor.' }
+    { ad: 'Üçüncü Kitap: Derin Deniz', not: 'Pusula aşağıyı gösteriyor. Deniz çekildi, batık bir şehir yükseldi ve dipte çok yaşlı bir şey uyanıyor.' },
+    { ad: 'Dördüncü Kitap: Bay Kare’nin Dosyası', not: 'Melon şapkalı bir beyefendi kasabaya geldi. Sonsuzluk Eldiveni çalınmış ve izler buhar kokan bir kaleye çıkıyor.' }
   ];
   const B = (k, bolge, ad, soz, rakip, odul, son) => ({ k, bolge, ad, soz, rakip, odul, son });
   const R = (ad, r, zeka, deste) => ({ ad, r, zeka, deste });
@@ -286,7 +288,63 @@
       ['dc', 'Ha ha! Ona yaklaşırsan seni de yutar! Kalbi bana ver, ben onu uslandırırım!'],
       ['ni', '{ad}! Öte’den bütün düşleri sana gönderiyorum. Nuri burada, Rüstem Usta burada. Yalnız değilsin!']
     ], R('Derinlerin Anası', 'derinana', 1, uc('kilcikat denizcadisi murekkep kopukruhu').concat(cift('derinana'), ['karagirdap', 'mercanejder'])), { kart: 'derinana', para: 350 },
-      'İnci, Ana’nın göğsüne yerleşti ve dalgalar durdu. Deniz yavaşça kıyılara geri döndü. Ana sana eğilip fısıldadı: “Gökyüzünde de bir kalp çalındı, küçük tılsımcı...” Dördüncü Kitap yakında.')
+      'İnci, Ana’nın göğsüne yerleşti ve dalgalar durdu. Deniz yavaşça kıyılara geri döndü. Ana sana eğilip fısıldadı: “Gökyüzünde de bir kalp çalındı, küçük tılsımcı...” Kasabaya döndüğünde meydanda melon şapkalı biri seni bekliyordu.'),
+    // ---------- Dördüncü Kitap: Bay Kare'nin Dosyası ----------
+    B(3, 'Kasaba Meydanı', 'Melon Şapkalı Yabancı', [
+      ['a', 'Meydandaki çeşmenin başında siyah takım elbiseli, melon şapkalı bir adam bekliyordu. Arkasında iki sessiz ajan.'],
+      ['bk', 'İyi günler, {ad}. Denizi kurtaran tılsımcı sizsiniz demek. Tanıştığımıza memnun oldum.'],
+      ['s', 'Siz de kimsiniz? O adamlar neden silahlı?'],
+      ['bk', 'Bana Bay Kare derler. Benim için çok değerli bir şey çalındı: Sonsuzluk Eldiveni. Yardımınıza ihtiyacım var. Ama önce sizi bir sınayayım.']
+    ], R('Bay Kare’nin Ajanları', 'baykare', 1, uc('yumak cezve makara').concat(cift('fener ayna'), ['semaver'])), { kart: 'civatabocek', para: 160 },
+      'Bay Kare şapkasını hafifçe kaldırdı. “Fena değil. Hiç fena değil.” Cebinden bir dosya çıkardı. Kapağında bir dişli çark resmi vardı.'),
+    B(3, 'Saat Kulesi', 'Durmuş Saatler', [
+      ['a', 'Kasabadaki bütün saatler aynı anda, gece yarısında durmuştu. Kulenin tepesinden tıkırtılar geliyordu.'],
+      ['bk', 'Dosyadaki ilk iz. Eldiveni çalan, kaçarken zamanı durdurmuş. Bunu yalnızca bir saat ustası yapabilir.'],
+      ['sk', 'Tik tak, tik tak! Zaman benim elimde, çocuk. Demir Han emretti: kimse yukarı çıkmayacak!'],
+      ['s', 'Demir Han mı? O da kim?']
+    ], R('Saat Kurmacı', 'saatkurmaci', 1, uc('yaysican zemberek civatabocek').concat(cift('saatkurmaci disliboc'), ['buharkus'])), { kart: 'saatkurmaci', para: 170 },
+      'Kulenin saati yeniden çalışmaya başladı. Saat Kurmacı titreyerek fısıldadı: “Demir Han... Çarklar Diyarı’nın kralı. Eldiveni o istedi...”'),
+    B(3, 'Pas Çarşısı', 'Pas Kurtları', [
+      ['a', 'Çarşıda her şey paslanmıştı: tezgâhlar, kepenkler, hatta sokak lambaları. Gölgelerde kızıl gözler parlıyordu.'],
+      ['bk', 'Pas Kurtları. Demir Han’ın av köpekleri. Dikkat edin, ısırıkları demiri bile çürütür.'],
+      ['s', 'Sürü hâlinde geliyorlar!'],
+      ['bk', 'Merak etmeyin. Adamlarım arkanızda.']
+    ], R('Pas Sürüsü', 'paskurt', 1, uc('pasfare civatabocek ocakgolem').concat(cift('paskurt tencerecin'), ['demirkaplumba'])), { kart: 'paskurt', para: 180 },
+      'Kurtlar uluyarak kaçtı. Birinin tasmasında küçük bir bilet asılıydı: “Buhar Garı, son sefer.”'),
+    B(3, 'Buhar Garı', 'Son Tren', [
+      ['a', 'Terk edilmiş garda tek bir tren duruyordu. Bacasından kara bir buhar yükseliyor, düdüğü kendi kendine ötüyordu.'],
+      ['bk', 'Bu tren Çarklar Diyarı’na gider. Bilet yok, ama biz biletimizi kendimiz keseriz.'],
+      ['s', 'Tren... bize doğru geliyor!']
+    ], R('Buhar Treni', 'buhartren', 1, uc('buharkus ocakgolem tencerecin').concat(cift('buhartren buharejder'), ['makinekaplan'])), { kart: 'buhartren', para: 190 },
+      'Tren gıcırdayarak durdu ve kapıları açıldı. Bay Kare kibarca eliyle işaret etti: “Önden buyurun.” Pencerelerden çarklarla dolu bir diyar görünmeye başladı.'),
+    B(3, 'Demirhane', 'Örs ve Çekiç', [
+      ['a', 'Çarklar Diyarı’nın ilk durağı dev bir demirhaneydi. Örsler kendi kendine çınlıyordu.'],
+      ['db', 'Hoş geldin, yabancı! Ben Demirci Baba. Eldiveni ben dövdüm, ama Demir Han zorla aldı. Gücünü görmeden sana yol göstermem!'],
+      ['bk', 'Demirci Baba eski bir dostumdur. Biraz sert sever, kusura bakmayın.'],
+      ['s', 'Peki, çekiç hazırsa ben de hazırım!']
+    ], R('Demirci Baba', 'demircibaba', 1, uc('orsdev ocakgolem zemberek').concat(cift('demircibaba kazanana'), ['mancinik'])), { kart: 'demircibaba', para: 200 },
+      'Demirci Baba güldü ve terini sildi. “Aferin! Al şu haritayı. Demir Han’ın kalesi Çark Vadisi’nin ardında. Ama vadide Dev Çark döner.”'),
+    B(3, 'Çark Vadisi', 'Dev Çark', [
+      ['a', 'Vadinin ortasında bir dağ büyüklüğünde çark dönüyordu. Her dönüşünde yer sarsılıyordu.'],
+      ['bk', 'Bu çark kalenin kapısını döndürüyor. Onu durdurursak kapı açılır.'],
+      ['s', 'Bir çarkı nasıl yenerim?'],
+      ['bk', 'Sabırla, {ad}. Her makinenin bir zayıf dişi vardır.']
+    ], R('Dev Çark', 'devcark', 1, uc('disliboc demirkaplumba orsdev').concat(cift('devcark makinekaplan'), ['mancinik'])), { kart: 'devcark', para: 220 },
+      'Dev Çark gıcırdayarak durdu. Uzakta, buhar bulutlarının arasında bir kalenin kapısı yavaşça açıldı.'),
+    B(3, 'Buhar Kalesi', 'Otomaton Muhafız', [
+      ['a', 'Kalenin kapısında altın renkli bir otomaton bekliyordu. Göğsündeki çark ışıl ışıl dönüyordu.'],
+      ['ot', 'GİRİŞ YASAK. DEMİR HAN UYUYOR. ZİYARETÇİLER İMHA EDİLECEK.'],
+      ['bk', 'Ne kadar kaba. Beyler, şu kapıyı açalım.'],
+      ['s', 'Bay Kare, sen geride kal. Bu benim işim!']
+    ], R('Otomaton Muhafız', 'otomaton', 1, uc('makinekaplan buharejder disliboc').concat(cift('otomaton buharkale'), ['celikkartal'])), { kart: 'otomaton', para: 240 },
+      'Otomaton dizlerinin üstüne çöktü. “SİSTEM... KAPANIYOR... TAHT SALONU... YUKARIDA...”'),
+    B(3, 'Taht Salonu', 'Demir Han', [
+      ['dh', 'Demek melon şapkalı köpek sonunda geldi. Bu eldivenle bütün dünyayı çarklarıma bağlayacağım!'],
+      ['bk', 'O eldiven size göre değil, Han. Kibarca istiyorum: geri verin.'],
+      ['dh', 'Kibarlık mı? Ha! Önce şu çocuğu ezeceğim, sonra seni!'],
+      ['s', 'Hadi bakalım Demir Han. Son düello!']
+    ], R('Demir Han', 'demirhan', 1, uc('otomaton makinekaplan buharkale').concat(cift('demirhan devcark'), ['buhartren', 'celikkartal'])), { kart: 'sonsuzel', para: 400 },
+      'Demir Han’ın tacı yere düştü ve eldiven havada süzülüp Bay Kare’nin önüne kondu. Bay Kare onu giymedi; sana uzattı. “Bunu siz kazandınız, {ad}. Ama ne zaman ihtiyacım olursa beni çağırın.” Şapkasını kaldırdı ve ajanlarıyla buharın içinde kayboldu. Beşinci Kitap yakında.')
   ];
   const api = { BOLUM, KITAP, KISI };
   if (typeof module !== 'undefined') module.exports = api; else Object.assign(g, api);

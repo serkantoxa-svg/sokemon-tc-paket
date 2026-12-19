@@ -1,7 +1,7 @@
 // Online düello: iki telefon, oda koduyla herkese açık bir MQTT aktarıcısı üzerinden konuşur.
 // Kişisel bilgi gönderilmez; yalnızca oda kodu, rastgele kimlik, deste ve hamleler gider.
 (function (g) {
-  const SURUM = 20, SUNUCU = { E: 'wss://broker.emqx.io:8084/mqtt', H: 'wss://broker.hivemq.com:8884/mqtt' }, HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
+  const SURUM = 21, SUNUCU = { E: 'wss://broker.emqx.io:8084/mqtt', H: 'wss://broker.hivemq.com:8884/mqtt' }, HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
   const KOPTU = 14000, GITTI = 75000, enc = new TextEncoder(), dec = new TextDecoder();
   const rast = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => HARF[b % HARF.length]).join('');
   // ---- küçük MQTT 3.1.1 istemcisi (yalnızca QoS 0) ----
@@ -36,8 +36,8 @@
   const kartMi = id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(KART, id);
   const desteMi = d => Array.isArray(d) && d.length >= 12 && d.length <= 20 && d.every(kartMi) && d.every(c => d.filter(x => x === c).length <= kopya(c));
   const temizV = v => v && kartMi(v.id) ? { id: v.id, sv: say(v.sv, 1, 3), guc: say(v.guc, 0, 999), can: say(v.can, 0, 999), kure: say(v.kure || 0, 0, 99), savun: !!v.savun } : null;
-  const temizO = (o, kendi) => ({ can: say(o.can, 0, 15), akce: say(o.akce, 0, 40), ust: say(o.ust, 0, 6), kure: say(o.kure || 0, 0, 1), ceket: say(o.ceket || 0, 0, 1), deste: Array(say(o.deste, 0, 40)).fill(null), el: kendi && Array.isArray(o.el) ? o.el.filter(kartMi).slice(0, 6) : Array(say(o.el, 0, 6)).fill(null), saha: [0, 1, 2, 3].map(i => temizV(o.saha && o.saha[i])) });
-  const OLAY = ['esya', 'can', 'son', 'cek', 'tur', 'kure', 'hasar', 'olum', 'ilerle', 'evrim', 'koy', 'kivilcim', 'cosku', 'degis', 'kureVer', 'savun', 'saldir', 'sifa', 'koru', 'ofke', 'bereket', 'nefes', 'dogus', 'hukum', 'zehir', 'sonnefes', 'dondur', 'tas'];
+  const temizO = (o, kendi) => ({ can: say(o.can, 0, 15), akce: say(o.akce, 0, 40), ust: say(o.ust, 0, 6), kure: say(o.kure || 0, 0, 1), ceket: say(o.ceket || 0, 0, 1), alan: kartMi(o.alan) ? o.alan : 0, deste: Array(say(o.deste, 0, 40)).fill(null), el: kendi && Array.isArray(o.el) ? o.el.filter(kartMi).slice(0, 6) : Array(say(o.el, 0, 6)).fill(null), saha: [0, 1, 2, 3].map(i => temizV(o.saha && o.saha[i])) });
+  const OLAY = ['esya', 'can', 'son', 'cek', 'tur', 'kure', 'hasar', 'olum', 'ilerle', 'evrim', 'koy', 'kivilcim', 'cosku', 'degis', 'kureVer', 'savun', 'saldir', 'sifa', 'koru', 'ofke', 'bereket', 'nefes', 'dogus', 'hukum', 'zehir', 'sonnefes', 'dondur', 'tas', 'alan', 'alanetki'];
   const cift = s => [temizO(s[0], true), temizO(s[1], false)];
   function coz(m) { // ev sahibinin iletisi -> misafirin kendi gözünden durum
     const G = { o: cift(m.G.o), sira: m.G.sira ? 1 : 0, biten: m.G.biten === 0 || m.G.biten === 1 ? m.G.biten : null, degisti: !!m.G.degisti, olay: [], iz: true };
@@ -46,7 +46,7 @@
     return { G, ol };
   }
   // Durumu karşı tarafın gözünden yazar; rakibin eli ve desteler yalnızca sayı olarak gider.
-  const cevir = o => [1, 0].map(p => ({ can: o[p].can, akce: o[p].akce, ust: o[p].ust, kure: o[p].kure, ceket: o[p].ceket, deste: o[p].deste.length, el: p ? o[p].el : o[p].el.length, saha: o[p].saha }));
+  const cevir = o => [1, 0].map(p => ({ can: o[p].can, akce: o[p].akce, ust: o[p].ust, kure: o[p].kure, ceket: o[p].ceket, alan: o[p].alan || 0, deste: o[p].deste.length, el: p ? o[p].el : o[p].el.length, saha: o[p].saha }));
   const paketle = (G, ol) => ({ G: { o: cevir(G.o), sira: 1 - G.sira, biten: G.biten === null ? null : 1 - G.biten, degisti: G.degisti }, ol: ol.map(({ s, p, ...e }) => ({ ...e, p: 1 - p, s: cevir(s) })) });
 
   // ---- sıralı ve kayıpsız iletim: onaylanmayan ileti yeniden gönderilir ----
@@ -90,7 +90,7 @@
   // ---- klan: her üye kendi kaydını klan konusunun altına kalıcı yazar; okuyan hepsini birden alır ----
   const kaliciYaz = (konu, v) => Object.values(SUNUCU).forEach(url => { let h = null; const z = setTimeout(() => h && h.kapat(), 10000); h = mqtt(url, konu + '/yok', () => { }, ok => { if (ok && h) { h.yolla(konu, v, true); setTimeout(() => { clearTimeout(z); h.kapat(); }, 1200); } }); });
   const klanKonu = k => `tilsimdestesi/v1/klan/${k}`, klanKodMu = k => /^K[A-Z2-9]{6}$/.test(k), klanKodUret = () => 'K' + rast(6);
-  const temizK = v => v && typeof v === 'object' && /^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(v.kod) && typeof v.ad === 'string' ? { kod: v.kod, ad: v.ad.replace(/[<>&"'`]/g, '').slice(0, 14) || 'Yolcu', kad: typeof v.kad === 'string' ? v.kad.replace(/[<>&"'`]/g, '').slice(0, 18) : '', simge: kartMi(v.simge) ? v.simge : 'yumak', p: say(v.p || 0, 0, 1e5), w: say(v.w || 0, 0, 1e7), z: say(v.z || 0, 0, 9e15), cik: !!v.cik } : null;
+  const temizK = v => v && typeof v === 'object' && /^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(v.kod) && typeof v.ad === 'string' ? { kod: v.kod, ad: v.ad.replace(/[<>&"'`]/g, '').slice(0, 14) || 'Yolcu', kad: typeof v.kad === 'string' ? v.kad.replace(/[<>&"'`]/g, '').slice(0, 18) : '', simge: kartMi(v.simge) ? v.simge : 'yumak', p: say(v.p || 0, 0, 1e5), w: say(v.w || 0, 0, 1e7), z: say(v.z || 0, 0, 9e15), cik: !!v.cik, sv: typeof v.sv === 'string' && /^K[A-Z2-9]{6}$/.test(v.sv) ? v.sv : '' } : null;
   function klanYaz(k, v) { if (klanKodMu(k) && temizK(v)) kaliciYaz(klanKonu(k) + '/' + v.kod, v); }
   const klanOku = (k, ms = 5000) => new Promise(ok => {
     if (!klanKodMu(k)) { ok([]); return; } const u = new Map(), hs = [];
@@ -106,6 +106,20 @@
     const hs = Object.values(SUNUCU).map(url => mqtt(url, klanKonu(k) + '/s/+', v => { const x = temizS(v); if (x) gelen(x); }, () => { }));
     return { kapat() { hs.forEach(h => h.kapat()); } };
   }
+  // ---- kart hediyesi: gönderenin kodu altında kalıcı tek ileti; alan yalnız arkadaşlarından kabul eder ----
+  const hdKonu = k => `tilsimdestesi/v1/hediye/${k}`, arkMi = k => /^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(k);
+  const temizH = v => v && typeof v === 'object' && arkMi(v.k) && kartMi(v.kart) ? { k: v.k, ad: String(v.ad || '').replace(/[<>&"'`]/g, '').slice(0, 14) || 'Yolcu', kart: v.kart, z: say(v.z || 0, 0, 9e15) } : null;
+  function hediyeYolla(kime, v) { const x = temizH(v); if (arkMi(kime) && x) kaliciYaz(hdKonu(kime) + '/' + x.k, x); }
+  const hediyeOku = (ben, ms = 5000) => new Promise(ok => {
+    if (!arkMi(ben)) { ok([]); return; } const u = new Map();
+    const hs = Object.values(SUNUCU).map(url => mqtt(url, hdKonu(ben) + '/+', v => { const x = temizH(v); if (x && (!u.has(x.k) || x.z > u.get(x.k).z)) u.set(x.k, x); }, () => { }));
+    setTimeout(() => { hs.forEach(h => h.kapat()); ok([...u.values()]); }, ms);
+  });
+  // ---- izleyici: online düellonun son durumu oyuncunun kodu altında kalıcı yazılır; eller yalnız sayı olarak gider ----
+  const izKonu = k => `tilsimdestesi/v1/izle/${k}`, adT = t => String(t || '').replace(/[<>&"'`]/g, '').slice(0, 14) || 'Yolcu';
+  const temizI = v => v && typeof v === 'object' && Array.isArray(v.o) && v.o.length === 2 ? { a: adT(v.a), b: adT(v.b), o: [temizO(v.o[0], false), temizO(v.o[1], false)], sira: v.sira ? 1 : 0, bitti: !!v.bitti, z: say(v.z || 0, 0, 9e15) } : null;
+  function izleYay(kod, v) { const x = temizI(v); if (arkMi(kod) && x) kaliciYaz(izKonu(kod), { a: x.a, b: x.b, sira: x.sira, bitti: x.bitti ? 1 : 0, z: x.z, o: v.o }); } // alan tarafta yeniden temizlenir
+  function izleDinle(kod, gelen) { if (!arkMi(kod)) return { kapat() { } }; const hs = Object.values(SUNUCU).map(url => mqtt(url, izKonu(kod), v => { const x = temizI(v); if (x) gelen(x); }, () => { })); return { kapat() { hs.forEach(h => h.kapat()); } }; }
   // ---- davet: arkadaşın kodunun davet konusuna kalıcı kısa ileti; uygulaması açıkken görür ----
   const davetKonu = k => `tilsimdestesi/v1/davet/${k}`, TIPLER = ['duello', 'arena', 'boss'];
   function davetEt(kod, v) {
@@ -126,5 +140,5 @@
   }
   async function lobiKod() { let k; try { k = await dene('E'); } catch (e) { k = await dene('H'); } return k + rast(6); }
   const arkKodMu = k => /^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(k), arkKodUret = () => rast(4) + '-' + rast(4);
-  g.ONLINE = { sohbetYaz, sohbetDinle, klanYaz, klanOku, klanKodMu, klanKodUret, davetEt, davetDinle, lobi, lobiKod, odaKodu: k => k[0] + rast(6), kurKod: (kod, haber) => oturum(kod, true, haber), profilYayinla, profilAl, arkKodMu, arkKodUret, kur, katil: (kod, haber) => oturum(kod, false, haber), kodMu: k => /^[EH][A-Z2-9]{6}$/.test(k), paketle, coz, desteMi };
+  g.ONLINE = { izleYay, izleDinle, hediyeYolla, hediyeOku, sohbetYaz, sohbetDinle, klanYaz, klanOku, klanKodMu, klanKodUret, davetEt, davetDinle, lobi, lobiKod, odaKodu: k => k[0] + rast(6), kurKod: (kod, haber) => oturum(kod, true, haber), profilYayinla, profilAl, arkKodMu, arkKodUret, kur, katil: (kod, haber) => oturum(kod, false, haber), kodMu: k => /^[EH][A-Z2-9]{6}$/.test(k), paketle, coz, desteMi };
 })(this);
