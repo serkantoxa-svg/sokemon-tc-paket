@@ -2,8 +2,9 @@
 (function (g) {
   const W = 170, H = 238; // uçan kartın gerçek boyu; küçükken ölçeklenir, büyürken bulanıklaşmaz
   const fx = () => document.getElementById('fx');
-  const bekle = ms => new Promise(r => setTimeout(r, ms));
-  const oyn = (el, kf, o) => { const a = el.animate(kf, { fill: 'forwards', ...o }); return Promise.race([a.finished.catch(() => { }), bekle((o.duration || 0) + (o.delay || 0) + 250)]); };
+  const H_ = () => g.HIZ || 1; // ayarlardaki animasyon hızı
+  const bekle = ms => new Promise(r => setTimeout(r, ms / H_()));
+  const oyn = (el, kf, o) => { const a = el.animate(kf, { fill: 'forwards', ...o }); a.playbackRate = H_(); return Promise.race([a.finished.catch(() => { }), bekle((o.duration || 0) + (o.delay || 0) + 250)]); };
   const orta = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
   const rast = (a, b) => a + Math.random() * (b - a);
   const poz = ({ x, y, s = 1, rx = 0, ry = 0, rz = 0 }) => `translate3d(${x - W / 2}px,${y - H / 2}px,0) perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${s})`;
@@ -33,6 +34,7 @@
   const SEKIL = {
     senlik() { tx.fillStyle = ['#ff5a6a', '#ffd84a', '#5fe6dc', '#e07cff'][Math.random() * 4 | 0]; tx.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 3 : 7.5; tx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } tx.fill(); }, // şenlik yıldızı
     ates() { tx.fillStyle = '#ff7a2a'; tx.beginPath(); tx.moveTo(0, -8); tx.quadraticCurveTo(6, 0, 0, 6); tx.quadraticCurveTo(-6, 0, 0, -8); tx.fill(); tx.fillStyle = '#ffe066'; tx.beginPath(); tx.arc(0, 2, 2.2, 0, 7); tx.fill(); }, // alev damlası
+    buz() { tx.strokeStyle = '#dff6ff'; tx.lineWidth = 1.6; tx.beginPath(); for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; tx.moveTo(Math.cos(a) * 6, Math.sin(a) * 6); tx.lineTo(-Math.cos(a) * 6, -Math.sin(a) * 6); } tx.stroke(); }, // kar tanesi
     kum() { tx.fillStyle = '#e8c890'; for (const [x, y, r] of [[0, 0, 3], [5, 3, 2], [-4, 4, 1.6]]) { tx.beginPath(); tx.arc(x, y, r, 0, 7); tx.fill(); } }, // kum taneleri
     gok() { tx.fillStyle = '#ffe66a'; tx.beginPath(); tx.moveTo(2, -8); tx.lineTo(-4, 1); tx.lineTo(0, 1); tx.lineTo(-2, 8); tx.lineTo(4, -1); tx.lineTo(0, -1); tx.fill(); }, // şimşek
     derin() { tx.strokeStyle = '#a0ffe0'; tx.lineWidth = 2; tx.beginPath(); tx.arc(0, 0, 5, 0, 7); tx.stroke(); }, // kabarcık

@@ -2,7 +2,7 @@
 (function (g) {
   const AC = g.AudioContext || g.webkitAudioContext, veri = {}, coz = new Map(), son = {};
   let ctx = null, sesG, muzG, ayar = { ses: 1, muz: 1 }, taban = 'menu', ustte = null, calan = null;
-  const uygula = () => { if (ctx) { sesG.gain.value = ayar.ses ? 1 : 0; muzG.gain.value = ayar.muz ? .5 : 0; } };
+  const uygula = () => { if (ctx) { sesG.gain.value = +ayar.ses || 0; muzG.gain.value = (+ayar.muz || 0) * .5; } };
   const yukle = d => new Promise((ok, yok) => { const s = document.createElement('script'); s.src = d; s.onload = () => { s.remove(); ok(); }; s.onerror = () => { s.remove(); yok(); }; document.head.append(s); });
   function tampon(k) { // 'm-evren' gibi; bir kez çözülür
     if (!coz.has(k)) coz.set(k, (async () => {
