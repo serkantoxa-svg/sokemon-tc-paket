@@ -1,7 +1,7 @@
 // Online düello: iki telefon, oda koduyla herkese açık bir MQTT aktarıcısı üzerinden konuşur.
 // Kişisel bilgi gönderilmez; yalnızca oda kodu, rastgele kimlik, deste ve hamleler gider.
 (function (g) {
-  const SURUM = 19, SUNUCU = { E: 'wss://broker.emqx.io:8084/mqtt', H: 'wss://broker.hivemq.com:8884/mqtt' }, HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
+  const SURUM = 20, SUNUCU = { E: 'wss://broker.emqx.io:8084/mqtt', H: 'wss://broker.hivemq.com:8884/mqtt' }, HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
   const KOPTU = 14000, GITTI = 75000, enc = new TextEncoder(), dec = new TextDecoder();
   const rast = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => HARF[b % HARF.length]).join('');
   // ---- küçük MQTT 3.1.1 istemcisi (yalnızca QoS 0) ----
@@ -97,6 +97,15 @@
     Object.values(SUNUCU).forEach(url => hs.push(mqtt(url, klanKonu(k) + '/+', v => { const x = temizK(v); if (x && (!u.has(x.kod) || x.z > u.get(x.kod).z)) u.set(x.kod, x); }, () => { })));
     setTimeout(() => { hs.forEach(h => h.kapat()); ok([...u.values()].filter(x => !x.cik)); }, ms);
   });
+  // ---- klan sohbeti: her üye son mesajlarını klan/<kod>/s/<arkkod> altına kalıcı yazar ----
+  const temizT = t => String(t || '').replace(/[<>&"'`\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  const temizS = v => v && typeof v === 'object' && /^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(v.kod) && Array.isArray(v.m) ? { kod: v.kod, ad: String(v.ad || '').replace(/[<>&"'`]/g, '').slice(0, 14) || 'Yolcu', m: v.m.slice(-15).map(x => x && { t: temizT(x.t), z: say(x.z || 0, 0, 9e15) }).filter(x => x && x.t) } : null;
+  function sohbetYaz(k, v) { const x = temizS(v); if (klanKodMu(k) && x) kaliciYaz(klanKonu(k) + '/s/' + x.kod, x); }
+  function sohbetDinle(k, gelen) {
+    if (!klanKodMu(k)) return { kapat() { } };
+    const hs = Object.values(SUNUCU).map(url => mqtt(url, klanKonu(k) + '/s/+', v => { const x = temizS(v); if (x) gelen(x); }, () => { }));
+    return { kapat() { hs.forEach(h => h.kapat()); } };
+  }
   // ---- davet: arkadaşın kodunun davet konusuna kalıcı kısa ileti; uygulaması açıkken görür ----
   const davetKonu = k => `tilsimdestesi/v1/davet/${k}`, TIPLER = ['duello', 'arena', 'boss'];
   function davetEt(kod, v) {
@@ -117,5 +126,5 @@
   }
   async function lobiKod() { let k; try { k = await dene('E'); } catch (e) { k = await dene('H'); } return k + rast(6); }
   const arkKodMu = k => /^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(k), arkKodUret = () => rast(4) + '-' + rast(4);
-  g.ONLINE = { klanYaz, klanOku, klanKodMu, klanKodUret, davetEt, davetDinle, lobi, lobiKod, odaKodu: k => k[0] + rast(6), kurKod: (kod, haber) => oturum(kod, true, haber), profilYayinla, profilAl, arkKodMu, arkKodUret, kur, katil: (kod, haber) => oturum(kod, false, haber), kodMu: k => /^[EH][A-Z2-9]{6}$/.test(k), paketle, coz, desteMi };
+  g.ONLINE = { sohbetYaz, sohbetDinle, klanYaz, klanOku, klanKodMu, klanKodUret, davetEt, davetDinle, lobi, lobiKod, odaKodu: k => k[0] + rast(6), kurKod: (kod, haber) => oturum(kod, true, haber), profilYayinla, profilAl, arkKodMu, arkKodUret, kur, katil: (kod, haber) => oturum(kod, false, haber), kodMu: k => /^[EH][A-Z2-9]{6}$/.test(k), paketle, coz, desteMi };
 })(this);

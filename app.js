@@ -161,7 +161,10 @@
       <div class="vitrin profvitrin">${[0, 1, 2].map(i => p.vitrin[i] ? kart(p.vitrin[i], { tag: 'button', altin: D.altin[p.vitrin[i]] > 0, at: `data-a="vitrinsec" data-i="${i}"` }) : `<button class="bosyer" data-a="vitrinsec" data-i="${i}">+</button>`).join('')}</div>
       <h2>Arkadaşlarım ${D.ark.length ? `(${D.ark.length})` : ''}</h2><button class="ana" data-a="arkekle">Arkadaş ekle</button>
       ${D.ark.length ? D.ark.map((f, i) => `<button class="rakip" data-a="arkbak" data-i="${i}">${svg(f.simge)}<span><b>${temiz(f.ad)}</b><small>${f.kart} kart · ${f.galip} galibiyet${f.lig ? ' · ' + LIG[f.lig].ad : ''}</small></span><span>Bak</span></button>`).join('') : '<p class="ipucu">Henüz arkadaşın yok. Arkadaşından kodunu iste ve ekle.</p>'}
-      ${klanHtml()}<p class="ipucu">Profilin (takma adın, vitrinin ve sayıların) ve klan kaydın, kodu bilen herkese görünür. Başka bir bilgi gönderilmez.</p><h2>Sürüm</h2><p class="ipucu">Sokemon 1.${window.SURUM_NO || 0}</p><button class="ikinci" data-a="gunceldenetle">Güncelleme var mı?</button>`;
+      <p class="ipucu">Profilin (takma adın, vitrinin ve sayıların) kodunu bilen herkese görünür. Başka bir bilgi gönderilmez.</p><h2>Sürüm</h2><p class="ipucu">Sokemon 1.${window.SURUM_NO || 0}</p><button class="ikinci" data-a="gunceldenetle">Güncelleme var mı?</button>`;
+    } else if (sayfa === 'klan') {
+      benimKod(); ic = ust1('Klan') + klanHtml() + (D.klan ? `<h2>Klan sohbeti</h2><div id="sohbet" class="sohbet" aria-live="polite">${sohListe()}</div><form id="sohform" class="sohform"><input id="sohgir" maxlength="120" autocomplete="off" placeholder="Klana bir şey yaz..." aria-label="Mesaj"><button class="ana" type="submit">Gönder</button></form>
+      <p class="ipucu">Klan kaydın ve sohbet mesajların, klan kodunu bilen herkese görünür. Telefon numarası, adres, şifre gibi kişisel bilgiler yazma. Her üyenin son 15 mesajı saklanır.</p>` : '');
     } else if (sayfa === 'paket') {
       const bedava = D.gun !== bugun();
       ic = ust1('Paketler') + `<div class="vitrin" style="margin:44px 0">${['avize', 'hali', 'firin'].map(i => kart(i, { tag: 'div' })).join('')}</div>
@@ -177,10 +180,11 @@
       <div class="izgara" id="kol">${(kalan = KARTLAR.slice().sort((a, b) => Object.keys(SOY).indexOf(a.soy) - Object.keys(SOY).indexOf(b.soy) || a.bedel - b.bedel).map(k => kart(k.id, { altin: D.altin[k.id] > 0, cls: D.kol[k.id] || D.altin[k.id] ? '' : 'yok', at: `data-a="incele" data-i="${k.id}"`, ek: D.kol[k.id] || D.altin[k.id] ? `<span class="adet">×${D.kol[k.id] || 0}${D.altin[k.id] ? ` · ${D.altin[k.id]} altın` : ''}</span>` : '' }))).splice(0, 8).join('')}</div>`;
     }
     const eski = $('.kay'), kay = eski && eski.dataset.s === sayfa ? eski.scrollTop : 0;
-    app.innerHTML = `${susleHtml()}<div class="sayfa"><div class="kay" data-s="${sayfa}">${ic}</div><nav class="alt">${[['duello', 'Düello'], ['seruven', 'Serüven'], ['paket', 'Paketler'], ['kartlar', 'Kartlar'], ['profil', 'Profil']].map(([a, b]) => `<button class="${a === sayfa ? 'sec' : ''}" data-a="git" data-i="${a}">${b}${a === 'duello' && hazirGorev() ? `<span class="nokta" aria-label="Alınacak ödül var">${hazirGorev()}</span>` : ''}</button>`).join('')}</nav></div>`;
+    app.innerHTML = `${susleHtml()}<div class="sayfa"><div class="kay" data-s="${sayfa}">${ic}</div><nav class="alt">${[['duello', 'Düello'], ['seruven', 'Serüven'], ['paket', 'Paketler'], ['kartlar', 'Kartlar'], ['klan', 'Klan'], ['profil', 'Profil']].map(([a, b]) => `<button class="${a === sayfa ? 'sec' : ''}" data-a="git" data-i="${a}">${b}${a === 'duello' && hazirGorev() ? `<span class="nokta" aria-label="Alınacak ödül var">${hazirGorev()}</span>` : ''}</button>`).join('')}</nav></div>`;
     const kol = $('#kol'), ekle = () => { if (!kol || !kol.isConnected || !kalan.length) return; kol.insertAdjacentHTML('beforeend', kalan.splice(0, 12).join('')); if (kalan.length) requestAnimationFrame(ekle); };
     if (kol && kay) { kol.insertAdjacentHTML('beforeend', kalan.splice(0).join('')); } else requestAnimationFrame(ekle);
-    $('.kay').scrollTop = kay; if (sayfa === 'profil' && D.klan && !klanUye) klanYukle();
+    $('.kay').scrollTop = kay; if (sayfa === 'klan' && D.klan && !klanUye) klanYukle();
+    if (sayfa === 'klan') { sohBasla(); const sb = $('#sohbet'); if (sb) sb.scrollTop = sb.scrollHeight; } else sohDur();
   }
   const BIRLES = id => KART[id].nadir > 3 ? 3 : 5; // altın kart için gereken fazla kopya
   function birles(id) {
@@ -343,6 +347,27 @@
   let vitrinYer = 0;
   // ---------- klan: en çok 5 kişi, haftalık ortak puan ve hedef ödülü ----------
   const KLAN_EN = 5, KLAN_HEDEF = 400, KLAN_ODUL = 120; let klanUye = null, klanYuk = false, klanZ = 0;
+  // ---- klan sohbeti ----
+  let sohDin = null, sohKlan = '', sohSon = 0; const sohMap = new Map();
+  const sohBen = () => { if (!D.ksoh || D.ksoh.k !== (D.klan && D.klan.kod)) D.ksoh = { k: D.klan && D.klan.kod, m: [] }; return D.ksoh; };
+  const sohSaat = z => { const t = new Date(z), b = new Date(); return (t.toDateString() === b.toDateString() ? '' : `${t.getDate()}.${t.getMonth() + 1} `) + `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`; };
+  function sohListe() {
+    const ben = benimKod(), hep = [{ kod: ben, ad: benAd(), m: sohBen().m }, ...[...sohMap.values()].filter(x => x.kod !== ben)];
+    const l = hep.flatMap(x => x.m.map(m => ({ ...m, ad: x.ad, ben: x.kod === ben }))).sort((a, b) => a.z - b.z).slice(-50);
+    return l.length ? l.map(m => `<div class="soh${m.ben ? ' ben' : ''}"><small>${m.ben ? 'Sen' : temiz(m.ad)} · ${sohSaat(m.z)}</small><p>${temiz120(m.t)}</p></div>`).join('') : '<p class="ipucu" style="text-align:center">Henüz mesaj yok. İlk selamı sen ver!</p>';
+  }
+  const temiz120 = t => String(t || '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  const sohYenile = () => { const el = $('#sohbet'); if (!el) return; const alt = el.scrollHeight - el.scrollTop - el.clientHeight < 40; el.innerHTML = sohListe(); if (alt) el.scrollTop = el.scrollHeight; };
+  function sohBasla() {
+    if (!D.klan) { sohDur(); return; } if (sohDin && sohKlan === D.klan.kod) return; sohDur(); sohKlan = D.klan.kod; sohMap.clear();
+    sohDin = ONLINE.sohbetDinle(sohKlan, x => { const o = sohMap.get(x.kod); if (o && JSON.stringify(o.m) === JSON.stringify(x.m)) return; sohMap.set(x.kod, x); sohYenile(); });
+  }
+  function sohDur() { if (sohDin) sohDin.kapat(); sohDin = null; sohKlan = ''; }
+  function sohYolla(t) {
+    t = temiz120(t); if (!t || !D.klan) return; if (Date.now() - sohSon < 2000) { tost('Biraz yavaş, 2 saniye bekle.'); return; } sohSon = Date.now();
+    const b = sohBen(); b.m = [...b.m, { t, z: Date.now() }].slice(-15); kaydet(); ONLINE.sohbetYaz(D.klan.kod, { kod: benimKod(), ad: benAd(), m: b.m });
+    const g = $('#sohgir'); if (g) { g.value = ''; g.focus(); } sohYenile(); const el = $('#sohbet'); if (el) el.scrollTop = el.scrollHeight;
+  }
   const kpBu = () => D.kp && D.kp.w === hafta() ? D.kp.p : 0;
   const klanBen = (cik) => ({ kod: benimKod(), ad: benAd(), kad: D.klan.ad, simge: (D.prof && D.prof.simge) || 'yumak', p: kpBu(), w: hafta(), z: Date.now(), ...(cik ? { cik: 1 } : {}) });
   const klanYay = () => { if (D.klan) try { ONLINE.klanYaz(D.klan.kod, klanBen()); } catch (e) { } };
@@ -727,6 +752,7 @@
   document.addEventListener('submit', e => {
     e.preventDefault(); if (e.target.id === 'arkform') arkEkle($('#arkgir').value);
     if (e.target.id === 'lobiform') { const k = $('#lobigir').value.trim().toUpperCase(); if (!ONLINE.kodMu(k)) { tost('Kod 7 karakter olmalı ve E ya da H ile başlamalı.'); return; } lobiKapat(); lobiBaslat(k, e.target.dataset.t, false); }
+    if (e.target.id === 'sohform') sohYolla($('#sohgir').value);
     if (e.target.id === 'klankurform') klanKur($('#klanad').value);
     if (e.target.id === 'klankatilform') klanKatil($('#klangir').value);
     if (e.target.id === 'katilform') odaKatil($('#kod').value.trim().toUpperCase());
