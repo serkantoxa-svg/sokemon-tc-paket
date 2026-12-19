@@ -219,3 +219,24 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
 .profvitrin{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.profvitrin>.kart{width:auto!important;margin:0!important;transform:none!important}
 .profvitrin{width:min(330px,100%);margin-left:auto;margin-right:auto}.profvitrin>p{grid-column:1/-1}
 .duellolar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}.duellolar button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 8px;min-height:74px}.duellolar b{font-size:17px}.duellolar small{font-size:11.5px;opacity:.85;font-weight:600;line-height:1.25}
+
+.duellolar{grid-template-columns:1fr 1fr}
+.senlik{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:14px;padding:12px 14px;margin:6px 0 4px;background:linear-gradient(110deg,var(--e1),color-mix(in srgb,var(--e1) 60%,#000));box-shadow:inset 0 0 0 1.5px var(--e2),0 0 18px color-mix(in srgb,var(--e2) 35%,transparent);color:#fff}
+.senlik i{font-style:normal;font-size:30px;color:var(--e2);text-shadow:0 0 10px var(--e2)}.senlik b{display:block;font-family:Georgia,'Noto Serif',serif;font-size:18px}.senlik small{color:var(--e2);font-size:13px}
+.senlikust{background:linear-gradient(160deg,var(--e1),#120a1c);border-radius:16px;padding:14px 18px;box-shadow:inset 0 0 0 1.5px var(--e2);max-width:340px}.senlikust small{color:var(--e2)}
+.susle{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.susle i{position:absolute;top:-16px;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.75;animation:yag linear infinite}
+.susle.konfeti i{border-radius:2px;width:6px;height:10px;opacity:.85}
+@keyframes yag{to{transform:translate3d(var(--x),105vh,0) rotate(600deg)}}
+@media (prefers-reduced-motion:reduce){.susle{display:none}}
+.ligtas{flex:none;display:grid;place-items:center;width:50px;height:56px;font:900 22px/1 Georgia,serif;color:#1a0e04;background:linear-gradient(160deg,#fff8,var(--l) 40%,color-mix(in srgb,var(--l) 55%,#000));clip-path:polygon(50% 0,100% 18%,92% 70%,50% 100%,8% 70%,0 18%)}
+.ligbar{display:block;height:6px;border-radius:3px;background:#0008;margin-top:6px;overflow:hidden}.ligbar i{display:block;height:100%;background:var(--altin)}
+.liglist{display:grid;gap:6px;width:min(340px,100%)}.liglist div{display:flex;align-items:center;gap:10px;background:var(--koyu);border-radius:12px;padding:6px 10px;text-align:left}.liglist div.sec{box-shadow:inset 0 0 0 2px var(--altin)}.liglist .ligtas{width:34px;height:38px;font-size:15px}.liglist small{color:#b8abc4;margin-left:4px}.liglist span{margin-left:auto;color:var(--altin);font-size:14px}
+#davet{position:fixed;left:12px;right:12px;top:12px;z-index:20;background:linear-gradient(160deg,#3a2456,#1a1124);border-radius:16px;padding:14px;text-align:center;box-shadow:0 8px 30px #000a,inset 0 0 0 1.5px var(--altin);animation:dgel .35s ease-out}
+@keyframes dgel{from{transform:translateY(-120%)}}
+.lobidon{width:100%;margin:6px 0}
+.lobiliste{display:grid;gap:6px;width:min(340px,100%)}.lobiliste div{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--koyu);border-radius:12px;padding:8px 12px}.lobiliste small{color:#b8abc4}.lobikisi{font-weight:700}.lobikisi.ben{color:var(--altin)}
+.lobicagir{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:340px}
+.bosscan{position:relative;width:min(320px,100%);height:22px;border-radius:11px;background:#0009;overflow:hidden;box-shadow:inset 0 0 0 1.5px #a01828}.bosscan i{display:block;height:100%;background:linear-gradient(90deg,#a01828,#ff4a3a)}.bosscan span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:13px}
+#bossbar{position:fixed;top:40px;left:50%;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:8px;background:#1a0a10e8;border-radius:12px;padding:5px 10px;box-shadow:inset 0 0 0 1.5px #a01828;font-size:12px;pointer-events:none}#bossbar>i{display:block;width:110px;height:9px;border-radius:5px;background:#0009;overflow:hidden}#bossbar>i i{display:block;height:100%;background:linear-gradient(90deg,#a01828,#ff4a3a)}
+.eldfx{position:fixed;transform:translate(-50%,-50%);pointer-events:none;z-index:6;filter:drop-shadow(0 0 10px #ffd84a)}

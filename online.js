@@ -1,7 +1,7 @@
 // Online düello: iki telefon, oda koduyla herkese açık bir MQTT aktarıcısı üzerinden konuşur.
 // Kişisel bilgi gönderilmez; yalnızca oda kodu, rastgele kimlik, deste ve hamleler gider.
 (function (g) {
-  const SURUM = 17, SUNUCU = { E: 'wss://broker.emqx.io:8084/mqtt', H: 'wss://broker.hivemq.com:8884/mqtt' }, HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
+  const SURUM = 18, SUNUCU = { E: 'wss://broker.emqx.io:8084/mqtt', H: 'wss://broker.hivemq.com:8884/mqtt' }, HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
   const KOPTU = 14000, GITTI = 75000, enc = new TextEncoder(), dec = new TextDecoder();
   const rast = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => HARF[b % HARF.length]).join('');
   // ---- küçük MQTT 3.1.1 istemcisi (yalnızca QoS 0) ----
@@ -37,11 +37,11 @@
   const desteMi = d => Array.isArray(d) && d.length >= 12 && d.length <= 20 && d.every(kartMi) && d.every(c => d.filter(x => x === c).length <= kopya(c));
   const temizV = v => v && kartMi(v.id) ? { id: v.id, sv: say(v.sv, 1, 3), guc: say(v.guc, 0, 999), can: say(v.can, 0, 999), kure: say(v.kure || 0, 0, 99), savun: !!v.savun } : null;
   const temizO = (o, kendi) => ({ can: say(o.can, 0, 15), akce: say(o.akce, 0, 40), ust: say(o.ust, 0, 6), kure: say(o.kure || 0, 0, 1), ceket: say(o.ceket || 0, 0, 1), deste: Array(say(o.deste, 0, 40)).fill(null), el: kendi && Array.isArray(o.el) ? o.el.filter(kartMi).slice(0, 6) : Array(say(o.el, 0, 6)).fill(null), saha: [0, 1, 2, 3].map(i => temizV(o.saha && o.saha[i])) });
-  const OLAY = ['can', 'son', 'cek', 'tur', 'kure', 'hasar', 'olum', 'ilerle', 'evrim', 'koy', 'kivilcim', 'cosku', 'degis', 'kureVer', 'savun', 'saldir', 'sifa', 'koru', 'ofke', 'bereket', 'nefes', 'dogus', 'hukum', 'zehir', 'sonnefes', 'dondur'];
+  const OLAY = ['can', 'son', 'cek', 'tur', 'kure', 'hasar', 'olum', 'ilerle', 'evrim', 'koy', 'kivilcim', 'cosku', 'degis', 'kureVer', 'savun', 'saldir', 'sifa', 'koru', 'ofke', 'bereket', 'nefes', 'dogus', 'hukum', 'zehir', 'sonnefes', 'dondur', 'tas'];
   const cift = s => [temizO(s[0], true), temizO(s[1], false)];
   function coz(m) { // ev sahibinin iletisi -> misafirin kendi gözünden durum
     const G = { o: cift(m.G.o), sira: m.G.sira ? 1 : 0, biten: m.G.biten === 0 || m.G.biten === 1 ? m.G.biten : null, degisti: !!m.G.degisti, olay: [], iz: true };
-    const ol = (Array.isArray(m.ol) ? m.ol : []).slice(0, 80).filter(e => e && OLAY.includes(e.t) && (e.id === undefined || kartMi(e.id))).map(e => ({ t: e.t, p: e.p ? 1 : 0, y: say(e.y || 0, 0, 3), n: say(e.n || 0, -999, 999), ...(e.id ? { id: e.id } : {}), sv: say(e.sv || 1, 1, 3), s: cift(e.s) }));
+    const ol = (Array.isArray(m.ol) ? m.ol : []).slice(0, 80).filter(e => e && OLAY.includes(e.t) && (e.id === undefined || kartMi(e.id))).map(e => ({ t: e.t, p: e.p ? 1 : 0, y: say(e.y || 0, 0, 3), n: say(e.n || 0, -999, 999), ...(e.id ? { id: e.id } : {}), ...(e.mod === 'sik' || e.mod === 'yumruk' ? { mod: e.mod } : {}), sv: say(e.sv || 1, 1, 3), s: cift(e.s) }));
     ol.forEach((e, i) => { if (!(+m.ol[i]?.n)) e.n = 0; });
     return { G, ol };
   }
@@ -77,7 +77,7 @@
   async function kur(haber) { let k; try { k = await dene('E'); } catch (e) { k = await dene('H'); } return oturum(k + rast(6), true, haber); }
   // ---- profil: arkadaş kodu konusuna kalıcı (retain) ileti olarak yazılır; kodu bilen okuyabilir ----
   const profKonu = k => `tilsimdestesi/v1/profil/${k}`;
-  const temizP = v => v && typeof v === 'object' && typeof v.ad === 'string' ? { ad: v.ad.replace(/[<>&"'`]/g, '').slice(0, 14) || 'Yolcu', simge: kartMi(v.simge) ? v.simge : 'yumak', vitrin: Array.isArray(v.vitrin) ? v.vitrin.filter(kartMi).slice(0, 3) : [], kart: say(v.kart, 0, 5000), galip: say(v.galip, 0, 1e6), rozet: say(v.rozet, 0, 500), ser: say(v.ser, 0, 500), altin: say(v.altin, 0, 5000) } : null;
+  const temizP = v => v && typeof v === 'object' && typeof v.ad === 'string' ? { ad: v.ad.replace(/[<>&"'`]/g, '').slice(0, 14) || 'Yolcu', simge: kartMi(v.simge) ? v.simge : 'yumak', vitrin: Array.isArray(v.vitrin) ? v.vitrin.filter(kartMi).slice(0, 3) : [], kart: say(v.kart, 0, 5000), galip: say(v.galip, 0, 1e6), rozet: say(v.rozet, 0, 500), ser: say(v.ser, 0, 500), altin: say(v.altin, 0, 5000), lig: say(v.lig || 0, 0, 4) } : null;
   function profilYayinla(kod, v) {
     Object.values(SUNUCU).forEach(url => { let h = null; const z = setTimeout(() => h && h.kapat(), 10000); h = mqtt(url, profKonu(kod) + '/yok', () => { }, ok => { if (ok && h) { h.yolla(profKonu(kod), v, true); setTimeout(() => { clearTimeout(z); h.kapat(); }, 1200); } }); });
   }
@@ -85,6 +85,25 @@
     const hs = []; let bitti = false; const son = v => { if (bitti) return; bitti = true; hs.forEach(h => h.kapat()); ok(v); };
     setTimeout(() => son(null), 9000); Object.values(SUNUCU).forEach(url => hs.push(mqtt(url, profKonu(kod), v => { const p = temizP(v); if (p) son(p); }, () => { })));
   });
+  // ---- davet: arkadaşın kodunun davet konusuna kalıcı kısa ileti; uygulaması açıkken görür ----
+  const davetKonu = k => `tilsimdestesi/v1/davet/${k}`, TIPLER = ['duello', 'arena', 'boss'];
+  function davetEt(kod, v) {
+    Object.values(SUNUCU).forEach(url => { let h = null; const z = setTimeout(() => h && h.kapat(), 10000); h = mqtt(url, davetKonu(kod) + '/yok', () => { }, ok => { if (ok && h) { h.yolla(davetKonu(kod), v, true); setTimeout(() => { clearTimeout(z); h.kapat(); }, 1200); } }); });
+  }
+  function davetDinle(kod, gelen) {
+    const hs = Object.values(SUNUCU).map(url => mqtt(url, davetKonu(kod), v => {
+      if (!v || typeof v.oda !== 'string' || !/^[EH][A-Z2-9]{6}$/.test(v.oda) || !TIPLER.includes(v.tip)) return;
+      gelen({ oda: v.oda, tip: v.tip, ad: String(v.ad || '').replace(/[<>&"'`]/g, '').slice(0, 14) || 'Yolcu', z: +v.z || 0 });
+    }, () => { }));
+    return { kapat() { hs.forEach(h => h.kapat()); } };
+  }
+  // ---- lobi: arena ve ortak boss için 2-4 kişi tek konuda konuşur; durum her 1,5 saniyede yeniden gönderilir ----
+  function lobi(kod, gelen) {
+    const kok = `tilsimdestesi/v1/lobi/${kod}`;
+    const h = mqtt(SUNUCU[kod[0]], kok, v => { if (v.s === SURUM && typeof v.f === 'string' && v.f.length <= 20) gelen(v); }, () => { });
+    return { yolla: v => h.yolla(kok, { ...v, s: SURUM }), kapat: () => h.kapat() };
+  }
+  async function lobiKod() { let k; try { k = await dene('E'); } catch (e) { k = await dene('H'); } return k + rast(6); }
   const arkKodMu = k => /^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(k), arkKodUret = () => rast(4) + '-' + rast(4);
-  g.ONLINE = { profilYayinla, profilAl, arkKodMu, arkKodUret, kur, katil: (kod, haber) => oturum(kod, false, haber), kodMu: k => /^[EH][A-Z2-9]{6}$/.test(k), paketle, coz, desteMi };
+  g.ONLINE = { davetEt, davetDinle, lobi, lobiKod, odaKodu: k => k[0] + rast(6), kurKod: (kod, haber) => oturum(kod, true, haber), profilYayinla, profilAl, arkKodMu, arkKodUret, kur, katil: (kod, haber) => oturum(kod, false, haber), kodMu: k => /^[EH][A-Z2-9]{6}$/.test(k), paketle, coz, desteMi };
 })(this);

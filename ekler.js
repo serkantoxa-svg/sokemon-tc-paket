@@ -15,14 +15,14 @@
   // ---------- paketler ----------
   const PAKETLER = {
     std: { ad: 'Sokemon Paketi', bedel: 100, not: 'Her soydan karışık 5 kart.', renk: '#a8325a' },
-    ...Object.fromEntries(Object.entries(SOY).map(([s, v]) => [s, { ad: `${v.ad} Paketi`, bedel: 150, not: `Yalnızca ${v.ad} soyundan 5 kart.`, soy: s, renk: v.renk }])),
+    ...Object.fromEntries(Object.entries(SOY).filter(([s]) => s !== 'senlik').map(([s, v]) => [s, { ad: `${v.ad} Paketi`, bedel: 150, not: `Yalnızca ${v.ad} soyundan 5 kart.`, soy: s, renk: v.renk }])),
     efsane: { ad: 'Efsane Paketi', bedel: 400, not: 'Son iki kart kesin Nadide.', efsane: 1, renk: '#8a5a12' }
   };
   // ---------- turnuva ----------
   const TUR_AD = ['Demirci Kaya', 'Cambaz Lale', 'Kâhin Oruç', 'Kaptan Poyraz', 'Bilge Ayaz', 'Yolcu Sema', 'Usta Tolga', 'Cadı Feride', 'Avcı Bora', 'Ozan Elif', 'Simyacı Cem', 'Kervancı Nur', 'Fenerci Ilgın', 'Çoban Yaman'];
   const TUR_ADIM = ['İlk tur', 'Çeyrek final', 'Yarı final', 'Final'], TUR_ODUL = [50, 70, 100, 250], TUR_GIRIS = 60;
   function turnuva() {
-    const soylar = karistir(Object.keys(SOY), Math.random), adlar = karistir(TUR_AD, Math.random);
+    const soylar = karistir(Object.keys(SOY).filter(s => s !== 'senlik'), Math.random), adlar = karistir(TUR_AD, Math.random);
     return TUR_ADIM.map((adim, i) => { const soy = soylar[i], u = i === 3 ? KARTLAR.find(k => k.soy === soy && k.nadir > 3) : null; return { ad: adlar[i], adim, soy, zeka: i ? 1 : 0, deste: soyDeste(soy, i + 1, Math.random, u && u.id) }; });
   }
   // ---------- haftalık özel rakip ----------
@@ -61,6 +61,44 @@
     ['kitap3', 'Derinlerin Dostu', 'Üçüncü Kitabı bitir.', 'derinana', D => (D.ser || 0) >= 42]
   ].map(([id, ad, not, r, sart]) => ({ id, ad, not, r: K.KART[r] ? r : 'yumak', sart }));
   const ROZET_ODUL = 50;
-  const api = { PAKETLER, turnuva, TUR_ADIM, TUR_ODUL, TUR_GIRIS, haftalik, hafta, ROZET, ROZET_ODUL, soyDeste };
+  // ---------- bayram etkinlikleri: tarihe göre kendiliğinden açılır ----------
+  const gn = (y, a, d) => new Date(y, a - 1, d).getTime(), GUN = 864e5;
+  // Dini bayramların ilk günü (2026-2027 Diyanet takvimi; sonraki yıllar hesaplanmış tahmindir)
+  const RAMAZAN = { 2026: [3, 20], 2027: [3, 9], 2028: [2, 26], 2029: [2, 14], 2030: [2, 4], 2031: [1, 24], 2032: [1, 14] };
+  const KURBAN = { 2026: [5, 27], 2027: [5, 16], 2028: [5, 5], 2029: [4, 24], 2030: [4, 13], 2031: [4, 2], 2032: [3, 22] };
+  const dini = (t, y, once, sonra) => t[y] ? [gn(y, ...t[y]) - once * GUN, gn(y, ...t[y]) + sonra * GUN] : null;
+  const ETKINLIK = [
+    { id: 'yilbasi', ad: 'Yılbaşı Şenliği', simge: '❄', not: 'Kar yağıyor, Ayaz Cini kapıda! Yeni yılı kartlarla karşıla.', renk: '#123a78', acik: '#bfe8ff', susle: 'kar', kart: ['karperi', 'camcin', 'ayazcin'], rakip: 'Kış Kâhini Ayaz', ar: y => [gn(y, 12, 15), gn(y + 1, 1, 4)] },
+    { id: 'ramazan', ad: 'Ramazan Bayramı Şenliği', simge: '☾', not: 'Bayramın şekeri tatlı, cinleri daha tatlı. Bayramın kutlu olsun!', renk: '#5a1a6a', acik: '#ffd0f0', susle: 'konfeti', kart: ['sekercin', 'davulayi', 'hilalkus'], rakip: 'Şekerci Lokman', ar: y => dini(RAMAZAN, y, 2, 4) },
+    { id: 'kurban', ad: 'Kurban Bayramı Şenliği', simge: '✦', not: 'Bayram sofrası kuruldu, misafirler geliyor. Bayramın kutlu olsun!', renk: '#6a3a0a', acik: '#ffe0a0', susle: 'konfeti', kart: ['kinakedi', 'lokumgolem', 'altinkoc'], rakip: 'Kınacı Hatice', ar: y => dini(KURBAN, y, 2, 5) },
+    { id: 'nevruz', ad: 'Nevruz Şenliği', simge: '✹', not: 'Bahar geldi! Ateşin üstünden atla, Demirdağ’ı erit.', renk: '#1a5a2a', acik: '#c8ff9a', susle: 'konfeti', kart: ['atesatlayan', 'bahargeyik', 'demirdag'], rakip: 'Demirci Bozkurt', ar: y => [gn(y, 3, 19), gn(y, 3, 24)] },
+    { id: 'cocuk', ad: '23 Nisan Şenliği', simge: '✿', not: 'Ulusal Egemenlik ve Çocuk Bayramı kutlu olsun! Uçurtmalar havada.', renk: '#8a1a2a', acik: '#ffc0c8', susle: 'konfeti', kart: ['baloncanavar', 'ucurtmaejder', 'oyuncakdev'], rakip: 'Oyuncakçı Ece', ar: y => [gn(y, 4, 20), gn(y, 4, 27)] },
+    { id: 'genclik', ad: '19 Mayıs Şenliği', simge: '➶', not: 'Gençlik ve Spor Bayramı kutlu olsun! Meşale yanıyor, koşu başlıyor.', renk: '#7a1a10', acik: '#ffd8a0', susle: 'konfeti', kart: ['ruzgarkosucu', 'mesalekus', 'kanatlitay'], rakip: 'Koşucu Deniz', ar: y => [gn(y, 5, 17), gn(y, 5, 23)] },
+    { id: 'zafer', ad: '30 Ağustos Şenliği', simge: '★', not: 'Zafer Bayramı kutlu olsun! Sancaklar dalgalanıyor.', renk: '#6a1010', acik: '#ffb0a0', susle: 'konfeti', kart: ['kalkankap', 'tuncboga', 'sancakkartal'], rakip: 'Sancaktar Metin', ar: y => [gn(y, 8, 27), gn(y, 9, 2)] },
+    { id: 'cumhuriyet', ad: '29 Ekim Şenliği', simge: '✶', not: 'Cumhuriyet Bayramı kutlu olsun! Fener alayı yola çıktı, gökyüzü havai fişek dolu.', renk: '#8a0a1a', acik: '#ffd0d0', susle: 'konfeti', kart: ['feneralayi', 'fisekcin', 'safakanka'], rakip: 'Fenerci Yıldız', ar: y => [gn(y, 10, 26), gn(y, 11, 2)] }
+  ];
+  function etkinlikler(t = Date.now()) {
+    const y = new Date(t).getFullYear(), l = [];
+    for (const e of ETKINLIK) for (const yy of [y - 1, y]) { const a = e.ar(yy); if (a && t >= a[0] && t < a[1]) { l.push({ ...e, yil: yy, kal: Math.max(1, Math.ceil((a[1] - t) / GUN)) }); break; } }
+    return l;
+  }
+  const etkPaket = e => ({ ad: e.ad.replace(' Şenliği', '').replace(' Bayramı', '') + ' Paketi', bedel: 150, not: `Son kart kesin bir ${e.ad} kartı.`, renk: e.renk, etk: e.id });
+  const etkDeste = (e, r = Math.random) => [...e.kart.flatMap(id => [id, id, id]), ...soyDeste(karistir(Object.keys(SOY).filter(s => s !== 'senlik'), r)[0], 2, r)].slice(0, 20);
+  // ---------- ortak boss ----------
+  const BOSSLAR = [
+    { ad: 'Dağ Yiyen Tepegöz', not: 'Dağları yerinden söken tek gözlü dev.', soy: 'toprak', u: 'tepegoz' },
+    { ad: 'Kara Erlik', not: 'Yeraltının hükümdarı, gölgelerle döğüşür.', soy: 'iplik', u: 'erlik' },
+    { ad: 'Kızıl Evren', not: 'Ateş soluyan bakır ejder.', soy: 'bakir', u: 'evren' },
+    { ad: 'Buzkanat Simurg', not: 'Küllerinden doğan dev kuş.', soy: 'cam', u: 'simurg' },
+    { ad: 'Yılanlar Anası Şahmeran', not: 'Zehri bütün masaya yayılır.', soy: 'toprak', u: 'sahmeran' }
+  ];
+  const bossDeste = (b, r = Math.random) => [b.u, b.u, ...soyDeste(b.soy, 5, r)].slice(0, 20);
+  // ---------- lig: puanla yükselinir, her ay yeni sezon ----------
+  const LIG = [['Bronz', 0, '#c07a40'], ['Gümüş', 200, '#c8d2dc'], ['Altın', 500, '#ffc94d'], ['Elmas', 900, '#6fd6ff'], ['Efsane', 1400, '#e07cff']].map(([ad, en, renk]) => ({ ad, en, renk }));
+  const LIG_ODUL = [60, 120, 220, 350, 500];
+  const ligKat = p => LIG.reduce((a, k, i) => p >= k.en ? i : a, 0);
+  const sezon = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1); };
+  const sezonKalan = (t = Date.now()) => { const d = new Date(t); return Math.max(1, Math.ceil((new Date(d.getFullYear(), d.getMonth() + 1, 1) - d) / GUN)); };
+  const api = { ETKINLIK, etkinlikler, etkPaket, etkDeste, BOSSLAR, bossDeste, LIG, LIG_ODUL, ligKat, sezon, sezonKalan, karistir, PAKETLER, turnuva, TUR_ADIM, TUR_ODUL, TUR_GIRIS, haftalik, hafta, ROZET, ROZET_ODUL, soyDeste };
   if (typeof module !== 'undefined') module.exports = api; else Object.assign(g, api);
 })(this);

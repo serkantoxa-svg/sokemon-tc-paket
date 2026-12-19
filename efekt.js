@@ -31,6 +31,7 @@
   }
   // Soy başına farklı parçacık: kıvılcım, cam kırığı, iplik halkası, toprak.
   const SEKIL = {
+    senlik() { tx.fillStyle = ['#ff5a6a', '#ffd84a', '#5fe6dc', '#e07cff'][Math.random() * 4 | 0]; tx.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 3 : 7.5; tx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } tx.fill(); }, // şenlik yıldızı
     ates() { tx.fillStyle = '#ff7a2a'; tx.beginPath(); tx.moveTo(0, -8); tx.quadraticCurveTo(6, 0, 0, 6); tx.quadraticCurveTo(-6, 0, 0, -8); tx.fill(); tx.fillStyle = '#ffe066'; tx.beginPath(); tx.arc(0, 2, 2.2, 0, 7); tx.fill(); }, // alev damlası
     kum() { tx.fillStyle = '#e8c890'; for (const [x, y, r] of [[0, 0, 3], [5, 3, 2], [-4, 4, 1.6]]) { tx.beginPath(); tx.arc(x, y, r, 0, 7); tx.fill(); } }, // kum taneleri
     gok() { tx.fillStyle = '#ffe66a'; tx.beginPath(); tx.moveTo(2, -8); tx.lineTo(-4, 1); tx.lineTo(0, 1); tx.lineTo(-2, 8); tx.lineTo(4, -1); tx.lineTo(0, -1); tx.fill(); }, // şimşek

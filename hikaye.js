@@ -7,6 +7,7 @@
     erlik: ['magara', 'kan', 'Göğün kapısından kovuldu ve yerin yedi kat altına indi.', 'Orada demirden bir saray kurdu. Adı anılan her ruh, kapısında diz çöktü.', 'Erlik Han hükmünü bir kez verir. İkinciye gerek kalmaz.'],
     sahmeran: ['magara', 'zehir', 'Bir kuyunun dibinde, yılanların bahçesinde hüküm sürüyordu.', 'Güvendiği tek insan yerini söyledi. İhanet, bilgeliğini zehre çevirdi.', 'Şahmeran affetmeyi unuttu. Uzaktan bakışı bile yavaş yavaş öldürür.'],
     baykare: ['dag', 'yildiz', 'Şehrin ışıkları sönünce sokaklarda kare kafalı bir gölge belirirdi.', 'Kimse onu koşarken görmedi. Yalnızca kibar bir selam ve uzakta çalan bir telefon.', 'Bay Kare tek bir arama yapar. Gerisini ajanları halleder.'],
+    eldiven: ['dag', 'yildiz', 'Gökyüzünden beş taş düştü. Her biri başka bir renkte yanıyordu.', 'Bir demirci onları tek bir eldivenin üstüne dizdi. O gece bütün ocaklar kendiliğinden tutuştu.', 'Eldiveni takan, beş taşın gücünü birden kullanır. Ama taşlar sahibini kendileri seçer.'],
     tepegoz: ['dag', 'yildirim', 'Bir çoban, peri pınarının başında parlayan bir yığın buldu.', 'Yığına vurdukça büyüdü. Gök yarıldı, içinden tek gözlü bir dev çıktı.', 'Tepegöz\'e ne kılıç işler ne kalkan dayanır. O yalnızca ezer.']
   };
   // ---------- mekânlar: gökyüzü renkleri, uzak ve yakın siluet, ışık rengi ----------

@@ -72,8 +72,9 @@
     if (KART[v.id].yet === 'sonnefes' && G.biten === null && G.o[1 - p].saha[0]) { ol(G, 'sonnefes', { p, id: v.id }); vur(G, 1 - p, KART[v.id].n); }
     return artan;
   }
-  const oynanir = (G, p, i) => G.biten === null && G.sira === p && G.o[p].el[i] !== undefined && KART[G.o[p].el[i]].bedel <= G.o[p].akce;
-  const yerUygun = (G, p, y) => y === 0 || (y > 0 && y < 4 && !!G.o[p].saha[0]);
+  const eldYer = (G, p) => G.o[p].saha.findIndex(v => v && v.id === 'baykare'); // Sonsuzluk Eldiveni yalnız Bay Kare'nin üstüne
+  const oynanir = (G, p, i) => G.biten === null && G.sira === p && G.o[p].el[i] !== undefined && KART[G.o[p].el[i]].bedel <= G.o[p].akce && (G.o[p].el[i] !== 'eldiven' || eldYer(G, p) >= 0);
+  const yerUygun = (G, p, y, id) => id === 'eldiven' ? !!G.o[p].saha[y] && G.o[p].saha[y].id === 'baykare' : y === 0 || (y > 0 && y < 4 && !!G.o[p].saha[0]);
   // Evrim: aynı kart üst üste gelince kademe atlar, gücü ikiye katlanır, canlar toplanır.
   const evrimlesir = (v, w) => !!v && !!w && v.id === w.id && sv(v) + sv(w) <= SV;
   function evrim(G, p, y, v, w) {
@@ -86,10 +87,16 @@
     if (!birlesir(G, p, a, b)) return false;
     const s = G.o[p].saha, w = s[a]; s[a] = null; evrim(G, p, b, s[b], w); return true;
   }
+  function eldivenTak(G, p, y, n) { // Bay Kare eldiveni giyer
+    const r = 1 - p;
+    if (y > 0) { ol(G, 'tas', { p, y, mod: 'sik' }); if (G.o[r].saha[0]) vur(G, r, 999, true, true, 'baykare'); } // parmak şıklatır: rakibin öncüsü yok olur
+    else { ol(G, 'saldir', { p }); vur(G, r, guc(G, p), false, false, 'baykare'); if (G.biten === null) { ol(G, 'tas', { p, y: 0, mod: 'yumruk' }); vur(G, r, n, true, false, 'baykare'); } } // saldırır, ajan yumruk atar
+  }
   function oyna(G, p, i, y) {
-    if (!oynanir(G, p, i) || !yerUygun(G, p, y)) return false;
+    if (!oynanir(G, p, i) || !yerUygun(G, p, y, G.o[p].el[i])) return false;
     const o = G.o[p], id = o.el.splice(i, 1)[0], k = KART[id];
     o.akce -= k.bedel;
+    if (id === 'eldiven') { eldivenTak(G, p, y, k.n); return true; }
     const eski = o.saha[y], taze = { id, sv: 1, guc: k.guc, can: k.can };
     if (evrimlesir(eski, taze)) { ol(G, 'koy', { p, y, id }); evrim(G, p, y, eski, taze); }
     else { o.saha[y] = taze; ol(G, 'koy', { p, y, id }); }
@@ -156,6 +163,7 @@
     let en = null;
     o.el.forEach((id, i) => {
       if (!oynanir(G, p, i)) return;
+      if (id === 'eldiven') { const ey = eldYer(G, p), es = ey > 0 ? (d ? 22 : -1) : 15; if (es > 0 && (!en || es > en.s)) en = { s: es, i, y: ey }; return; }
       const k = KART[id]; let y = 0, s = k.bedel * 2 + (k.yet ? 1 : 0);
       if (k.yet === 'kivilcim' && d && d.can <= k.n) s += 5;
       const ev = o.saha.findIndex(v => evrimlesir(v, { id }));
