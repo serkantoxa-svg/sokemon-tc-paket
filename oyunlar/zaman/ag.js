@@ -31,22 +31,23 @@
     return { yolla(k, v, kalici) { if (ws && ws.readyState === 1) { const b = metin(k), d = enc.encode(JSON.stringify(v)), t = new Uint8Array(b.length + d.length); t.set(b); t.set(d, b.length); ws.send(paket(kalici ? 0x31 : 0x30, t)); } }, kapat() { kapali = true; clearInterval(nabiz); if (ws) ws.close(); } };
   }
   const sayi = (x, a, b) => { x = +x; return x >= a && x <= b ? x : null; }, temiz = t => String(t || '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
-  const SOZ = ['Selam!', 'Yanıma gel!', 'Beni takip et!', 'İş var, gel!', 'Bravo!', 'Hahaha!', 'Bekle beni!', 'Görüşürüz!'];
+  const SOZ = ['Selam!', 'Yanıma gel!', 'Beni takip et!', 'İş var, gel!', 'Bravo!', 'Hahaha!', 'Bekle beni!', 'Görüşürüz!', 'Yarışalım mı?', 'Arabaya atla!', 'Polis geliyor!', 'Neredesin?', 'Çok iyi oynadın!', 'Tamam!', 'Olmaz!', 'Yardım et!'], SINIR = 19;
   let hat = [], oda = '', ben = rast(8), kul = {}, gor = new Set(), son = 0, sira = 0;
   const yay = v => { v.i = ben; v.n = ++sira; hat.forEach(h => h.yolla(`zamansehri/1/${oda}`, v)); };
   function gelen(v) {
-    if (typeof v.i !== 'string' || !/^[A-Z0-9]{8}$/.test(v.i) || v.i === ben || !Number.isInteger(v.n)) return; const a = v.i + v.n; if (gor.has(a)) return; gor.add(a); if (gor.size > 900) gor = new Set([...gor].slice(-400));
+    if (typeof v.i !== 'string' || !/^[A-Z0-9]{8}$/.test(v.i) || v.i === ben || !Number.isInteger(v.n)) return; const a = v.i + v.n; if (gor.has(a)) return; gor.add(a); if (gor.size > 2400) gor = new Set([...gor].slice(-900));
     let k = kul[v.i];
     if (v.t === 'k') { const x = sayi(v.x, -160000, 160000), y = sayi(v.y, -20, 400), z = sayi(v.z, -160000, 160000), yon = sayi(v.a, -10, 10); if (x === null || y === null || z === null || yon === null) return;
-      if (!k) { if (Object.keys(kul).length >= 11) return; k = kul[v.i] = { id: v.i, x, y, z, yon, faz: 0, adim: 0 }; g.AG.olay('girdi', temiz(v.ad) || 'Oyuncu'); }
-      if (v.n < (k.n || 0)) return; k.n = v.n; if (Math.hypot(x - k.x, z - k.z) > 14 || k.hx === undefined) { k.x = x; k.y = y; k.z = z; } k.hx = x; k.hy = y; k.hz = z; k.hyon = yon; k.ad = temiz(v.ad) || 'Oyuncu'; k.r = sayi(v.r, 0, 7) | 0; k.arac = !!v.o; k.tur = ['', 'araba', 'motor', 'tekne', 'heli'][v.o | 0]; k.son = Date.now(); return; }
+      if (!k) { if (Object.keys(kul).length >= SINIR) return; k = kul[v.i] = { id: v.i, x, y, z, yon, faz: 0, adim: 0 }; g.AG.olay('girdi', temiz(v.ad) || 'Oyuncu'); }
+      if (v.n < (k.n || 0)) return; k.n = v.n; if (Math.hypot(x - k.x, z - k.z) > 14 || k.hx === undefined) { k.x = x; k.y = y; k.z = z; } k.hx = x; k.hy = y; k.hz = z; k.hyon = yon; k.ad = temiz(v.ad) || 'Oyuncu'; k.r = sayi(v.r, 0, 7) | 0; k.p = sayi(v.p, 0, 7) | 0; k.yol = typeof v.y2 === 'string' && /^[A-Z0-9]{8}$/.test(v.y2) ? v.y2 : ''; k.eg = v.e ? 1 : 0; k.arac = !!v.o; k.tur = ['', 'araba', 'motor', 'tekne', 'heli', 'bisiklet', 'atv', 'spor', 'kamyonet', 'otobus', 'jetski', 'ucak'][v.o | 0]; k.son = Date.now(); return; }
     if (!k) return;
-    if (v.t === 's' && SOZ[v.s]) { k.soz = SOZ[v.s]; k.sozt = Date.now(); g.AG.olay('soz', k.ad + ': ' + k.soz); }
+    if (v.t === 's' && SOZ[v.s]) { k.soz = SOZ[v.s]; k.sozt = Date.now(); g.AG.olay('soz', k.ad + ': ' + k.soz, 0, k.id); }
+    if (['y', 'yk', 'yb', 'eb', 'ek', 'e', 'm'].includes(v.t)) { if (g.AG.oyun) g.AG.oyun(k, v); return; }
     if (v.h !== ben) return;
-    if (v.t === 'p') { const n = sayi(v.p, 1, 500); if (n) g.AG.olay('para', k.ad, Math.floor(n)); }
+    if (v.t === 'p') { const n = sayi(v.p, 1, 500); if (n) g.AG.olay('para', k.ad, Math.floor(n), k.id); }
     if (v.t === 'c') { delete kul[v.i]; }
   }
-  g.AG = { SOZ, kul, olay() { }, get oda() { return oda; }, get bagli() { return hat.some(h => h.ok); }, yeniKod: () => rast(6), kodMu: k => /^[A-Z0-9]{6}$/.test(k),
+  g.AG = { SOZ, SINIR, kul, oyun: null, get ben() { return ben; }, yolla(v) { if (oda) yay(v); }, olay() { }, get oda() { return oda; }, get bagli() { return hat.some(h => h.ok); }, yeniKod: () => rast(6), kodMu: k => /^[A-Z0-9]{6}$/.test(k),
     gir(k) { this.cik(); oda = k; ben = rast(8); hat = SUNUCU.map(u => { const h = mqtt(u, `zamansehri/1/${k}`, gelen, d => { h.ok = d; }); return h; }); },
     cik() { hat.forEach(h => h.kapat()); hat = []; oda = ''; for (const k in kul) delete kul[k]; },
     konum(o) { const t = Date.now(); if (!oda || t - son < 180) return; son = t; yay({ t: 'k', ...o }); for (const k in kul) if (t - kul[k].son > 12000) { g.AG.olay('cikti', kul[k].ad); delete kul[k]; } },

@@ -90,7 +90,7 @@
   // ---------- parçalar (120 m) ----------
   let hedefP = null, hedefI = null, inceM = 0; const parcaI = new Map(), ince = f => { inceM++; f(); inceM--; }, parca = new Map(), P = (x, z) => { if (inceM && (hedefI || !hedefP)) { let p = hedefI; if (!p) { const a = Math.floor(x / 60) + ',' + Math.floor(z / 60); p = parcaI.get(a); if (!p) parcaI.set(a, p = []); } let o = p[p.length - 1]; if (!o || o.n > 56000) p.push(o = new Orgu()); return o; } if (hedefP) { let o = hedefP[hedefP.length - 1]; if (o.n > 56000) hedefP.push(o = new Orgu()); return o; } const a = Math.floor(x / 120) + ',' + Math.floor(z / 120); let p = parca.get(a); if (!p) { p = []; parca.set(a, p); } let o = p[p.length - 1]; if (!o || o.n > 60000) { o = new Orgu(); p.push(o); } return o; };
   const kat = (x, y, z, w, h, d, c, m = 0, alt = false, carp = true) => { P(x, z).kutu(x, y, z, w, h, d, c, m, 0, alt); if (carp) engel(x - w / 2, y, z - d / 2, x + w / 2, y + h, z + d / 2); };
-  const CIM = [112, 150, 70], TAS = [186, 182, 174], ASF = [92, 94, 100], KUM = [232, 212, 166], KAYA = [142, 134, 124], BORDUR = [206, 204, 198], CIZGI = [236, 232, 216];
+  const CIM = [112, 150, 70], TAS = [186, 182, 174], ASF = [92, 94, 100], KUM = [198, 172, 126], KAYA = [142, 134, 124], BORDUR = [206, 204, 198], CIZGI = [236, 232, 216];
   // arazi örgüsü: köşe normalleri ve renkleri yumuşak geçer
   const yk = (i, j) => { const I = Math.floor(i / KN), J = Math.floor(j / KN); return karoY(I, J)[(j - J * KN) * 21 + i - I * KN]; }, kar = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   const kose = (i, j) => {

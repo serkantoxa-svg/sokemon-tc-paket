@@ -2,7 +2,7 @@
 const pf = f => Math.max(1, Math.round(f * S.enf * (S.iyi >= 50 ? .9 : S.iyi <= -50 ? 1.25 : 1))), uf = f => Math.round(f * S.enf), tl = n => Math.round(n).toLocaleString('tr') + ' ₺', yzd = n => '%' + n.toFixed(1).replace('.', ','), dilim = f => butce() < f;
 // ---------- gün sonu: enflasyon, faiz, taksit, kira ve iş ----------
 function gunGec() {
-  S.gun++; bosGun(); S.enfo = sinir(S.enfo + (rs() - .48) * .8, .2, 3.2); S.faiz = sinir(S.enfo + .3 + rs() * .9, .4, 4.2); S.enf *= 1 + S.enfo / 100; S.emk *= 1 + (S.enfo + (rs() - .4) * 1.4) / 100; const not_ = [];
+  S.gun++; bosGun(); sosyalGun(); S.enfo = sinir(S.enfo + (rs() - .48) * .8, .2, 3.2); S.faiz = sinir(S.enfo + .3 + rs() * .9, .4, 4.2); S.enf *= 1 + S.enfo / 100; S.emk *= 1 + (S.enfo + (rs() - .4) * 1.4) / 100; const not_ = [];
   let g = 0; for (const k in S.isl) g += uf(ISLETME[k].g); if (g) { para(g, '', 'İşletme geliri'); not_.push(`işletme +${tl(g)}`); } subeGun(not_); let kr = 0; for (const id in S.ev) if (S.ev[id].kira) kr += Math.round(mulkF(id) * .014); if (kr) { para(kr, '', 'Kira geliri'); not_.push(`kira +${tl(kr)}`); }
   if (S.hes > 0) { const f = Math.round(S.hes * S.faiz / 200 * 10) / 10, t = Math.round(f); if (t) { S.hes += t; ekstre('Maaş hesabı faizi', t); not_.push(`faiz +${tl(t)}`); } }
   S.vad = S.vad.filter(v => { if (S.gun < v.gun) return true; const t = Math.round(v.n * v.oran / 100 * v.sure); S.hes += v.n + t; ekstre('Vadeli hesap doldu', v.n + t); not_.push(`vade doldu, faiz +${tl(t)}`); yaptim('faiz'); return false; });
