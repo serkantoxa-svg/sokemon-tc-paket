@@ -12,14 +12,14 @@ function geriYukle(g, son) {
   const o = g.o, kp = D.KAPI.lab, yk = !kapiAcik('lab') && !O.arac && Math.hypot(O.x - kp.x, O.z - kp.z) < 5.5; if (O.arac && O.arac !== g.ark) O.arac = null; if (!yk) { O.x = o[0]; O.y = o[1]; O.z = o[2]; O.yon = o[3]; O.eg = o[4]; } O.vy = 0; if (g.ark && !O.arac && !g.ark.cepte && araclar.includes(g.ark)) O.arac = g.ark; S.can = g.can; S.ara = g.ara; S.hapis = g.hapis; S.saat = g.saat; if (is && g.isR === is && g.is !== null) is.kalan = g.is;
   const l = g.l; for (let i = 0; i < l.length; i += 8) { const v = l[i]; if (v.cepte) continue; v.x = l[i + 1]; v.y = l[i + 2]; v.z = l[i + 3]; v.yon = l[i + 4]; v.vy = 0; if (v.a) { v.v = l[i + 5]; v.s = l[i + 6]; v.trafik = l[i + 7]; } else if (v.b && v.faz !== undefined) { v.yat = !!l[i + 5]; v.dusuk = l[i + 6]; v.faz = l[i + 7]; } }
 }
-const supheEkle = n => { const g = kisiler.filter(k => !k.cepte && k.tip === 'yaya' && Math.hypot(k.x - O.x, k.z - O.z) < 14).length; if (!g || S.ara) return; S.supe = Math.min(100, S.supe + n * Math.min(2, .6 + g * .25)); if (S.supe >= 100) { S.supe = 45; suc(1, 'Tuhaf davranışların ihbar edildi!'); } else if (S.supe > 55 && S.supe - n * 2 <= 55) tost('İnsanlar bir tuhaflık seziyor. Gücünü gözden uzakta kullan.', ''); };
+const supheEkle = n => { const g = kisiler.filter(k => !k.cepte && k.tip === 'yaya' && Math.hypot(k.x - O.x, k.z - O.z) < 14).length; if (!g || S.ara || S.hapis > 0) return; S.supe = Math.min(100, S.supe + n * Math.min(2, .6 + g * .25)); if (S.supe >= 100) { S.supe = 45; suc(1, 'Tuhaf davranışların ihbar edildi!'); } else if (S.supe > 55 && S.supe - n * 2 <= 55) tost('İnsanlar bir tuhaflık seziyor. Gücünü gözden uzakta kullan.', ''); };
 function modSec(m) {
   if (Z.mod === m) return; const e = Z.mod; Z.mod = m; document.body.dataset.z = m; if (m === 'dur') { SES.dur(); parlat('#cfe9ff'); S.ist.zaman++; Z.durSay++; yaptim('dur'); } else if (m === 'yavas') { SES.dur(); S.ist.zaman++; yaptim('yavas'); } else if (m === 'sar') { Z.sarma = 0; S.ist.zaman++; Z.sarSay++; yaptim('sar'); } else if (m === 'ileri') { SES.basla(); S.ist.zaman++; yaptim('ileri'); } else if (e !== 'normal') SES.basla();
   if (e === 'sar' && m !== 'sar') gecT = 0; if (m === 'dur' || m === 'sar' || m === 'ileri') supheEkle(m === 'dur' ? 9 : 6);
 }
 function zaman(dt, K) { // dünya için geçen süreyi döndürür
   if (Z.bitti && !(K.tut.sar || K.tut.yavas || K.tut.ileri)) Z.bitti = 0; let m = Z.mod;
-  if (S.hapis > 0) { if (K.bas.dur || K.bas.sar) tost('Saatin poliste, gücünü kullanamazsın.', 'olmaz'); if (Z.mod !== 'normal') modSec('normal'); Z.k = 1; Z.don *= .9; return dt; } if (K.bas.dur) m = m === 'dur' ? 'normal' : 'dur'; else if (K.tut.sar && !Z.bitti) m = 'sar'; else if (K.tut.yavas && !Z.bitti && m !== 'dur') m = 'yavas'; else if (K.tut.ileri && !Z.bitti && m !== 'dur') m = 'ileri'; else if (m !== 'dur') m = 'normal';
+  if (K.bas.dur) m = m === 'dur' ? 'normal' : 'dur'; else if (K.tut.sar && !Z.bitti) m = 'sar'; else if (K.tut.yavas && !Z.bitti && m !== 'dur') m = 'yavas'; else if (K.tut.ileri && !Z.bitti && m !== 'dur') m = 'ileri'; else if (m !== 'dur') m = 'normal';
   if (m !== 'normal' && m !== Z.mod && S.guc < 6) { SES.olmaz(); tost('Zaman gücün bitti, dolmasını bekle.', ''); m = 'normal'; Z.bitti = 1; }
   if (m !== 'normal') { S.guc -= HARCA[m] * dt; if (S.guc <= 0) { S.guc = 0; m = 'normal'; Z.bitti = 1; tost('Zaman gücün bitti!', 'olmaz'); } } modSec(m);
   Z.k += ({ dur: 0, yavas: .18, ileri: 6, sar: 0, normal: 1 }[m] - Z.k) * Math.min(1, dt * 14); if (m === 'dur' && Z.k < .02) Z.k = 0; Z.don += ((m === 'dur' ? .92 : m === 'yavas' ? .45 : 0) - Z.don) * Math.min(1, dt * 10);
@@ -46,8 +46,27 @@ const nisan = null;
 let kapT = 0; const kapiAcik = id => id === 'kasa' ? S.kapi.kasa === S.gun : !!S.kapi[id], kapiUygula = () => { for (const id in D.KAPI) { const k = D.KAPI[id]; k.k.y1 = kapiAcik(id) ? -99 : k.h + .2; } }, kapiAc = id => { S.kapi[id] = id === 'kasa' ? S.gun : 1; kapiUygula(); kapT = 0; SES.gorev(); yaptim('kapi'); };
 function kapiBak(dt) { for (const id in D.KAPI) { const k = D.KAPI[id]; if (kapiAcik(id) || Math.hypot(O.x - k.x, O.z - k.z) > 5.5) continue; const m = id === 'lab' ? 'sar' : 'ileri'; if (Z.mod === m) { kapT += dt; if (kapT > (id === 'lab' ? 1.1 : 2.4)) { kapiAc(id); tost(id === 'lab' ? 'Kapı, kaynaklanmadan önceki hâline döndü!' : 'Zaman kilidinin süresi doldu, kasa açıldı!', ''); } } return; } kapT = 0; }
 // ---------- it ----------
-function vur() {
-  O.sars = .4; hisir(700, 1800, .1, .2); O.vurt = .35; const d = bak(); for (const k of kisiler) if (!k.cepte && (k.tip === 'yaya' || k.tip === 'polis' || k.kacar) && !k.dusuk) { const x = k.x - O.x, z = k.z - O.z, u = Math.hypot(x, z); if (u < 2.2 && Math.abs(k.y - O.y) < 1.5 && (x * d[0] + z * d[2]) / u > .5) { SES.carp(); if (k.kacar) { k.kacar = 0; k.yat = true; k.yakalandi = 1; return; } k.dusuk = 4; k.yat = true; if (k.tip === 'polis' || tanik()) suc(1, 'Birini yere ittin!'); return; } }
+// ---------- dövüş: kollar sırayla savrulur, insanlar sendeler, kaçar ya da karşılık verir ----------
+const YUM = { t: 0, el: 1, vurdu: 1 }, YSN = .36;
+function vur() { if (YUM.t > .1 || O.arac || S.hapis > 0) return; YUM.t = YSN; YUM.el = -YUM.el; YUM.vurdu = 0; hisir(700, 1900, .1, .16); }
+function yumrukBak(dt) { if (YUM.t <= 0) return; YUM.t -= dt; if (!YUM.vurdu && YUM.t < YSN * .66) { YUM.vurdu = 1; isabet(); } }
+function isabet() {
+  const d = bak(), l = Math.hypot(d[0], d[2]) || 1; let en = null, eu = 2.1; for (const k of kisiler) if (!k.cepte && (k.tip === 'yaya' || k.tip === 'polis' || k.kacar) && !k.dusuk && !k.yat) { const x = k.x - O.x, z = k.z - O.z, u = Math.hypot(x, z); if (u < eu && Math.abs(k.y - O.y) < 1.5 && (u < .5 || (x * d[0] + z * d[2]) / u / l > .6)) { en = k; eu = u; } } if (!en) return;
+  const k = en; SES.carp(); O.sars = .55; O.vurt = .3; if (TEL && TEL.titre) try { TEL.titre(35); } catch (e) { } if (k.hp === undefined) k.hp = k.kacar ? 2 : k.tip === 'polis' ? 5 : 3 + (rs() * 2 | 0); k.hp--; k.hpT = 4; k.sarsT = .42; k.sx = d[0] / l; k.sz = d[2] / l; k.takip = 0; k.dur = 0; k.hedef = null; k.sapma = 1;
+  if (k.hp <= 0) { k.kavga = 0; k.sarsT = 0; if (k.kacar) { k.kacar = 0; k.yat = true; k.yakalandi = 1; return; } k.dusuk = 7; k.yat = true; k.soz = 'Ahh...'; k.sozt = 2; yaptim('dovus'); }
+  else if (k.tip === 'yaya') { if (k.cesur === undefined) k.cesur = rs() < .45; k.soz = sec(k.cesur ? ['Sen bittin!', 'Gel buraya!', 'Bunu ödeyeceksin!'] : ['Ah! Ne yapıyorsun?', 'İmdat!', 'Bırak beni!']); k.sozt = 2; if (k.cesur) k.kavga = 14; else k.korku = 7; }
+  if (!k.kacar && (k.tip === 'polis' || (!k.sucl && tanik()))) { k.sucl = 1; if (k.tip !== 'polis' || S.ara < 2) suc(1, k.tip === 'polis' ? 'Polise vurdun!' : 'Birine yumruk attın!'); if (k.cesur) k.korku = 0; }
+}
+function yuru2(k, dt) { // darbeyle geri savrulma
+  const m = 2.6 * k.sarsT * dt * 2.4, x = k.x + k.sx * m, z = k.z + k.sz * m; if (!D.dolu(x, k.y, z)) { k.x = x; k.z = z; } k.yon += acifark(k.yon, Math.atan2(-k.sx, k.sz)) * Math.min(1, dt * 14); k.adim = .35; k.faz += dt * 9; }
+function kavgaEt(k, dt) {
+  const dx = O.x - k.x, dz = O.z - k.z, u = Math.hypot(dx, dz); k.kavga -= dt; k.korku = 0; if (u > 16 || O.arac || Math.abs(k.y - O.y) > 3) k.kavga = 0; k.yon += acifark(k.yon, Math.atan2(dx, -dz)) * Math.min(1, dt * 9);
+  if (k.vurS > 0) { const e = k.vurS; k.vurS -= dt; const t = 1 - k.vurS / .5; k.adim = -2; k.faz = Math.max(0, t < .45 ? 0 : t < .65 ? (t - .45) / .2 : 1 - (t - .65) / .35); if (e > .2 && k.vurS <= .2 && u < 1.9) { S.can = Math.max(0, S.can - 6); O.sars = .9; SES.carp(); parlat('rgba(255,60,40,.38)'); if (TEL && TEL.titre) try { TEL.titre(60); } catch (x) { } } return; }
+  if (u > 1.25) { yuru(k, 4.4 * dt); k.faz += dt * 10; k.adim = .8; } else { k.adim = -2; k.faz = 0; k.vurB = (k.vurB ?? .5) - dt; if (k.vurB <= 0) { k.vurB = .7 + rs() * .6; k.vurS = .5; } } if (k.kavga <= 0) { k.sapma = 1; k.vurS = 0; k.adim = 0; k.soz = 'Bir daha karşıma çıkma!'; k.sozt = 3; }
+}
+function yumrukCiz(gece) { // iki kol: biri savrulur, öteki gard alır
+  if (YUM.t <= 0) return; const t = 1 - YUM.t / YSN, i = t < .34 ? (t / .34) ** 2 : t < .5 ? 1 : 1 - (t - .5) / .5, g = Math.min(1, t * 7, (1 - t) * 5), b = [renk(OYR[S.renk]), renk(PAN[S.pan]), renk('#d6a27c'), renk('#2a1b14')], e = YUM.el;
+  MOTOR.elde(M.yumruk, e * (.25 - .2 * i), -.34 + .22 * i - (1 - g) * .25, -.30 - .42 * i, -e * (.10 + .22 * i), { b }); MOTOR.elde(M.yumruk, -e * .23, -.29 - (1 - g) * .25, -.36, e * .18, { b });
 }
 // ---------- araçlar ----------
 function bin(v) {
@@ -67,7 +86,7 @@ function surus(dt, K) {
 // ---------- yürüme ----------
 const katiE = (x, y, z) => { for (const n of esyalar) if (!n.cepte && (n.tip === 'sandik' || n.tip === 'capa') && Math.abs(n.x - x) < .82 && Math.abs(n.z - z) < .82 && y < n.y + .95 && y + 1.7 > n.y) return true; return false; }, zeminE = (x, y, z) => { let t = D.zemin(x, y, z); for (const n of esyalar) if (!n.cepte && n.tip === 'sandik' && Math.abs(n.x - x) < .75 && Math.abs(n.z - z) < .75 && n.y + 1 <= y + .3) t = Math.max(t, n.y + 1); return t; };
 function oyuncu(dt, K) {
-  O.yon += K.bx; O.eg = sinir(O.eg + (S.ayar.ters ? -K.by : K.by), -1.45, 1.45); O.sars = Math.max(0, O.sars - dt * 3.4); O.vurt = Math.max(0, (O.vurt || 0) - dt); if (O.arac) { surus(dt, K); return; } if (motorSes) motorSes.z.gain.value = 0; O.goz += ((O.otT > 0 ? 1.1 : 1.62) - O.goz) * Math.min(1, dt * 8);
+  O.yon += K.bx; O.eg = sinir(O.eg + (S.ayar.ters ? -K.by : K.by), -1.45, 1.45); O.sars = Math.max(0, O.sars - dt * 3.4); O.vurt = Math.max(0, (O.vurt || 0) - dt); yumrukBak(dt); if (O.arac) { surus(dt, K); return; } if (motorSes) motorSes.z.gain.value = 0; O.goz += ((O.otT > 0 ? 1.1 : 1.62) - O.goz) * Math.min(1, dt * 8);
   const yuz = O.y < D.SU - .6, h = Math.hypot(K.lx, K.ly), kos = K.tut.kos || (KUMANDA.dokunma && !KUMANDA.kumandada && h > .97), hiz = (yuz ? 2.8 : kos && S.uyku > 3 ? 7.6 : 4.3) * (S.aclik < 5 || S.can < 15 ? .65 : 1) * (yukum() > 1.4 ? .82 : 1), sy = Math.sin(O.yon), cy = Math.cos(O.yon), X = O.x + (K.lx * cy - K.ly * sy) * hiz * dt, Zz = O.z + (K.lx * sy + K.ly * cy) * hiz * dt;
   if (yuz && h > .2) yaptim('yuz'); if (Math.abs(X) < D.SINIR && !D.dolu(X, O.y, O.z) && !katiE(X, O.y, O.z)) O.x = X; if (Math.abs(Zz) < D.SINIR && !D.dolu(O.x, O.y, Zz) && !katiE(O.x, O.y, Zz)) O.z = Zz;
   const t = Math.max(zeminE(O.x, O.y, O.z), D.SU - 1.25); if (O.yerde && t > O.y) O.y += Math.min(t - O.y, dt * 6); if (K.bas.zip && (O.yerde || yuz)) { O.vy = 6.6; O.yerde = false; }
