@@ -36,3 +36,6 @@
 .surucu.pad #env{display:none}.surucu.pad #etb{bottom:auto;top:27%}
 
 #oyun{touch-action:none;overscroll-behavior:none}
+#etiket .hdf.mavi{color:#9fd6ff}
+.marka{--m:#d9534f;display:inline-flex;align-items:center;gap:10px;background:var(--m);color:#fff;text-shadow:0 1px 2px #0009;border:3px solid #17222b;border-radius:12px;padding:6px 16px;margin:4px 0 6px;font-size:22px;font-weight:800}.marka b{font-size:24px}
+.sayac{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.sayac div{background:#17222b12;border-radius:10px;padding:7px 9px;font-size:13px;line-height:1.25}.sayac b{display:block;font-size:19px}
