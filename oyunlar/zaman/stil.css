@@ -34,3 +34,5 @@
 .eks td:last-child{text-align:right;white-space:nowrap;color:#17693a;font-weight:700}#panel .eks .ek{color:#a32a16}.yuva{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px}.yuva div{border:2px solid #17222b55;border-radius:12px;padding:8px 4px;display:grid;justify-items:center;font-size:14px}.yuva .su{border-color:#b8371a}.yuva b{font-size:28px;line-height:1.1;font-weight:400}@media(prefers-reduced-motion:reduce){.bar.az svg,#isd.gec,.araniyor #ara{animation:none}}
 .konusuyor #dokun,.konusuyor #env{visibility:hidden}
 .surucu.pad #env{display:none}.surucu.pad #etb{bottom:auto;top:27%}
+
+#oyun{touch-action:none;overscroll-behavior:none}

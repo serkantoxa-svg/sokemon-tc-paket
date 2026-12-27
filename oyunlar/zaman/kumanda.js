@@ -20,27 +20,29 @@
   const TUS = { KeyW: 'w', KeyS: 's', KeyA: 'a', KeyD: 'd', ArrowUp: 'yukari', ArrowDown: 'asagi', ArrowLeft: 'sol', ArrowRight: 'sag', Space: 'zip', Enter: 'zip', KeyE: 'et', KeyF: 'dur', KeyQ: 'yavas', KeyZ: 'sar', KeyC: 'ileri', KeyG: 'birak', KeyX: 'kul', KeyV: 'slotG', KeyH: 'vur', ShiftLeft: 'kos', Tab: 'menu', KeyM: 'harita', Escape: 'geri' }, kl = {};
   addEventListener('keydown', e => { if (/INPUT/.test(e.target.tagName)) return; if (TUS[e.code]) { kl[TUS[e.code]] = 1; e.preventDefault(); } }); addEventListener('keyup', e => { if (TUS[e.code]) kl[TUS[e.code]] = 0; }); addEventListener('blur', () => { for (const k in kl) kl[k] = 0; for (const k in dk) dk[k] = 0; });
   // ---------- dokunma ----------
-  const dk = {}; let jx = 0, jy = 0, jid = null, bid = null, jo = null, bo = null;
+  const dk = {}; let fx = null, fy = 0, kenX = 0; let jx = 0, jy = 0, jid = null, bid = null, jo = null, bo = null;
   function kur(tuval) {
     const cub = document.getElementById('cubuk'), top = cub.firstElementChild;
     tuval.addEventListener('pointerdown', e => {
       if (e.pointerType === 'mouse') { if (document.pointerLockElement !== tuval) { try { const p = tuval.requestPointerLock(); if (p && p.catch) p.catch(() => { }); } catch (x) { } } else kl[e.button === 2 ? 'et' : 'vur'] = 1; return; }
       dokunma = true; tuval.setPointerCapture(e.pointerId);
-      if (e.clientX < innerWidth * .42 && jid === null) { jid = e.pointerId; jo = [e.clientX, e.clientY]; cub.style.cssText = `display:block;left:${jo[0]}px;top:${jo[1]}px`; } else if (bid === null) { bid = e.pointerId; bo = [e.clientX, e.clientY]; }
+      if (e.clientX < innerWidth * .42 && (jid === null || !tuval.hasPointerCapture(jid))) { jid = e.pointerId; jo = [e.clientX, e.clientY]; cub.style.cssText = `display:block;left:${jo[0]}px;top:${jo[1]}px`; } else { bid = e.pointerId; bo = [e.clientX, e.clientY]; }
     });
     tuval.addEventListener('pointermove', e => {
-      if (e.pointerType === 'mouse') { if (document.pointerLockElement === tuval) { bx += e.movementX * .0024; by -= e.movementY * .0024; } return; }
+      if (e.pointerType === 'mouse') { if (document.pointerLockElement === tuval) { bx += e.movementX * .0024; by -= e.movementY * .0024; kenX = 0; fx = null; } else { if (fx !== null) { bx += (e.clientX - fx) * .0042; by -= (e.clientY - fy) * .0036; } fx = e.clientX; fy = e.clientY; const u = e.clientX / innerWidth; kenX = u < .07 ? u / .07 - 1 : u > .93 ? (u - .93) / .07 : 0; } return; }
       if (e.pointerId === jid) { let x = (e.clientX - jo[0]) / 52, y = (e.clientY - jo[1]) / 52; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } jx = x; jy = y; top.style.transform = `translate(${x * 36}px,${y * 36}px)`; } else if (e.pointerId === bid) { bx += (e.clientX - bo[0]) * .0062; by -= (e.clientY - bo[1]) * .0056; bo = [e.clientX, e.clientY]; }
     });
+    tuval.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { fx = null; kenX = 0; } });
     const son = e => { if (e.pointerType === 'mouse') { kl[e.button === 2 ? 'et' : 'vur'] = 0; return; } if (e.pointerId === jid) { jid = null; jx = jy = 0; cub.style.display = 'none'; top.style.transform = ''; } if (e.pointerId === bid) bid = null; };
     tuval.addEventListener('pointerup', son); tuval.addEventListener('pointercancel', son); tuval.addEventListener('contextmenu', e => e.preventDefault());
     document.querySelectorAll('[data-t]').forEach(b => { const a = b.dataset.t; 
       b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); if (b.dataset.kal) { dk[a] = dk[a] ? 0 : 1; b.classList.toggle('acik', !!dk[a]); } else { dk[a] = 1; b.classList.add('acik'); } });
-      const k = () => { if (!b.dataset.kal) { dk[a] = 0; b.classList.remove('acik'); } }; b.addEventListener('pointerup', k); b.addEventListener('pointercancel', k); b.addEventListener('lostpointercapture', k); });
+      let ko = null; b.addEventListener('pointerdown', e => { ko = [e.clientX, e.clientY]; }); b.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || !ko || !b.hasPointerCapture(e.pointerId)) return; const x = e.clientX - ko[0], y = e.clientY - ko[1]; if (!ko[2] && Math.hypot(x, y) < 12) return; bx += x * .0062; by -= y * .0056; ko = [e.clientX, e.clientY, 1]; });
+      const k = () => { ko = null; if (!b.dataset.kal) { dk[a] = 0; b.classList.remove('acik'); } }; b.addEventListener('pointerup', k); b.addEventListener('pointercancel', k); b.addEventListener('lostpointercapture', k); });
   }
   const eylemler = Object.keys(NORMAL); let sur = null;
   function oku(dt, hassas = 1) {
-    const p = pad(), D = duzen(); lx = jx; ly = jy; if (kl.w) ly = -1; if (kl.s) ly = 1; if (kl.a) lx = -1; if (kl.d) lx = 1;
+    const p = pad(), D = duzen(); lx = jx; ly = jy; if (kl.w) ly = -1; if (kl.s) ly = 1; if (kl.a) lx = -1; if (kl.d) lx = 1; bx += ((kl.sag ? 1 : 0) - (kl.sol ? 1 : 0) + kenX) * dt * 2.1; by += ((kl.yukari ? 1 : 0) - (kl.asagi ? 1 : 0)) * dt * 1.4;
     if (p) { if (Math.hypot(p.e[0], p.e[1]) > .01) { lx = p.e[0]; ly = p.e[1]; } bx += p.e[2] * Math.abs(p.e[2]) ** .6 * dt * 3.1 * hassas; by -= p.e[3] * Math.abs(p.e[3]) ** .6 * dt * 2.1 * hassas; if (ogren && p.kod.length && !ogren.bekle) { const k = p.kod[0]; ogren.bekle = 1; ogren.f(k); } if (ogren && !p.kod.length) ogren.bekle = 0; }
     for (const a of eylemler) { let pk = p && !ogren && p.kod.includes(D[a]); if (sur && p) { if (a === 'dur') pk = p.kod.includes(D.vur) && sur !== 'heli'; if (a === 'yavas' || a === 'vur') pk = false; } const v = !!(dk[a] || kl[a] || pk); bas[a] = v && !tut[a]; once[a] = !v && tut[a]; tut[a] = v; }
     const r = { lx, ly, bx, by, bas, tut, birak: once, pad: !!p, gaz: sur && p ? p.tet[1] : 0, fren: sur && p ? p.tet[0] : 0 }; bx = by = 0; return r;
