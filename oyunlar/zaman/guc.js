@@ -48,7 +48,7 @@ function kapiBak(dt) { for (const id in D.KAPI) { const k = D.KAPI[id]; if (kapi
 // ---------- it ----------
 // ---------- dövüş: kollar sırayla savrulur, insanlar sendeler, kaçar ya da karşılık verir ----------
 const YUM = { t: 0, el: 1, vurdu: 1 }, YSN = .36;
-function vur() { if (YUM.t > .1 || O.arac || S.hapis > 0) return; YUM.t = YSN; YUM.el = -YUM.el; YUM.vurdu = 0; hisir(700, 1900, .1, .16); }
+function vur() { if (YUM.t > .1 || O.arac || O.ot || S.hapis > 0) return; YUM.t = YSN; YUM.el = -YUM.el; YUM.vurdu = 0; hisir(700, 1900, .1, .16); }
 function yumrukBak(dt) { if (YUM.t <= 0) return; YUM.t -= dt; if (!YUM.vurdu && YUM.t < YSN * .66) { YUM.vurdu = 1; isabet(); } }
 function isabet() {
   const d = bak(), l = Math.hypot(d[0], d[2]) || 1; let en = null, eu = 2.1; for (const k of kisiler) if (!k.cepte && (k.tip === 'yaya' || k.tip === 'polis' || k.kacar) && !k.dusuk && !k.yat) { const x = k.x - O.x, z = k.z - O.z, u = Math.hypot(x, z); if (u < eu && Math.abs(k.y - O.y) < 1.5 && (u < .5 || (x * d[0] + z * d[2]) / u / l > .6)) { en = k; eu = u; } } if (!en) return;
@@ -61,7 +61,7 @@ function yuru2(k, dt) { // darbeyle geri savrulma
   const m = 2.6 * k.sarsT * dt * 2.4, x = k.x + k.sx * m, z = k.z + k.sz * m; if (!D.dolu(x, k.y, z)) { k.x = x; k.z = z; } k.yon += acifark(k.yon, Math.atan2(-k.sx, k.sz)) * Math.min(1, dt * 14); k.adim = .35; k.faz += dt * 9; }
 function kavgaEt(k, dt) {
   const dx = O.x - k.x, dz = O.z - k.z, u = Math.hypot(dx, dz); k.kavga -= dt; k.korku = 0; if (u > 16 || O.arac || Math.abs(k.y - O.y) > 3) k.kavga = 0; k.yon += acifark(k.yon, Math.atan2(dx, -dz)) * Math.min(1, dt * 9);
-  if (k.vurS > 0) { const e = k.vurS; k.vurS -= dt; const t = 1 - k.vurS / .5; k.adim = -2; k.faz = Math.max(0, t < .45 ? 0 : t < .65 ? (t - .45) / .2 : 1 - (t - .65) / .35); if (e > .2 && k.vurS <= .2 && u < 1.9) { S.can = Math.max(0, S.can - 6); O.sars = .9; SES.carp(); parlat('rgba(255,60,40,.38)'); if (TEL && TEL.titre) try { TEL.titre(60); } catch (x) { } } return; }
+  if (k.vurS > 0) { const e = k.vurS; k.vurS -= dt; const t = 1 - k.vurS / .5; k.adim = -2; k.faz = Math.max(0, t < .45 ? 0 : t < .65 ? (t - .45) / .2 : 1 - (t - .65) / .35); if (e > .2 && k.vurS <= .2 && u < 1.9) { S.can = Math.max(0, S.can - 6); if (O.ot) kalk(); O.sars = .9; SES.carp(); parlat('rgba(255,60,40,.38)'); if (TEL && TEL.titre) try { TEL.titre(60); } catch (x) { } } return; }
   if (u > 1.25) { yuru(k, 4.4 * dt); k.faz += dt * 10; k.adim = .8; } else { k.adim = -2; k.faz = 0; k.vurB = (k.vurB ?? .5) - dt; if (k.vurB <= 0) { k.vurB = .7 + rs() * .6; k.vurS = .5; } } if (k.kavga <= 0) { k.sapma = 1; k.vurS = 0; k.adim = 0; k.soz = 'Bir daha karşıma çıkma!'; k.sozt = 3; }
 }
 function yumrukCiz(gece) { // iki kol: biri savrulur, öteki gard alır
@@ -71,7 +71,7 @@ function yumrukCiz(gece) { // iki kol: biri savrulur, öteki gard alır
 // ---------- araçlar ----------
 function bin(v) {
   if (v.kira && !v.odendi) { if (butce() < 10) { tost('Kiralamak için 10 ₺ gerek.', 'olmaz'); return; } para(-10); v.odendi = 1; } if ((v.trafik || v.sahipli || v.polis) && !v.calinti) { v.trafik = 0; v.yol = 0; v.park = 0; v.calinti = 1; hirsizlik(v.polis ? 2 : 1, v.polis ? 'Polis arabası çaldın!' : 'Araba hırsızlığı! Polis geliyor.'); v.polis = 0; }
-  O.arac = v; O.yon = v.yon; O.eg = 0; v.v = 0; v.vy = 0; O.x = v.x; O.z = v.z; O.y = v.y; yaptim(v.tur); SES.tik(); if (v.tur === 'heli') tost(KUMANDA.kumandada ? 'R2 yüksel, L2 alçal' : KUMANDA.dokunma ? 'Zıpla: yüksel, Alçal: in' : 'Boşluk yüksel, Esc alçal', ''); else if (KUMANDA.kumandada) tost('R2 gaz, L2 fren. ○ zamanı durdurur.', '');
+  O.ot = null; O.egil = 0; O.arac = v; O.yon = v.yon; O.eg = 0; v.v = 0; v.vy = 0; O.x = v.x; O.z = v.z; O.y = v.y; yaptim(v.tur); SES.tik(); if (v.tur === 'heli') tost(KUMANDA.kumandada ? 'R2 yüksel, L2 alçal' : KUMANDA.dokunma ? 'Zıpla: yüksel, Alçal: in' : 'Boşluk yüksel, Esc alçal', ''); else if (KUMANDA.kumandada) tost('R2 gaz, L2 fren. ○ zamanı durdurur.', '');
 }
 function inis(isin) { const v = O.arac; if (!v) return; if (!isin && v.tur === 'heli' && v.y > D.zemin(v.x, v.y, v.z, .6) + 1.5) { O.arac = null; O.y = v.y + .2; O.vy = 0; O.x += Math.cos(v.yon) * 2; O.z += Math.sin(v.yon) * 2; O.yerde = false; return; } O.arac = null; v.v = 0; if (isin) return; for (const s of [-1, 1]) { const x = v.x + Math.cos(v.yon) * 1.7 * s, z = v.z + Math.sin(v.yon) * 1.7 * s, y = D.zemin(x, v.y + .5, z); if (!D.dolu(x, y, z)) { O.x = x; O.y = Math.max(y, D.SU - 1.2); O.z = z; return; } } O.y = v.y + 1.6; }
 function surus(dt, K) {
@@ -85,11 +85,20 @@ function surus(dt, K) {
 }
 // ---------- yürüme ----------
 const katiE = (x, y, z) => { for (const n of esyalar) if (!n.cepte && (n.tip === 'sandik' || n.tip === 'capa') && Math.abs(n.x - x) < .82 && Math.abs(n.z - z) < .82 && y < n.y + .95 && y + 1.7 > n.y) return true; return false; }, zeminE = (x, y, z) => { let t = D.zemin(x, y, z); for (const n of esyalar) if (!n.cepte && n.tip === 'sandik' && Math.abs(n.x - x) < .75 && Math.abs(n.z - z) < .75 && n.y + 1 <= y + .3) t = Math.max(t, n.y + 1); return t; };
+// ---------- eğilme ve oturma: ikisi de enerji doldurur ----------
+function oturYer(o) { O.egil = 0; O.ot = { goz: 1.15, hiz: 1.6, y: O.y, x: O.x, z: O.z, yon: O.yon, ...o }; O.x = O.ot.x; O.z = O.ot.z; O.y = O.ot.y; O.yon += acifark(O.yon, O.ot.yon); O.eg = 0; O.vy = 0; O.yerde = true; SES.koy(); yaptim('otur'); tost(`Oturdun, enerjin doluyor. Kalkmak için ${KUMANDA.dokunma ? 'çubuğu it' : 'yürü'}.`, ''); }
+function kalk() { const o = O.ot; if (!o) return; O.ot = null; const s = Math.sin(o.yon), c = -Math.cos(o.yon); for (const [i, y] of [[.85, 0], [1.2, 0], [.6, .8], [.6, -.8], [0, 1.4], [0, -1.4], [-1, 0], [0, 0]]) { const x = o.x + s * i - c * y, z = o.z + c * i + s * y; if (!D.dolu(x, o.y + .05, z)) { O.x = x; O.z = z; return; } } }
+function dinlen(dt, K) { // oturuyorsa true döner, yürüyüş işlenmez
+  const h = Math.hypot(K.lx, K.ly), d = dt * Z.k; if (O.ot && Math.hypot(O.x - O.ot.x, O.z - O.ot.z) > .6) O.ot = null; if (K.bas.egil && !O.ot) { O.egil = O.egil ? 0 : 1; if (O.egil) yaptim('egil'); } if (O.egil && (K.bas.zip || O.y < D.SU - .6)) O.egil = 0;
+  const e = O.ot ? O.ot.hiz : O.egil ? (h > .2 ? .3 : .8) : 0; O.dol = e && S.uyku < 100 ? 1 : 0; if (O.dol) { S.uyku = Math.min(100, S.uyku + e * d); if (S.uyku >= 100) { SES.tik(); tost('Enerjin doldu!', 'gorev'); } }
+  if (!O.ot) return false; if (h > .35 || K.bas.zip || K.bas.egil || S.can <= 0) { kalk(); return false; } return true;
+}
 function oyuncu(dt, K) {
-  O.yon += K.bx; O.eg = sinir(O.eg + (S.ayar.ters ? -K.by : K.by), -1.45, 1.45); O.sars = Math.max(0, O.sars - dt * 3.4); O.vurt = Math.max(0, (O.vurt || 0) - dt); yumrukBak(dt); if (O.arac) { surus(dt, K); return; } if (motorSes) motorSes.z.gain.value = 0; O.goz += ((O.otT > 0 ? 1.1 : 1.62) - O.goz) * Math.min(1, dt * 8);
-  const yuz = O.y < D.SU - .6, h = Math.hypot(K.lx, K.ly), kos = K.tut.kos || (KUMANDA.dokunma && !KUMANDA.kumandada && h > .97), hiz = (yuz ? 2.8 : kos && S.uyku > 3 ? 7.6 : 4.3) * (S.aclik < 5 || S.can < 15 ? .65 : 1) * (yukum() > 1.4 ? .82 : 1), sy = Math.sin(O.yon), cy = Math.cos(O.yon), X = O.x + (K.lx * cy - K.ly * sy) * hiz * dt, Zz = O.z + (K.lx * sy + K.ly * cy) * hiz * dt;
+  O.yon += K.bx; O.eg = sinir(O.eg + (S.ayar.ters ? -K.by : K.by), -1.45, 1.45); O.sars = Math.max(0, O.sars - dt * 3.4); O.vurt = Math.max(0, (O.vurt || 0) - dt); yumrukBak(dt); if (O.arac) { surus(dt, K); return; } if (motorSes) motorSes.z.gain.value = 0; O.goz += ((O.ot ? O.ot.goz : O.otT > 0 ? 1.1 : O.egil ? .92 : 1.62) - O.goz) * Math.min(1, dt * 8);
+  if (dinlen(dt, K)) return;
+  const yuz = O.y < D.SU - .6, h = Math.hypot(K.lx, K.ly), kos = K.tut.kos || (KUMANDA.dokunma && !KUMANDA.kumandada && h > .97), hiz = (yuz ? 2.8 : O.egil ? 2 : kos && S.uyku > 3 ? 7.6 : 4.3) * (S.aclik < 5 || S.can < 15 ? .65 : 1) * (yukum() > 1.4 ? .82 : 1), sy = Math.sin(O.yon), cy = Math.cos(O.yon), X = O.x + (K.lx * cy - K.ly * sy) * hiz * dt, Zz = O.z + (K.lx * sy + K.ly * cy) * hiz * dt;
   if (yuz && h > .2) yaptim('yuz'); if (Math.abs(X) < D.SINIR && !D.dolu(X, O.y, O.z) && !katiE(X, O.y, O.z)) O.x = X; if (Math.abs(Zz) < D.SINIR && !D.dolu(O.x, O.y, Zz) && !katiE(O.x, O.y, Zz)) O.z = Zz;
   const t = Math.max(zeminE(O.x, O.y, O.z), D.SU - 1.25); if (O.yerde && t > O.y) O.y += Math.min(t - O.y, dt * 6); if (K.bas.zip && (O.yerde || yuz)) { O.vy = 6.6; O.yerde = false; }
   if (!O.yerde || O.y > t + .03) { O.yerde = O.y - t < .35 && O.vy <= 0; if (O.yerde) { O.y = t; O.vy = 0; O.par = 0; } else { O.par = O.par || (O.vy < -13 && O.y - t > 6 && S.env.includes('parasut')) ? 1 : 0; O.vy = Math.max(O.par ? -4.2 : -38, O.vy - 17 * dt); if (O.par) O.vy += (-4.2 - O.vy) * Math.min(1, dt * 5); const y = O.y + O.vy * dt; if (O.vy > 0 && D.dolu(O.x, y, O.z, .3)) O.vy = 0; else O.y = y; if (O.y <= t) { O.y = t; if (O.vy < -20 && t > D.SU) { S.can = Math.max(1, S.can - Math.min(35, (-O.vy - 20) * 2.2)); O.sars = 1; tost('Sert indin! Geri sararsan düşmemiş olursun.', 'carp'); } else if (O.vy < -6 && t <= D.SU) SES.su(); O.vy = 0; O.yerde = true; } } } else O.vy = 0;
-  if (h > .2 && O.yerde) { O.adimf += dt * hiz * 1.5; if (O.adimf > PI) { O.adimf -= PI; SES.adim(); } S.uyku = Math.max(0, S.uyku - dt * (kos ? .09 : .02)); }
+  if (h > .2 && O.yerde) { O.adimf += dt * hiz * 1.5; if (O.adimf > PI) { O.adimf -= PI; SES.adim(); } if (!O.egil) S.uyku = Math.max(0, S.uyku - dt * (kos ? .09 : .02)); }
 }

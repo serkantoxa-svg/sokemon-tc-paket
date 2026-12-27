@@ -41,10 +41,10 @@ function mulkPanel(m, donus = kapat) {
 }
 // ---------- uyku ----------
 function uyku(saat, en, risk, ad) {
-  if (S.ara) { tost('Polis peşindeyken uyuyamazsın.', 'olmaz'); return; } if (is) isBirak(); karart(); const u = saat ? saat * 60 : (S.saat > 480 ? 1920 - S.saat : 480 - S.saat); S.saat += u; while (S.saat >= 1440) { S.saat -= 1440; gunGec(); }
+  if (S.ara) { tost('Polis peşindeyken uyuyamazsın.', 'olmaz'); return; } if (is) isBirak(); kalk(); karart(); const u = saat ? saat * 60 : (S.saat > 480 ? 1920 - S.saat : 480 - S.saat); S.saat += u; while (S.saat >= 1440) { S.saat -= 1440; gunGec(); }
   S.uyku = Math.min(100, S.uyku + en); S.aclik = Math.max(12, S.aclik - (u > 200 ? 18 : 6)); S.can = sinir(S.can + (risk ? -6 : 30), 10, 100); S.guc = sv('maks'); gecmis.length = 0; O.eg = 0; let m = ad; if (risk && rs() < risk && S.para > 9) { const c = Math.max(5, Math.round(S.para * (.15 + rs() * .25))); S.para -= c; para(0); m += ` Uyurken cebinden ${tl(c)} çalınmış!${S.kart ? '' : ' Bankadaki para çalınmaz.'}`; } kaydet(); kapat(); setTimeout(() => tost(m, 'gorev'), 300);
 }
-const uyuBank = n => uyuYeri(bankTur(n));
+const uyuBank = n => uyuYeri(bankTur(n), () => oturYer({ x: n.x, z: n.z, y: n.y, yon: n.yon || 0, uyu: bankTur(n) }));
 // ---------- diller ----------
 const ulkeDil = (x, z) => { const a = D.ulkeAd(x, z), k = Object.keys(UDIL).find(q => a.endsWith(q)); return UDIL[k] || 'tr'; }, dilSec = (x, z) => { const d = ulkeDil(x, z), q = Object.keys(DIL); return rs() < (d === 'tr' ? .8 : .86) ? d : sec(q); }, anlar = d => !d || d === 'tr' || S.cev || (S.dil[d] || 0) >= 100;
 let sesT = 0; function seslendir(t, kod) { if (!S.ayar.konus || !S.ayar.ses || performance.now() - sesT < 1800) return; sesT = performance.now(); try { if (TEL && TEL.soyle) TEL.soyle(t, kod); else if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(t); u.lang = kod; u.volume = S.ayar.ses * .8; speechSynthesis.speak(u); } } catch (e) { } }
