@@ -24,6 +24,7 @@
     rozetBak(); D.z = (D.z || 0) + 1; const s = JSON.stringify(D);
     try { localStorage.setItem(ANAHTAR, s); } catch (e) { }
     try { if (TEL) TEL.kaydet(s); } catch (e) { }
+    try { if (TEL && TEL.arac) TEL.arac((D.gir || {}).g || -1, (D.gir || {}).n || 0, D.gk || -1, D.bulGun === bugun() ? gunNo() : -1); } catch (e) { }
   };
   function rozetBak() {
     if (typeof ROZET === 'undefined') return; D.rozet = D.rozet || {}; const yeni = ROZET.filter(r => !D.rozet[r.id] && r.sart(D));
@@ -116,7 +117,11 @@
     return D.gorev;
   }
   const hazirGorev = () => gorevler().l.filter(x => !x.al && x.n >= GOREV[x.id][1]).length;
+  function gunKartVer() { // günün ilk galibiyeti günün kartını kazandırır
+    if (D.gk === gunNo()) return; const g = gunKart(); D.gk = gunNo(); D.kol[g.id] = (D.kol[g.id] || 0) + 1; setTimeout(() => tost(`Günün kartını kazandın: ${g.ad}!`), 1600);
+  }
   function say(tur, n = 1) {
+    if (tur === 'kazan') gunKartVer();
     for (const x of gorevler().l) {
       if (x.id !== tur && !(x.id === 'kazan2' && tur === 'kazan')) continue; const [ad, hedef] = GOREV[x.id]; if (x.n >= hedef) continue;
       x.n = Math.min(hedef, x.n + n); if (x.n >= hedef) tost(`Görev tamam: ${ad}`);
@@ -152,7 +157,7 @@
     let ic = '', kalan = [];
     if (sayfa === 'duello') {
       const eksik = !desteTamam();
-      ic = ust1('Sokemon TC Paket') + `<p class="selam">Merhaba, <b>${benAd()}</b> <button class="adbtn" data-a="adim" aria-label="Takma adını değiştir">✎</button></p><div class="vitrin">${['yumak', 'semaver', 'fener'].map(i => kart(i, { tag: 'div' })).join('')}</div>
+      ic = ust1('Sokemon TC Paket') + `<p class="selam">Merhaba, <b>${benAd()}</b> <button class="adbtn" data-a="adim" aria-label="Takma adını değiştir">✎</button></p>${gunHtml()}
       ${L ? `<button class="ana lobidon" data-a="lobi">${LOBI_AD[L.tip] || 'Lobi'} lobisine dön</button>` : ''}${etkinlikler().map(x => `<button class="senlik" style="--e1:${x.renk};--e2:${x.acik}" data-a="etk" data-i="${x.id}"><i aria-hidden="true">${x.simge}</i><span><b>${x.ad}</b><small>${x.kal} gün kaldı · Şenlik paketi, hediye ve şenlik düellosu</small></span></button>`).join('')}
       <h2>Günlük bulmaca</h2><button class="bulkart" data-a="bulmaca"><b>🧩 ${D.bulGun === bugun() ? 'Bugünkü bulmaca çözüldü ✓' : 'Bu tur rakibi yen!'}</b><small>${D.bulGun === bugun() ? 'Yarın yenisi gelecek. Yine de oynayabilirsin.' : `Bugünün bulmacası · çözene ${BUL_ODUL} akçe`}</small></button>
       <h2>Düellolar</h2><div class="duellolar"><button class="ana" data-a="online"><b>Online düello</b><small>Arkadaşınla oda kur ya da odaya katıl</small></button><button class="ana" data-a="takas"><b>Kart takası</b><small>Arkadaşınla kart değiş</small></button><button class="ana" data-a="lobiac" data-i="arena"><b>Arena</b><small>3-4 arkadaş karşı karşıya, son kalan kazanır</small></button><button class="ana" data-a="lobiac" data-i="boss"><b>Ortak boss</b><small>Arkadaşlarınla birlikte dev bir düşmanı yen</small></button></div>
@@ -164,6 +169,7 @@
       <h2>Turnuva</h2>${D.tr ? `<button class="rakip ozel" data-a="turnuva">${svg(D.tr.l[D.tr.r].deste[0])}<span><b>${TUR_ADIM[D.tr.r]}: ${D.tr.l[D.tr.r].ad}</b><small>Turnuvan sürüyor. Kaybedersen elenirsin.</small></span><span>Devam</span></button>` : `<button class="rakip ozel" data-a="turnuva">${svg('sancak')}<span><b>Turnuvaya katıl</b><small>Dört rakibi üst üste yen. Şampiyona ${TUR_ODUL[3]} akçe ve Efsane Paketi.</small></span><span>${TUR_GIRIS} akçe</span></button>`}
       <button class="rakip" data-a="sezon">${svg('kartal')}<span><b>Sezon kartı</b><small>Bu ayın 30 basamaklı ödül yolu.</small></span><span>${szSev()}/${SZ_ADIM}${szSev() > sz().al ? ' 🎁' : ''}</span></button>
       <button class="rakip" data-a="rozetler">${svg('kumsaati')}<span><b>Rozetlerin</b><small>Her rozet ${ROZET_ODUL} akçe kazandırır.</small></span><span>${Object.keys(D.rozet || {}).length}/${ROZET.length}</span></button>
+      ${aracYok() ? '<h2>Ana ekranın</h2><button class="ana" style="width:100%" data-a="aracekle">Günün kartını ana ekranıma koy</button>' : ''}
       <h2>Paylaş ve eğlen</h2><div style="display:grid;gap:10px"><button class="ikinci" data-a="iphone">Oyunu iPhone\'a gönder</button>${TEL ? '<button class="ikinci" data-a="oyungonder">Oyunu arkadaşına gönder</button>' : ''}<button class="ikinci" data-a="adim">Takma adı değiştir</button><button class="ikinci" data-a="ogren">Öğretici</button><button class="ikinci" data-a="nasil">Nasıl oynanır?</button><button class="ikinci" data-a="ayarlar">⚙ Ayarlar</button><button class="ikinci" data-a="sifirla">Hesabı sıfırla</button>${D.yedek ? '<button class="ikinci" data-a="eskihesap">Eski hesaba dön</button>' : ''}</div>`;
     } else if (sayfa === 'seruven') {
       const ser = D.ser || 0, kitap = KITAP.map((x, k) => ({ ...x, k, l: BOLUM.map((b, i) => ({ b, i })).filter(y => y.b.k === k) }));
@@ -1230,6 +1236,19 @@
     if (ilk) D.etkPk = x.id;
   }
   // ---------- turnuva ve haftalık özel rakip ----------
+  // ---------- her gün: hediye ve günün kartı ----------
+  const girGun = () => ((D.gir || {}).n || 0) % 7; // gün kaçsa da kaldığı yerden sürer
+  const aracYok = () => { try { return !!(TEL && TEL.aracEkle) && !TEL.aracVar(); } catch (e) { return false; } };
+  function gunHtml() {
+    const g = gunKart(), al = D.gk === gunNo(), hed = (D.gir || {}).g !== gunNo();
+    return `<div class="gunun">${kart(g.id, { tag: 'div' })}<div><small>Günün kartı</small><b>${g.ad}</b><p>${al ? 'Kazandın! Yarın yeni bir kart geliyor.' : 'Bugün bir düello kazan, bu kart senin olsun.'}</p></div></div>
+      ${hed ? `<button class="hediyebtn" data-a="girhediye"><i aria-hidden="true">🎁</i><span><b>Günlük hediyen hazır!</b><small>${girGun() + 1}. gün: ${GIRIS[girGun()]} akçe${girGun() === 6 ? ' ve Efsane Paketi' : ''}</small></span></button>` : ''}`;
+  }
+  function girHediye() {
+    if ((D.gir || {}).g === gunNo()) return; const i = girGun(), n = GIRIS[i]; D.gir = { g: gunNo(), n: ((D.gir || {}).n || 0) + 1 };
+    D.para += n; if (i === 6) D.efsane++; kaydet(); ciz(); SES.cal('kazan');
+    ust.innerHTML = `<h1>+${n} akçe${i === 6 ? ' ve Efsane Paketi!' : '!'}</h1><div class="girgun">${GIRIS.map((x, k) => `<div class="${k < i ? 'gecti' : k === i ? 'simdi' : ''}"><small>${k + 1}. gün</small><b>${k <= i ? '✓' : x}</b>${k === 6 ? '<small>+ Efsane</small>' : ''}</div>`).join('')}</div><p>${i === 6 ? 'Yedi günü tamamladın! Yarın yeni bir tur başlıyor.' : `Bir sonraki gelişinde ${GIRIS[i + 1]} akçe seni bekliyor. Gün kaçırsan da kaldığın yerden sürer.`}</p><button class="ana" data-a="kapat">Harika</button>`;
+  }
   const bitirMac = k => { SES.cal(k ? 'kazan' : 'kaybet'); if (k) { say('kazan'); D.galip++; } D.mac = null; G = null; nesil++; mesgul = false; };
   function ozelBasla(deste, mac) {
     if (!desteTamam()) { kapat(); sayfa = 'kartlar'; ciz(); tost('Önce destende en az 12 kart olsun.'); return; }
@@ -1317,6 +1336,7 @@
       lig() { ligAc(); }, etk() { etkAc(i); }, etkhediye() { const x = etkinlikler().find(y => y.id === i); if (!x || (D.etkGun || {})[x.id] === bugun()) return; D.etkGun = { ...(D.etkGun || {}), [x.id]: bugun() }; kapat(); paketAc(undefined, 'etk-' + x.id); }, etkmac() { etkBasla(i); }, etkodul() { if (D.etkPk !== i) return; D.etkPk = null; kapat(); paketAc(undefined, 'etk-' + i); },
       kodgonder() { if (TEL && NET) TEL.yaziPaylas(`Sokemon'da ${takasMi ? 'kart takasına' : 'düelloya'} gel! Oda kodu: ${NET.kod}`); },
       iphone() { const t = 'Sokemon\'u iPhone\'da oyna! Bu bağlantıyı Safari ile aç: ' + SITE + ' Sonra Paylaş düğmesine dokunup "Ana Ekrana Ekle"yi seç.'; if (TEL) TEL.yaziPaylas(t); else if (navigator.share) navigator.share({ text: t }).catch(() => { }); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => tost('Bağlantı kopyalandı. iPhone\'a gönder.')); },
+      girhediye: girHediye, aracekle() { let ok = false; try { ok = TEL.aracEkle(); } catch (e) { } if (!ok) tost('Ana ekranda boş bir yere basılı tut, Widget’lar bölümünden Sokemon’u seç.'); },
       oyungonder() { if (TEL) TEL.oyunuPaylas(); },
       cik() { if (D.mac && D.mac.tr !== undefined) D.tr = null; if (D.mac && D.mac.arena && L) L.r[L.oda] = D.mac.rid; if (D.mac && D.mac.boss && L) L.y = 1; const lob = D.mac && (D.mac.arena || D.mac.boss); const bb = $('#bossbar'); if (bb) bb.remove(); if (NET) { NET.yolla({ cik: 1 }); netKapat(6000); } kapat(); SAHNE.temizle(); nesil++; $('#fx').innerHTML = ''; mesgul = false; if (G && G.ogr) D.yeni = 0; G = null; D.mac = null; kaydet(); ciz(); if (lob) lobiCiz(); },
       incele() { incele(i); if (KART[i].nadir > 3) SES.sahne(i); },
