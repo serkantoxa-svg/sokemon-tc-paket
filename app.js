@@ -399,14 +399,14 @@
   const szSev = () => Math.min(SZ_ADIM, Math.floor(sz().xp / SZ_XP));
   const szOdul = i => i === 30 ? { t: 'kilif', id: 'sezon', ad: 'Sezon Şampiyonu kılıfı ve Efsane Paketi' } : i === 10 ? { t: 'masa', id: 'demirhane', ad: 'Demirhane Masası' } : i === 20 ? { t: 'masa', id: 'gokyuzu', ad: 'Gökyüzü Masası' } : i % 5 === 0 ? { t: 'paket', ad: 'Ödül paketi' } : { t: 'akce', n: 30 + i * 3, ad: `${30 + i * 3} akçe` };
   function sezonXp(n) { const s = sz(), once = szSev(); s.xp += n; const y = szSev(); if (y > once) setTimeout(() => tost(`Sezon kartı: ${y}. basamağa çıktın! Ödülünü almayı unutma.`), 900); }
-  function sezon() {
+  function sezonAc() { // adı 'sezon' olamaz: ekler.js'teki lig ayı hesabını gölgeler
     const s = sz(), sv = szSev(), kal = sv - s.al, gun = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate() - new Date().getDate();
     ust.innerHTML = `<h1>Sezon kartı</h1><p class="ipucu">Her düello, paket ve bulmaca puan kazandırır. Her ${SZ_XP} puan bir basamak. Sezon ${gun + 1} gün sonra biter, kart sıfırlanır.</p><div style="width:100%;max-width:420px"><b>${sv}. basamak</b> · ${s.xp % SZ_XP}/${SZ_XP} puan<span class="ligbar"><i style="width:${sv >= SZ_ADIM ? 100 : s.xp % SZ_XP}%"></i></span></div>${kal > 0 ? `<button class="ana" data-a="sezonal">Ödülleri al (${kal})</button>` : ''}
       <div class="gorkay szlist">${Array.from({ length: SZ_ADIM }, (_, j) => { const i = j + 1, o = szOdul(i); return `<div class="szadim${i <= s.al ? ' alindi' : i <= sv ? ' hazir' : ''}${o.t !== 'akce' ? ' buyuk' : ''}"><b>${i}</b><small>${o.ad}</small>${i <= s.al ? '<span>✓</span>' : ''}</div>`; }).join('')}</div><button class="ikinci" data-a="kapat">Kapat</button>`;
   }
   function sezonAl() {
     const s = sz(), sv = szSev(); const l = []; while (s.al < sv) { const o = szOdul(++s.al); l.push(o.ad); if (o.t === 'akce') D.para += o.n; else if (o.t === 'paket') D.odul = (D.odul || 0) + 1; else if (o.t === 'masa') gor().ma[o.id] = 1; else { gor().ka[o.id] = 1; D.efsane = (D.efsane || 0) + 1; } }
-    if (!l.length) return; SES.cal('kazan'); kaydet(); tost(l.length > 2 ? `${l.length} ödül alındı!` : l.join(', ') + ' alındı!'); sezon();
+    if (!l.length) return; SES.cal('kazan'); kaydet(); tost(l.length > 2 ? `${l.length} ödül alındı!` : l.join(', ') + ' alındı!'); sezonAc();
   }
   // ---------- klan: en çok 5 kişi, haftalık ortak puan ve hedef ödülü ----------
   const KLAN_EN = 5, KLAN_HEDEF = 400, KLAN_ODUL = 120; let klanUye = null, klanYuk = false, klanZ = 0;
@@ -1164,6 +1164,7 @@
   // ---------- lig ----------
   function ligSezon() {
     const s = sezon(); if (!D.lig) D.lig = { p: 0, s, en: 0 }; if (D.lig.s === s) return;
+    if (!D.lig.s) { D.lig.p *= 2; D.lig.s = s; D.lig.en = Math.max(D.lig.en || 0, ligKat(D.lig.p)); return; } // 1.38 hatası puanı yarıya indirip ayı silmişti: geri ver
     const en = D.lig.en || 0, od = LIG_ODUL[en]; D.para += od; if (en >= 2) D.efsane++;
     const p = Math.floor(D.lig.p / 2); D.lig = { p, s, en: ligKat(p) };
     setTimeout(() => tost(`Lig sezonu bitti! ${LIG[en].ad} ödülü: ${od} akçe${en >= 2 ? ' ve bir Efsane Paketi' : ''}.`), 2200);
@@ -1328,7 +1329,7 @@
       bedava() { D.gun = bugun(); paketAc(); },
       paket() { const x = String(i).startsWith('etk-') && etkinlikler().find(y => 'etk-' + y.id === i), p = x ? etkPaket(x) : PAKETLER[i] || PAKETLER.std; if (D.para >= p.bedel) { D.para -= p.bedel; paketAc(undefined, x ? i : PAKETLER[i] ? i : 'std'); } },
       efsaneac() { if (D.efsane > 0) { D.efsane--; kapat(); paketAc(undefined, 'efsane'); } },
-      izle() { seyirBasla(+i); }, hdsec() { hediyeSec(+i); }, hdyolla() { hediyeYolla(i); }, birles() { birles(i); }, rozetler, gorunum, albumler, sezon, sezonal: sezonAl, albumal() { albumAl(i); }, kilifsec() { gorSec('k', i); }, masasec() { gorSec('m', i); },
+      izle() { seyirBasla(+i); }, hdsec() { hediyeSec(+i); }, hdyolla() { hediyeYolla(i); }, birles() { birles(i); }, rozetler, gorunum, albumler, sezon: sezonAc, sezonal: sezonAl, albumal() { albumAl(i); }, kilifsec() { gorSec('k', i); }, masasec() { gorSec('m', i); },
       turnuva() { kapat(); turnuvaAc(); },
       trkatil() { if (D.tr || D.para < TUR_GIRIS) return; D.para -= TUR_GIRIS; D.tr = { r: 0, l: turnuva() }; kaydet(); ciz(); turnuvaAc(); },
       trmac() { if (D.tr) ozelBasla(D.tr.l[D.tr.r].deste, { tr: D.tr.r }); },

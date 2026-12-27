@@ -36,6 +36,8 @@
     ates() { tx.fillStyle = '#ff7a2a'; tx.beginPath(); tx.moveTo(0, -8); tx.quadraticCurveTo(6, 0, 0, 6); tx.quadraticCurveTo(-6, 0, 0, -8); tx.fill(); tx.fillStyle = '#ffe066'; tx.beginPath(); tx.arc(0, 2, 2.2, 0, 7); tx.fill(); }, // alev damlası
     buz() { tx.strokeStyle = '#dff6ff'; tx.lineWidth = 1.6; tx.beginPath(); for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; tx.moveTo(Math.cos(a) * 6, Math.sin(a) * 6); tx.lineTo(-Math.cos(a) * 6, -Math.sin(a) * 6); } tx.stroke(); }, // kar tanesi
     demir() { tx.fillStyle = '#c8c0b8'; tx.beginPath(); tx.arc(0, 0, 5, 0, 7); tx.fill(); tx.fillStyle = '#2a2420'; tx.beginPath(); tx.arc(0, 0, 2, 0, 7); tx.fill(); tx.fillStyle = '#ffb040'; tx.fillRect(5, -1, 4, 2); }, // dişli ve kıvılcım
+    ruya() { tx.fillStyle = '#e8b8ff'; tx.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; tx.lineTo(Math.cos(a) * 7, Math.sin(a) * 7); tx.lineTo(Math.cos(a + .785) * 2, Math.sin(a + .785) * 2); } tx.fill(); }, // düş pırıltısı
+    orman() { tx.fillStyle = '#7ac04a'; tx.beginPath(); tx.ellipse(0, 0, 7, 3.5, .6, 0, 7); tx.fill(); tx.strokeStyle = '#3a6a2a'; tx.lineWidth = 1; tx.beginPath(); tx.moveTo(-5, -3); tx.lineTo(5, 3); tx.stroke(); }, // yaprak
     kum() { tx.fillStyle = '#e8c890'; for (const [x, y, r] of [[0, 0, 3], [5, 3, 2], [-4, 4, 1.6]]) { tx.beginPath(); tx.arc(x, y, r, 0, 7); tx.fill(); } }, // kum taneleri
     gok() { tx.fillStyle = '#ffe66a'; tx.beginPath(); tx.moveTo(2, -8); tx.lineTo(-4, 1); tx.lineTo(0, 1); tx.lineTo(-2, 8); tx.lineTo(4, -1); tx.lineTo(0, -1); tx.fill(); }, // şimşek
     derin() { tx.strokeStyle = '#a0ffe0'; tx.lineWidth = 2; tx.beginPath(); tx.arc(0, 0, 5, 0, 7); tx.stroke(); }, // kabarcık
