@@ -72,7 +72,7 @@ function oyna(dt, K) {
 let hizS = -2.5, hizN = 0, hizT = 0, yavasN = 0, hizliN = 0;
 function hizAyar(ham) {
   if (hizS < 0) { hizS += ham; hizN = hizT = 0; return; } hizT += Math.min(ham, .3); hizN++; if (hizT < .6 || hizN < 4) return; const o = dtOrt = hizT / hizN, a = ALTK[S.ayar.kal]; hizT = hizN = 0;
-  if (o > .03) { hizliN = 0; if (++yavasN < 2) return; yavasN = 0; if (o > .04 && S.ayar.kal > 0) { S.ayar.kal = 0; olcek = Math.min(olcek, ORTK[0]); MOTOR.kalite(0); boyut(); hizS = -.8; tost('Akıcı oynaman için görüntü sadeleşti. Ayarlardan değiştirebilirsin.', ''); } else if (olcek > a) { olcek = Math.max(a, olcek * (o > .045 ? .78 : .9)); boyut(); } else if (uzKat > .5) uzKat = Math.max(.5, uzKat * .85); else if (S.ayar.kal > 0) { S.ayar.kal--; MOTOR.kalite(S.ayar.kal); boyut(); } }
+  if (o > .036) { hizliN = 0; if (++yavasN < 2) return; yavasN = 0; if (o > .04 && S.ayar.kal > 0) { S.ayar.kal = 0; olcek = Math.min(olcek, ORTK[0]); MOTOR.kalite(0); boyut(); hizS = -.8; tost('Akıcı oynaman için görüntü sadeleşti. Ayarlardan değiştirebilirsin.', ''); } else if (olcek > a) { olcek = Math.max(a, olcek * (o > .045 ? .78 : .9)); boyut(); } else if (uzKat > .5) uzKat = Math.max(.5, uzKat * .85); else if (S.ayar.kal > 0) { S.ayar.kal--; MOTOR.kalite(S.ayar.kal); boyut(); } }
   else { yavasN = 0; if (o < .0195 && ++hizliN > 5) { hizliN = 0; if (uzKat < 1) uzKat = Math.min(1, uzKat * 1.08); else if (olcek < Math.min(USTK[S.ayar.kal], devicePixelRatio || 1)) { olcek = Math.min(olcek * 1.06, USTK[S.ayar.kal], devicePixelRatio || 1); boyut(); } } }
 }
 function kare(t) {
