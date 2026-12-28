@@ -24,7 +24,7 @@
   function kur(tuval) {
     const cub = document.getElementById('cubuk'), top = cub.firstElementChild;
     tuval.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'mouse') { if (document.pointerLockElement !== tuval) { try { const p = tuval.requestPointerLock(); if (p && p.catch) p.catch(() => { }); } catch (x) { } } else kl[e.button === 2 ? sur === 'silah' ? 'nis' : 'et' : 'vur'] = 1; return; }
+      if (e.pointerType === 'mouse') { if (document.pointerLockElement !== tuval) { try { const p = tuval.requestPointerLock(); if (p && p.catch) p.catch(() => { kilitYok = 1; }); } catch (x) { kilitYok = 1; } } if (document.pointerLockElement === tuval || kilitYok) kl[e.button === 2 ? sur === 'silah' ? 'nis' : sur === 'yaya' ? 'kolR' : 'et' : sur === 'yaya' ? 'kolL' : 'vur'] = 1; return; }
       dokunma = true; tuval.setPointerCapture(e.pointerId);
       if (e.clientX < innerWidth * .42 && (jid === null || !tuval.hasPointerCapture(jid))) { jid = e.pointerId; jo = [e.clientX, e.clientY]; cub.style.cssText = `display:block;left:${jo[0]}px;top:${jo[1]}px`; } else { bid = e.pointerId; bo = [e.clientX, e.clientY]; }
     });
@@ -33,20 +33,21 @@
       if (e.pointerId === jid) { let x = (e.clientX - jo[0]) / 52, y = (e.clientY - jo[1]) / 52; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } jx = x; jy = y; top.style.transform = `translate(${x * 36}px,${y * 36}px)`; } else if (e.pointerId === bid) { bx += (e.clientX - bo[0]) * .0062; by -= (e.clientY - bo[1]) * .0056; bo = [e.clientX, e.clientY]; }
     });
     tuval.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { fx = null; kenX = 0; } });
-    const son = e => { if (e.pointerType === 'mouse') { if (e.button === 2) kl.et = kl.nis = 0; else kl.vur = 0; return; } if (e.pointerId === jid) { jid = null; jx = jy = 0; cub.style.display = 'none'; top.style.transform = ''; } if (e.pointerId === bid) bid = null; };
+    const son = e => { if (e.pointerType === 'mouse') { if (e.button === 2) kl.et = kl.nis = kl.kolR = 0; else kl.vur = kl.kolL = 0; return; } if (e.pointerId === jid) { jid = null; jx = jy = 0; cub.style.display = 'none'; top.style.transform = ''; } if (e.pointerId === bid) bid = null; };
     tuval.addEventListener('pointerup', son); tuval.addEventListener('pointercancel', son); tuval.addEventListener('contextmenu', e => e.preventDefault());
     document.querySelectorAll('[data-t]').forEach(b => { const a = b.dataset.t; 
       b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); if (b.dataset.kal) { dk[a] = dk[a] ? 0 : 1; b.classList.toggle('acik', !!dk[a]); } else { dk[a] = 1; b.classList.add('acik'); } });
       let ko = null; b.addEventListener('pointerdown', e => { ko = [e.clientX, e.clientY]; }); b.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || !ko || !b.hasPointerCapture(e.pointerId)) return; const x = e.clientX - ko[0], y = e.clientY - ko[1]; if (!ko[2] && Math.hypot(x, y) < 12) return; bx += x * .0062; by -= y * .0056; ko = [e.clientX, e.clientY, 1]; });
       const k = () => { ko = null; if (!b.dataset.kal) { dk[a] = 0; b.classList.remove('acik'); } }; b.addEventListener('pointerup', k); b.addEventListener('pointercancel', k); b.addEventListener('lostpointercapture', k); });
   }
-  const eylemler = Object.keys(NORMAL); let sur = null;
+  const eylemler = Object.keys(NORMAL); let sur = null, yuT = 0, yuK = 0, kilitYok = 0;
   function oku(dt, hassas = 1) {
     const p = pad(), D = duzen(); lx = jx; ly = jy; if (kl.w) ly = -1; if (kl.s) ly = 1; if (kl.a) lx = -1; if (kl.d) lx = 1; bx += ((kl.sag ? 1 : 0) - (kl.sol ? 1 : 0) + kenX) * dt * 2.1; by += ((kl.yukari ? 1 : 0) - (kl.asagi ? 1 : 0)) * dt * 1.4;
     if (p) { if (Math.hypot(p.e[0], p.e[1]) > .01) { lx = p.e[0]; ly = p.e[1]; } bx += p.e[2] * Math.abs(p.e[2]) ** .6 * dt * 3.1 * hassas; by -= p.e[3] * Math.abs(p.e[3]) ** .6 * dt * 2.1 * hassas; if (ogren && p.kod.length && !ogren.bekle) { const k = p.kod[0]; ogren.bekle = 1; ogren.f(k); } if (ogren && !p.kod.length) ogren.bekle = 0; }
-    for (const a of eylemler) { let pk = p && !ogren && p.kod.includes(D[a]); if (sur && p) { if (a === 'dur') pk = p.kod.includes(D.vur) && sur !== 'heli'; if (a === 'yavas' || a === 'vur') pk = a === 'vur' && sur === 'silah' && p.kod.includes(D.dur); } const v = !!(dk[a] || kl[a] || pk); bas[a] = v && !tut[a]; once[a] = !v && tut[a]; tut[a] = v; }
-    const r = { lx, ly, bx, by, bas, tut, birak: once, pad: !!p, gaz: sur && p ? p.tet[1] : 0, fren: sur && p ? p.tet[0] : 0, nis: sur === 'silah' && !!(kl.nis || dk.nis || (p && p.tet[0] > .3)) }; bx = by = 0; return r;
+    const yu = !!p && p.kod.includes(D.vur); if (!sur || sur === 'heli') { yuT = 0; yuK = yu; } else if (!yu) yuK = 0; const dn = yu && !yuK, yuB = !dn && yuT > 0 && yuT < .26 && sur; yuT = dn ? yuT + dt : 0; // ○: dokun durdur, basılı tut yavaşlat
+    for (const a of eylemler) { let pk = p && !ogren && p.kod.includes(D[a]); if (sur && p) { if (a === 'dur') pk = !!yuB; if (a === 'yavas') pk = yuT >= .26; if (a === 'vur') pk = sur === 'silah' && p.kod.includes(D.dur); if (a === 'geri' && sur !== 'heli' && sur !== 'ucak') pk = false; } const v = !!(dk[a] || kl[a] || pk); bas[a] = v && !tut[a]; once[a] = !v && tut[a]; tut[a] = v; }
+    const r = { lx, ly, bx, by, bas, tut, birak: once, pad: !!p, kol: sur === 'yaya' ? [Math.max(kl.kolL ? 1 : 0, p ? p.tet[0] : 0), Math.max(kl.kolR ? 1 : 0, p ? p.tet[1] : 0)] : [0, 0], gaz: sur && p ? p.tet[1] : 0, fren: sur && p ? p.tet[0] : 0, nis: sur === 'silah' && !!(kl.nis || dk.nis || (p && p.tet[0] > .3)) }; bx = by = 0; return r;
   }
-  const simge = a => performance.now() - sonKumanda < 20000 ? { zip: '✕', geri: '○', et: '□', menu: '△', sar: 'L1', ileri: 'R1', yavas: 'L2', dur: sur ? '○' : 'R2', vur: sur === 'silah' ? 'R2' : '○', kul: 'yön ↑', birak: 'yön ↓', harita: 'Create', bakis: 'Create basılı', egil: 'R3' }[a] : dokunma ? '' : { zip: 'Boşluk', geri: 'Esc', et: 'E', menu: 'Tab', sar: 'Z', yavas: 'Q', dur: 'F', ileri: 'C', vur: 'H', kul: 'X', birak: 'G', harita: 'M', bakis: 'F3', egil: 'R' }[a];
-  g.KUMANDA = { surus(t) { sur = t; }, kur, oku, simge, get var() { return kumandaVar; }, get kumandada() { return performance.now() - sonKumanda < 20000; }, get dokunma() { return dokunma; }, ogren(f) { ogren = f ? { f, bekle: 1 } : null; }, ozel(o) { ozel = o ? { ...NORMAL, ...o } : null; }, kapaTus(a) { dk[a] = 0; } };
+  const simge = a => performance.now() - sonKumanda < 20000 ? { zip: '✕', geri: '○', et: '□', menu: '△', sar: 'L1', ileri: 'R1', yavas: '○ basılı', dur: '○', vur: 'R2', kul: 'yön ↑', birak: 'yön ↓', harita: 'Create', bakis: 'Create basılı', egil: 'R3' }[a] : dokunma ? '' : { zip: 'Boşluk', geri: 'Esc', et: 'E', menu: 'Tab', sar: 'Z', yavas: 'Q', dur: 'F', ileri: 'C', vur: 'H', kul: 'X', birak: 'G', harita: 'M', bakis: 'F3', egil: 'R' }[a];
+  g.KUMANDA = { surus(t) { sur = t; }, kur, oku, simge, get sur() { return sur; }, get var() { return kumandaVar; }, get kumandada() { return performance.now() - sonKumanda < 20000; }, get dokunma() { return dokunma; }, ogren(f) { ogren = f ? { f, bekle: 1 } : null; }, ozel(o) { ozel = o ? { ...NORMAL, ...o } : null; }, kapaTus(a) { dk[a] = 0; } };
 })(this);

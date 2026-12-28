@@ -59,9 +59,9 @@ function yakinaAl(k) { // uzakta kalan yaya, oyuncunun çevresindeki bir köşed
 function yuru(k, m) { const x = k.x + Math.sin(k.yon) * m, z = k.z - Math.cos(k.yon) * m; let ok = true; if (!D.dolu(x, k.y, z, .28)) { k.x = x; k.z = z; } else if (!D.dolu(x, k.y, k.z, .28)) k.x = x; else if (!D.dolu(k.x, k.y, z, .28)) k.z = z; else { k.yon += .9; ok = false; } k.y += (D.zemin(k.x, k.y, k.z) - k.y) * .4; return ok; }
 function varliklar(dt) {
   if (dt <= 0) return; const Ox = O.x, Oz = O.z, uzk = (v, m) => Math.abs(v.x - Ox) > m || Math.abs(v.z - Oz) > m, kotu = S.ara > 0 || S.iyi <= -15, kr = S.ara ? 14 : S.iyi <= -50 ? 11 : 7;
-  for (const n of esyalar) if (!n.cepte && !n.sabitle && !uzk(n, 200)) { const t = Math.max(D.zemin(n.x, n.y + .1, n.z, .15, .2), D.SU - .4); if (n.y > t + .01) { n.vy = (n.vy || 0) - 18 * dt; n.y = Math.max(t, n.y + n.vy * dt); if (n.y === t) { if (n.vy < -4) ton(120, 60, .12, .16); n.vy = 0; } } }
+  for (const n of esyalar) if (!n.cepte && !n.sabitle && !n.tut && !uzk(n, 200)) { const t = Math.max(D.zemin(n.x, n.y + .1, n.z, .15, .2), D.SU - .4); if (n.y > t + .01) { n.vy = (n.vy || 0) - 18 * dt; n.y = Math.max(t, n.y + n.vy * dt); if (n.y === t) { if (n.vy < -4) ton(120, 60, .12, .16); n.vy = 0; } } }
   for (const k of kisiler) {
-    if (k.cepte || k.tip === 'polis' || (k.tip !== 'yaya' && uzk(k, 220))) continue; if (k.sozt > 0) k.sozt -= dt; if (k.dur > 0) k.dur -= dt;
+    if (k.cepte || k.tutK || k.tip === 'polis' || (k.tip !== 'yaya' && uzk(k, 220))) continue; if (k.sozt > 0) k.sozt -= dt; if (k.dur > 0) k.dur -= dt;
     if (k.tip === 'yaya' && !k.takip && uzk(k, 130)) { yakinaAl(k); if (uzk(k, 130)) continue; }
     const t = D.zemin(k.x, k.y + .1, k.z, .2); if (k.y > t + .02 && k.tip !== 'iz') { k.vy = (k.vy || 0) - 18 * dt; k.y = Math.max(t, k.y + k.vy * dt); if (k.y - t > .5) { k.adim = 1.2; k.dus = 1; k.faz += dt * 14; continue; } } else k.vy = 0; if (k.dus) { k.dus = 0; k.adim = 0; }
     if (k.kacar) { const dx = k.x - Ox, dz = k.z - Oz, d = Math.hypot(dx, dz); if (d < 26) { k.yon += acifark(k.yon, Math.atan2(dx, -dz) + Math.sin(k.faz * .3) * .7) * Math.min(1, dt * 4); if (!yuru(k, 6 * dt)) k.yon += 1.2; k.faz += dt * 11; k.adim = .95; } else { k.adim = 0; } continue; }

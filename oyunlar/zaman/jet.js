@@ -1,0 +1,22 @@
+// Jetpack: havadayken yeniden zıpla ve basılı tut. Bırakınca süzülür, eğilince hızlı iner. Yakıtı yerdeyken dolar.
+S.jet = S.jet || null; const JET = { on: 0, g: 0, ses: 0, uy: 0, e: null }, jetVar = () => !!(S.jet && S.jet.tak), JETU = 260;
+function jetOrgu() {
+  M.jet = yukle(SK.yeni(o => { const G = [196, 202, 210], K = [38, 42, 50], T = [255, 122, 48]; for (const s of [-1, 1]) { o.boru([[-.22, s * .1, 0, .05, .05], [-.16, s * .1, 0, .085, .085], [.16, s * .1, 0, .085, .085], [.23, s * .1, 0, .05, .05], [.255, s * .1, 0, .008, .008]], 14, G, 17); o.boru([[.02, s * .1, 0, .088, .088], [.08, s * .1, 0, .088, .088]], 14, T, 20); o.boru([[-.33, s * .1, 0, .075, .075], [-.22, s * .1, 0, .042, .042]], 14, K, 17); o.cubuk([s * .1, .2, -.05], [s * .15, .2, -.3], .017, K); o.cubuk([s * .15, .2, -.3], [s * .13, -.12, -.29], .017, K); o.cubuk([s * .13, -.12, -.29], [s * .1, -.15, -.05], .017, K); o.kutu(s * .2, .0, 0, .05, .02, .16, T, 20); } o.kutu(0, -.12, 0, .12, .28, .1, K); o.kure(0, .06, .055, .035, .035, .02, 10, 6, [90, 230, 255], 3); }));
+  M.jetA = yukle(SK.yeni(o => { o.boru([[0, 0, 0, .06, .06], [-.12, 0, 0, .066, .066], [-.34, 0, 0, .035, .035], [-.52, 0, 0, .004, .004]], 12, [255, 104, 10], 3); o.boru([[.01, 0, 0, .035, .035], [-.12, 0, 0, .036, .036], [-.28, 0, 0, .004, .004]], 10, [255, 214, 90], 3); }));
+}
+function jetUc(dt, K, t) { // yürüyüşten her karede çağrılır; uçuyorsa düşme hızını kendisi verir
+  const j = S.jet; if (!jetVar() || O.par || RG || yolcu) { JET.on = 0; return; } if (O.yerde) { JET.on = 0; return; } if (K.bas.zip && !JET.on && !JET.zip && j.y > 3) { JET.on = 1; hisir(300, 1600, .3, .3); yaptim('jetuc'); O.vy = Math.max(O.vy, 1.5); } if (!JET.on) return;
+  const it = K.tut.zip, in_ = K.tut.egil, h = it ? 8.6 : in_ ? -11 : -1.6; JET.it = it ? 1 : in_ ? 0 : .35; j.y = Math.max(0, j.y - dt * (it ? 4.6 : in_ ? 0 : 1.5)); O.vy += (h - O.vy) * Math.min(1, dt * (O.vy < -9 ? 6 : 3.2)); if (O.y > JETU && O.vy > 0) O.vy *= 1 - Math.min(1, dt * 4); if (O.y - t < 3 && in_) O.vy = Math.max(O.vy, -5);
+  if (O.y - t > 80) yaptim('jetyuk'); if (j.y <= 0) { JET.on = 0; tost('Jetpack yakıtı bitti! Yere inince dolar.', 'kotu'); }
+}
+function jetBak(dt, K) {
+  const j = S.jet; if (j) { if ((O.yerde || O.arac || O.ot) && j.y < 100) j.y = Math.min(100, j.y + dt * 11); JET.zip = O.yerde && K.bas.zip; if (O.arac || RG) JET.on = 0; } JET.g += ((JET.on ? JET.it : 0) - JET.g) * Math.min(1, dt * 10);
+  if (JET.on && dt > 0 && (JET.ses -= dt) < 0) { JET.ses = .07; hisir(260 + 260 * JET.g, 190, .13, .05 + .13 * JET.g); } if (JET.on && JET.it > .9) O.sars = Math.max(O.sars, .12);
+  if (JET.on && Z.mod !== 'dur' && dt > 0 && O.dis > .5) for (const s of [-1, 1]) { const y = O.gy ?? O.yon; toz(O.x - Math.sin(y) * .24 + Math.cos(y) * s * .1, O.y + .55, O.z + Math.cos(y) * .24 + Math.sin(y) * s * .1, { vx: O.hx * .4 + (rs() - .5) * .8, vy: -4 - 3 * JET.g, vz: O.hz * .4 + (rs() - .5) * .8, b: .14, buy: .9, r: .8, g: .78, m: .76, a: .16, om: .6 }); }
+  if (!JET.e) { JET.e = document.createElement('div'); JET.e.id = 'jet'; JET.e.innerHTML = '<b>JETPACK</b><i></i>'; JET.e.hidden = true; $('#hud').append(JET.e); } const g = !(j && jetVar() && !O.arac && !pan && (JET.on || j.y < 99)); if (JET.e.hidden !== g) JET.e.hidden = g; if (!g) { const n = Math.round(j.y); if (JET.n !== n) { JET.n = n; JET.e.style.setProperty('--d', n + '%'); } }
+}
+function jetCiz(H, zm) {
+  if (!jetVar() || O.arac || RG || O.par || yolcu || O.ot && 0) return; const y = O.gy ?? O.yon, eg = O.egil || O.ot ? .3 : 0, x = O.x - Math.sin(y) * .215, z = O.z + Math.cos(y) * .215, h = O.y + 1.2 - eg; H(M.jet, x, h, z, y, { golge: true });
+  if (JET.on && JET.g > .05) for (const s of [-1, 1]) { const u = (.3 + JET.g * .55) * (.85 + .3 * Math.abs(Math.sin(donZ * 47 + s))); H(M.jetA, x + Math.cos(y) * s * .1, h - .32, z + Math.sin(y) * s * .1, y, { s: [.9 + .2 * JET.g, u, .9 + .2 * JET.g] }); }
+}
+const jetSat = git => { const f = pf(750); return S.jet ? null : { y: 'Jetpack', alt: `${tl(f)} · Sırtına tak, şehrin üstünde uç`, kapali: dilim(f), sinif: 'ozel', f() { para(-f); S.jet = { y: 100, tak: 1 }; SES.gorev(); parlat('#ffd2a0'); kaydet(); kapat(); tost(`Jetpack sırtında! Zıpla, havadayken ${KUMANDA.simge('zip') || 'Zıpla'} ile yeniden zıpla ve basılı tut.`, 'gorev'); } }; }, jetTak = geri => S.jet ? { y: S.jet.tak ? 'Jetpack: çıkar' : 'Jetpack: tak', alt: `Yakıt ${Math.round(S.jet.y)}`, f() { S.jet.tak = S.jet.tak ? 0 : 1; SES.koy(); kaydet(); geri(); } } : null;

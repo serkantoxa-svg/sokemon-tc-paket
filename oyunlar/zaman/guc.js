@@ -29,7 +29,7 @@ function zaman(dt, K) { // dünya için geçen süreyi döndürür
   gecT += dt; if (gecT > .1) { gecT = 0; anlik(); } return dt * Z.k;
 }
 // ---------- taşıma: yakındaki eşyayı ya da yaralıyı kucağına al, istediğin yere bırak ----------
-const cep = [], goz = () => [O.x, O.y + O.goz, O.z], bak = () => { const c = Math.cos(O.eg); return [Math.sin(O.yon) * c, Math.sin(O.eg), -Math.cos(O.yon) * c]; }, agirlik = v => v.b && v.b.length > 2 ? 2 : AGIR[v.tip] || 1, yukum = () => cep.reduce((t, v) => t + agirlik(v), 0);
+const cep = [], goz = () => [O.x, O.y + O.goz, O.z], bak = () => { const c = Math.cos(O.eg); return [Math.sin(O.yon) * c, Math.sin(O.eg), -Math.cos(O.yon) * c]; }, agirlik = v => v.b && v.b.length > 2 ? 2 : AGIR[v.tip] || 1, yukum = () => cep.reduce((t, v) => t + agirlik(v), 0) + (KOL.some(k => k.h && (k.h.t === 'esya' ? agirlik(k.h.v) > 1.4 : k.h.t !== 'parca' && !k.h.v.dost)) ? 1.5 : 0);
 const tasinir = v => v.tip === 'gorev' ? v.id === 'kemal' || (v.yat && v.ad === 'Hasta') : !v.sabitle;
 function nisanVarlik() { // bakılan, elin yetişeceği eşya ya da kişi
   const o = goz(), d = bak(); let en = null, ed = 1e9; const dene = (v, my) => { const x = v.x - O.x, z = v.z - O.z, u = Math.hypot(x, z); if (u > 2.9 || Math.abs(v.y - O.y) > 2.4 || !tasinir(v)) return; const t = [v.x - o[0], v.y + my - o[1], v.z - o[2]], l = Math.hypot(...t) || 1, c = (t[0] * d[0] + t[1] * d[1] + t[2] * d[2]) / l; if (c < .55 && u > 1) return; const p = u + (1 - c) * 3; if (p < ed) { ed = p; en = v; } };
