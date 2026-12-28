@@ -1,7 +1,7 @@
 // Bakış açısı: F3 ile göz, arka, ön. Dışarıdan bakarken oyuncunun kendisi de çizilir.
 const BAKAD = ['Kendi gözünden', 'Arkadan', 'Önden'], KAMC = [0, 0, 0, 3]; let hrT = -1;
-const bakisi = () => O.arac ? +S.ayar.dis || 0 : +S.ayar.bk || 0, onden = () => !RG && !yolcu && bakisi() === 2;
-function bakisDegis() { if (RG || yolcu || S.hapis > 0 && 0) return; const n = (bakisi() + 1) % 3; if (O.arac) S.ayar.dis = n; else S.ayar.bk = n; if (n && O.eg > .3) O.eg = -.05; if (n === 1) O.eg = Math.min(O.eg, -.1); O.gy = O.yon; SES.tik(); tost(`Bakış: ${BAKAD[n]}`, ''); }
+const bakisi = () => ayna() ? 2 : O.arac ? +S.ayar.dis || 0 : +S.ayar.bk || 0, onden = () => !RG && !yolcu && bakisi() === 2;
+function bakisDegis() { if (ayna() || RG || yolcu || S.hapis > 0 && 0) return; const n = (bakisi() + 1) % 3; if (O.arac) S.ayar.dis = n; else S.ayar.bk = n; if (n && O.eg > .3) O.eg = -.05; if (n === 1) O.eg = Math.min(O.eg, -.1); O.gy = O.yon; SES.tik(); tost(`Bakış: ${BAKAD[n]}`, ''); }
 function bakisTus(dt, K) { // kumandada Create kısa basınca harita, basılı tutunca bakış
   if (K.bas.bakis) bakisDegis(); if (KUMANDA.kumandada && K.bas.harita) { hrT = 0; K.bas.harita = false; } if (hrT < 0) return; if (K.tut.harita) { hrT += dt; if (hrT > .4) { hrT = -1; bakisDegis(); } } else { hrT = -1; K.bas.harita = true; }
 }
@@ -25,7 +25,7 @@ function oyuncuCiz(H, dt) {
   if (O.arac || RG || yolcu || KAMC[3] < .75) return; const k = elSilah(), s = k && SLH[k], hx = O.hx || 0, hz = O.hz || 0, hh = Math.hypot(hx, hz), yk = Math.min(1, dt * 11), yum = YUM.t > 0, yk_ = cep.length > 0, guc_ = elA > .25; let ters = 1, h = O.gy ?? O.yon;
   if (k || yum || yk_ || O.ot || guc_) h = O.ot ? O.ot.yon : O.yon; else if (hh > .6) { h = Math.atan2(hx, -hz); if (Math.cos(h - O.yon) < -.35) { h += PI; ters = -1; } } else if (Math.abs(acifark(O.gy ?? O.yon, O.yon)) > 1.1) h = O.yon; if (hh > .6 && (k || yum || yk_ || guc_) && Math.cos(Math.atan2(hx, -hz) - O.yon) < -.35) ters = -1; O.gy = (O.gy ?? O.yon) + acifark(O.gy ?? O.yon, h) * yk;
   const faz = ters * (O.adimf + (O.ayak > 0 ? 0 : PI)) || 0, hava = !O.yerde && !O.tir && O.y > D.SU - .4, ad = hava ? .55 : O.tir ? .6 : O.y < D.SU - .6 ? .35 : Math.min(.95, (O.yurH || 0) * 1.0), f2 = hava ? 1.1 : faz, b = benB(), kay = O.kay > 0;
-  if (!k && !yum && !yk_ && !O.ot && !O.egil && !kay && !guc_) { H(M.insan0, O.x, O.y, O.z, O.gy, { b, faz: f2, adim: O.tir ? -1 : ad, golge: true }); return; }
+  if (!k && !yum && !yk_ && !O.ot && !O.egil && !kay && !guc_) { benCiz(H, O.x, O.y, O.z, O.gy, { b, faz: f2, adim: O.tir ? -1 : ad, golge: true }); return; }
   const el = !kay && (k || yum || yk_ || guc_), P = oyPoz({ faz: f2, ad, egil: O.egil && !O.ot && !kay, otur: !!O.ot, kay }, el), eg = sinir(O.eg, -1.1, 1.1), yon = [0, Math.sin(eg), -Math.cos(eg)], R = P[2], L = P[1]; let sq = null, so = null;
   if (el) {
     if (yum) { const t = 1 - YUM.t / YSN, i = t < .34 ? (t / .34) ** 2 : t < .5 ? 1 : 1 - (t - .5) / .5, e = YUM.el > 0 ? 1 : 0, A = P[1 + e], y = e ? 1 : -1; kolIK(P, e, [A[0] - y * .15 * i, A[1] - .1 * (1 - i) + yon[1] * .5 * i, A[2] - .2 - .33 * i]); kolIK(P, 1 - e, [-y * .1, A[1] - .04, A[2] - .25]); }
@@ -33,6 +33,6 @@ function oyuncuCiz(H, dt) {
     else if (k) { const u = s.iki ? .27 : .47, hi = dolT > 0 ? Math.sin(Math.min(1, dolT / s.dol) * PI) : 0, r = tepA * .04, y = k === 'roket' ? .12 : 0, g = [R[0] - (s.iki ? .09 : .1), R[1] - .03 + y + yon[1] * u - hi * .14, R[2] + yon[2] * u + r]; kolIK(P, 1, g); so = P[8]; sq = QE(1, 0, 0, eg + tepA * .1 - hi * .5); if (s.iki) { const q = QV(sq, [0, 0, -(k === 'roket' ? .16 : .23)]); kolIK(P, 0, [so[0] + q[0] - .02, so[1] + q[1], so[2] + q[2]]); } else kolIK(P, 0, nisA > .4 ? [so[0] - .04, so[1] - .03, so[2] + .03] : [L[0] - .04, L[1] - .48, L[2] - .06]); }
     else if (yk_) { kolIK(P, 0, [-.17, R[1] - .36, R[2] - .36]); kolIK(P, 1, [.17, R[1] - .36, R[2] - .36]); } else { kolIK(P, 0, [.0, L[1] - .06, L[2] - .33]); kolIK(P, 1, [R[0] + .04, R[1] - .5, R[2] - .04]); }
   }
-  H(M.insan0, O.x, O.y, O.z, 0, { b, rag: kemik(pozKoy(P, O.x, O.y, O.z, O.gy), O.x, O.y, O.z), golge: true });
+  benCiz(H, O.x, O.y, O.z, 0, { b, rag: kemik(pozKoy(P, O.x, O.y, O.z, O.gy), O.x, O.y, O.z), golge: true });
   if (so) { const q = QV(sq, k === 'sopa' ? [0, .03, -.10] : [0, .055, -.085]), p = pozKoy([[so[0] + q[0], so[1] + q[1], so[2] + q[2]]], O.x, O.y, O.z, O.gy)[0]; H(M['s_' + k], p[0], p[1], p[2], O.gy, { q: sq, pv: [0, 0, 0], golge: true }); }
 }

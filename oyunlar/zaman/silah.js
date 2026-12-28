@@ -36,7 +36,7 @@ function yardim(o, d, uz) { // parmakla ve kumandayla nişan: imlecin yanındaki
 }
 // ---------- ateş ----------
 function silahSuc(k, vurdu) { silahli = 25; if (Z.mod === 'dur') { gecG = 1; return; } gurultu(vurdu); }
-function gurultu(vurdu) { for (const q of kisiler) if (q.tip === 'yaya' && !q.dost && !q.takip && !q.dusuk && Math.hypot(q.x - O.x, q.z - O.z) < 32) { q.korku = Math.max(q.korku || 0, 6 + rs() * 3); q.dur = 0; q.kavga = 0; } if (gurT <= 0 && tanik(30)) { gurT = 9; if (S.ara < 2) suc(S.ara ? 1 : 2, 'Silah sesi! Polis çağrıldı.'); } }
+function gurultu(vurdu) { for (const q of kisiler) if (q.tip === 'yaya' && !q.dost && !q.takip && !q.dusuk && Math.hypot(q.x - O.x, q.z - O.z) < 32) { if (rs() < .3 && !(q.sozt > 0)) { q.soz = sec(['O ses neydi?', 'Silah mı o?', 'Birisi polis çağırsın!']); q.sozt = 2.5; } } if (gurT <= 0 && tanik(30)) { gurT = 9; if (S.ara < 2) suc(S.ara ? 1 : 2, 'Silah sesi! Polis çağrıldı.'); } }
 function ates(k) {
   const s = SLH[k], m = s.sar ? sarj(k) : null; if (atT > 0 || dolT > 0) return; if (k === 'sopa') { atT = s.ara; sopT = s.ara; sopV = 0; hisir(500, 1700, .16, .2); return; }
   if (m[0] <= 0) { SES.tetik(); atT = .3; doldur(k); return; } m[0]--; atT = s.ara; tepA = Math.min(1.6, tepA + (s.tep || .3)); O.sars = Math.max(O.sars, (s.tep || .2) * .32); O.eg = sinir(O.eg + (s.tep || .1) * .022 * (1 - nisA * .4), -1.3, 1.3); if (TEL && TEL.titre) try { TEL.titre(20); } catch (e) { }
@@ -50,7 +50,7 @@ function mermiAt(k, o, d, ka, bas = 0, dus = null) { MERMI.push({ k, x: o[0] + d
 function doldur(k, bek = 0) { const s = SLH[k]; if (!s.sar || dolT > 0) return; const m = sarj(k); if (m[0] >= s.sar) return; if (s.mf && m[1] <= 0) { if (!bek) tost('Mermin bitti. Silah satan dükkânlardan al.', 'olmaz'); return; } dolT = s.dol + bek; SES.sarjor(); }
 function yarala(k, n, d, s) { // kimse ölmez: yere serilir, sonra kalkar
   if (k.dost && dostB(k.dost)) { dostPuan(dostB(k.dost), -30); k.soz = 'Sen delirdin mi!'; k.sozt = 3; } if (k.hp === undefined) k.hp = k.kacar ? 2 : k.tip === 'polis' ? 6 : 4; k.hp -= n; k.hpT = 4; k.takip = 0; k.hedef = null; k.sapma = 1; k.dur = 0; const l = Math.hypot(d[0], d[2]) || 1; k.sx = d[0] / l; k.sz = d[2] / l;
-  if (k.hp <= 0) { if (k.kacar) { k.kacar = 0; k.yat = true; k.yakalandi = 1; return; } if (k.tip !== 'yaya' && k.tip !== 'polis') { k.hp = 4; k.soz = 'Dikkat et!'; k.sozt = 2; return; } k.hp = 0; const g = s === 'sok' ? 1.2 : s === 'pompali' ? 5.5 : 3; savurK(k, k.sx * g, 1.4, k.sz * g, s === 'sok' ? 9 : 13); k.soz = 'Ahh...'; k.sozt = 2; yaptim('dovus'); } else { k.sarsT = .42; if (k.tip === 'yaya') k.korku = 9; }
+  if (k.hp <= 0) { if (k.kacar) { k.kacar = 0; k.yakalandi = 1; savurK(k, k.sx * 3, 1.4, k.sz * 3, 40); return; } if (k.tip !== 'yaya' && k.tip !== 'polis') { k.hp = 4; k.soz = 'Dikkat et!'; k.sozt = 2; return; } k.hp = 0; const g = s === 'sok' ? 1.2 : s === 'pompali' ? 5.5 : 3; savurK(k, k.sx * g, 1.4, k.sz * g, s === 'sok' ? 9 : 13); k.soz = 'Ahh...'; k.sozt = 2; yaptim('dovus'); } else k.sarsT = .42;
 }
 function carpti(m, h) {
   const s = SLH[m.k], x = h.x, y = h.y, z = h.z, d = m.d, u = Math.hypot(x - O.x, z - O.z); if (m.k === 'roket') { patlat(x, y, z); return; }

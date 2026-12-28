@@ -204,7 +204,7 @@ function adimBak(dg, dt) {
   else if (a.t === 'yuz') { const k = a.kisi2; k.yon = Math.atan2(O.x - k.x, -(O.z - k.z)); if (Math.hypot(k.x - O.x, k.z - O.z) < 4.5 && !O.arac && Math.abs(k.y - O.y) < 3) konus(a.s, d => { if (d) S.secim[a.k] = d; ileri(); }, a.sec); }
   else if (a.t === 'nesne') { const l = a.el.filter(n => yakinH(n, a.hd, a.r)); a.say = l.length; if (a.say >= a.n) { if (a.f === 'banka') l.forEach(sil); ileri(); } }
   else if (a.t === 'kurtar') {
-    const k = a.v, v = a.a; if (dg > 0 && !v.cepte) { v.z += 15 * dg; v.y = 0; if (!k.cepte && !k.yat && Math.hypot(k.x - v.x, k.z - v.z) < 2) { k.yat = true; k.dusuk = 99; SES.carp(); tost('Geç kaldın! Zamanı geri sar!', 'kotu'); } }
+    const k = a.v, v = a.a; if (dg > 0 && !v.cepte) { v.z += 15 * dg; v.y = 0; if (!k.cepte && !k.yat && Math.hypot(k.x - v.x, k.z - v.z) < 2) { savurK(k, 0, 3.4, 11, 99); SES.carp(); tost('Geç kaldın! Zamanı geri sar!', 'kotu'); } }
     if (!k.cepte && !k.yat && Math.abs(k.x - a.p[0]) > 5.5 && Z.mod !== 'sar') { k.soz = 'Ne oldu öyle?'; k.sozt = 4; hel = [v]; setTimeout(() => sil(k), 60000); ileri(); return; } if (v.z > a.p[1] + 90) { tost('Yeniden deneyelim. Araba baştan geliyor.', ''); if (cep.includes(k)) cep.splice(cep.indexOf(k), 1); adimBasla(); }
   }
   else if (a.t === 'kovala') { const k = hel[0]; k.yon = Math.atan2(O.x - k.x, -(O.z - k.z)); if (Math.hypot(k.x - O.x, k.z - O.z) < 5.5 && Math.abs(k.y - O.y) < 4) { if (a.sira >= a.p.length - 1) ileri(); else { const p = noktaP(a.p[++a.sira]); tost(KIM[a.id] + ': ' + a.s[a.sira - 1], 'dur'); parlat('#d9a0ff'); k.x = p.x; k.y = p.y; k.z = p.z; gecmis.length = 0; } } }

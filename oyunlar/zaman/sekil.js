@@ -94,6 +94,7 @@
   function hazir(o, ad, uzak) {
     const s = atob(MODELLER[ad][uzak]), u = Uint8Array.from(s, c => c.charCodeAt(0)), d = new DataView(u.buffer), n = d.getUint16(0, true), t = d.getUint16(2, true), P = 4, N = P + n * 6, K = N + n * 3, R = K + n, L = R + n * 3, I = L + n + n % 2;
     for (let i = 0; i < n; i++) { for (let j = 0; j < 3; j++) o.v.push(d.getInt16(P + (i * 3 + j) * 2, true) / 16000); for (let j = 0; j < 3; j++) o.v.push(d.getInt8(N + i * 3 + j) / 127); o.v.push(u[K + i], u[R + i * 3], u[R + i * 3 + 1], u[R + i * 3 + 2], u[L + i]); }
+    for (let i = 0; i < n; i++) { const k = (o.n + i) * 11, v = o.v; if (v[k + 10] === 0 && v[k + 1] < .16 && v[k + 7] !== 206) { v[k + 7] = v[k + 8] = v[k + 9] = 214; v[k + 10] = 14; } }
     for (let i = 0; i < t; i++) o.i.push(d.getUint16(I + i * 2, true)); o.n += n;
   }
   // birinci kişi yumruğu: kol geriye, yumruk ileriye (-z) bakar
