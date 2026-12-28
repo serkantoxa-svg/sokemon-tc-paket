@@ -8,9 +8,10 @@ function zeminTur(x, z, y) {
 let sesKay = 0, tozS = 0;
 function lastikIz(v, k, T) { const h = aBoy(v) * .62, w = T.boy === .7 || v.tur === 'motor' ? 0 : aEn(v) * .82, e = v.iz, y = v.y + .02, l = (w ? [-w, w] : [0]).map(q => { const [x, z] = dunyaya(v, q, h); return [v.x + x, y, v.z + z]; }); if (e && Math.hypot(e[0][0] - l[0][0], e[0][2] - l[0][2]) < 3) { if (Math.hypot(e[0][0] - l[0][0], e[0][2] - l[0][2]) < .3) return; const g = w ? .11 : .06; l.forEach((p, i) => { const q = e[i], dx = p[0] - q[0], dz = p[2] - q[2], u = Math.hypot(dx, dz) || 1, nx = -dz / u * g, nz = dx / u * g; MOTOR.izEkle([q[0] - nx, q[1], q[2] - nz], [q[0] + nx, q[1], q[2] + nz], [p[0] + nx, p[1], p[2] + nz], [p[0] - nx, p[1], p[2] - nz], k); }); } v.iz = l; }
 function carptin(v, g, px, pz, vx, vz) { // g: çarpma hızı (m/sn)
-  if (g < 4) return; const ik = OTUR[v.tur], b = v.tur === 'atv' ? 10 : 6.5; SES.carpB(g); O.sars = Math.min(1.2, .3 + g * .05); if (TEL && TEL.titre) try { TEL.titre(Math.min(200, 40 + g * 8) | 0); } catch (e) { }
-  kir(v, (g - 3) * (v.tur === 'otobus' ? 1.2 : v.tur === 'araba' ? 3.1 : 2.6), px, pz, vx, vz);
+  if (g < 2.8) return; const ik = OTUR[v.tur], b = v.tur === 'atv' ? 5.5 : 3.2; SES.carpB(g); O.sars = Math.min(1.2, .3 + g * .05); if (TEL && TEL.titre) try { TEL.titre(Math.min(200, 40 + g * 8) | 0); } catch (e) { }
+  if (g > 3) kir(v, (g - 3) * (v.tur === 'otobus' ? 1.2 : v.tur === 'araba' ? 3.1 : 2.6), px, pz, vx, vz);
   if (ik && g > b) { const s = Math.hypot(vx, vz) || 1, P = pozKoy(ik, v.x, v.y, v.z, v.yon, egik(v)), h = Math.min(1, g / s) * s; v.yatik = (rs() < .5 ? -1 : 1) * 1.42; v.v = 0; v.yk = 0; v.sav = { x: -vx * .18, z: -vz * .18, w: (rs() - .5) * 5 }; S.can = Math.max(0, S.can - (g - b) * .9); firlat(vx * .72, 2.4 + h * .24, vz * .72, P, 'Fırladın! Zamanı geri sararsan yeniden aracın üstündesin.', v); return; }
+  if (v.tur === 'araba' && g > 15.5) { const s = Math.hypot(vx, vz) || 1, h = Math.min(1, g / s) * s, [ox, oz] = dunyaya(v, 0, -aBoy(v) * .5); parcaKop(v, 'cam', vx, vz); v.v = 0; v.yk = 0; v.sav = { x: -vx * .12, z: -vz * .12, w: (rs() - .5) * 2 }; S.can = Math.max(0, S.can - (g - 12) * 1.1); firlat(vx * .62, 3 + h * .16, vz * .62, pozKoy(RP, v.x + ox, v.y + .75, v.z + oz, v.yon, QE(1, 0, 0, -.9)), 'Ön camdan fırladın! Geri sararsan yeniden direksiyondasın.', v); return; }
   if (!ik && g > 9) S.can = Math.max(0, S.can - (g - 9) * 1.5);
 }
 function surus(dt, K) {

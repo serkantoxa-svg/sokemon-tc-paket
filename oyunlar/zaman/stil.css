@@ -51,3 +51,4 @@
 #nef{position:absolute;left:50%;top:calc(50% + 46px);width:120px;height:5px;margin-left:-60px;border-radius:3px;background:#17222b99;overflow:hidden;pointer-events:none}#nef i{display:block;height:100%;background:#fff8e7;transform-origin:0 0}#nef.az i{background:#ff6a4a}
 #etiket .tabela{font-weight:800;font-size:15px;color:#fff;background:#166a3e;border:2px solid #f0f4f0;border-radius:6px;padding:3px 10px;text-shadow:none;white-space:nowrap}
 .pad #hiz{left:auto;right:18px;transform:none}
+body:not(.pad) #gorev{left:calc(var(--sl,var(--sol,12px)) + 304px);transform:none;max-width:calc(100vw - 304px - 200px)}
