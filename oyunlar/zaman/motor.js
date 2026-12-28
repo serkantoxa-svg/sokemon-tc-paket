@@ -149,9 +149,10 @@
     vG=(uGM*vec4(vP+vN*.09,1.)).xyz*.5+.5;
     #endif
     gl_Position=uVP*vec4(vP,1.);}`.replace('vP=aP;', 'vP=aP;vP.xz+=uKay;');
-  const UZUV = `uniform vec4 uK;uniform vec3 uS;uniform vec2 uYur;uniform float uYat;void yat(inout vec3 p,inout vec3 n){if(uYat>.01){float a=uYat*1.5708,s=sin(a),c=cos(a);p=vec3(p.x,p.y*c-p.z*s+.15*uYat,p.y*s+p.z*c-.9*uYat);n=vec3(n.x,n.y*c-n.z*s,n.y*s+n.z*c);}}
+  const UZUV = `uniform vec4 uK,uQ;uniform vec3 uS,uPv;uniform vec2 uYur;uniform float uYat,uRag;uniform vec4 uRq[9],uRp[9];vec3 dq(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
+    void yat(inout vec3 p,inout vec3 n){if(uQ.w<.99999){p=dq(uQ,p-uPv)+uPv;n=dq(uQ,n);}if(uYat>.01){float a=uYat*1.5708,s=sin(a),c=cos(a);p=vec3(p.x,p.y*c-p.z*s+.15*uYat,p.y*s+p.z*c-.9*uYat);n=vec3(n.x,n.y*c-n.z*s,n.y*s+n.z*c);}}
     void don2(inout vec3 p,inout vec3 n,float y,float a){float s=sin(a),c=cos(a),q=p.y-y;p.yz=vec2(y+q*c-p.z*s,q*s+p.z*c);n.yz=vec2(n.y*c-n.z*s,n.y*s+n.z*c);}
-    void uzuv(float u,inout vec3 p,inout vec3 n){if(u<.5)return;float kol=(u<2.5||(u>4.5&&u<6.5))?1.:0.,sag=mod(u-1.,2.),y=(kol>.5)==(sag<.5)?1.:-1.,g=abs(uYur.y),sel=(uYur.y<0.&&kol>.5&&sag>.5)?1.:0.;if(uYur.y<0.)g=0.;
+    void uzuv(float u,inout vec3 p,inout vec3 n){if(uRag>.5){int j=int(u);p=dq(uRq[j],p)+uRp[j].xyz;n=dq(uRq[j],n);return;}if(u<.5)return;float kol=(u<2.5||(u>4.5&&u<6.5))?1.:0.,sag=mod(u-1.,2.),y=(kol>.5)==(sag<.5)?1.:-1.,g=abs(uYur.y),sel=(uYur.y<0.&&kol>.5&&sag>.5)?1.:0.;if(uYur.y<0.)g=0.;
       if(u>4.5){if(kol>.5)don2(p,n,1.1,sel>.5?(uYur.y<-1.5?(1.-uYur.x)*2.1:.35+.4*sin(uYur.x*3.)):.16+g*(.9+.35*sin(uYur.x)*y));else don2(p,n,.47,-g*1.5*max(0.,cos(uYur.x)*y)-.03);}
       if(kol>.5)don2(p,n,1.36,sel>.5?(uYur.y<-1.5?.35+uYur.x*1.25:2.5):sin(uYur.x)*g*y*.9);else don2(p,n,.86,sin(uYur.x)*g*y);}
     vec3 dunyaya(vec3 p){float s=sin(uK.w),c=cos(uK.w);return vec3(p.x*c-p.z*s,p.y,p.x*s+p.z*c);}`;
@@ -159,7 +160,7 @@
     #ifdef IKI
     varying vec3 vG;
     #endif
-    void main(){vec3 p=aP,n=aN.xyz;float m=floor(aR.a*255.+.5);vR=aR;vL=aP*1.6;vU=-.25;if(uYur.y==0.&&uYat<.5&&aN.w>0.){float k=floor(aN.w*127.+.5);if(k<2.5||(k>4.5&&k<6.5))don2(p,n,1.36,.05*sin(uZaman*1.1+uK.x*3.+k));}uzuv(floor(aN.w*127.+.5),p,n);
+    void main(){vec3 p=aP,n=aN.xyz;float m=floor(aR.a*255.+.5);vR=aR;vL=aP*1.6;vU=-.25;if(uYur.y==0.&&uYat<.5&&uRag<.5&&aN.w>0.){float k=floor(aN.w*127.+.5);if(k<2.5||(k>4.5&&k<6.5))don2(p,n,1.36,.05*sin(uZaman*1.1+uK.x*3.+k));}uzuv(floor(aN.w*127.+.5),p,n);
       if(m>9.5&&(m<14.5||m>19.5)){int i=m>19.5?0:int(m-10.+.5);vec3 b=i==0?uB[0]:i==1?uB[1]:i==2?uB[2]:i==3?uB[3]:uB[4];vR=vec4(b*aR.rgb,m>19.5?17./255.:0.);if(i==2)vU=-1.;if(i==3)vU=-2.;}
       p*=uS;if(uYur.y>0.)p.y+=abs(cos(uYur.x))*.03*min(1.,abs(uYur.y));yat(p,n);vP=dunyaya(p)+uK.xyz;vN=dunyaya(uYat>.01?n:n/uS);
       #ifdef IKI
@@ -318,9 +319,9 @@
   const ozAc = (a, b, c) => { for (const [i, v] of [[0, a], [1, b], [2, c]]) v ? gl.enableVertexAttribArray(i) : gl.disableVertexAttribArray(i); };
   // ---------- kamera ----------
   const BOL_ = 4800, K0 = [0, 0], VP = new Float32Array(16), PR = new Float32Array(16), duz = Array.from({ length: 6 }, () => new Float32Array(4)); let K = null;
-  function kamera(x, y, z, yon, egim, aci) {
-    const kx = Math.round(x / BOL_) * BOL_, kz = Math.round(z / BOL_) * BOL_; if (Math.abs(x - K0[0]) > 2900 || Math.abs(z - K0[1]) > 2900) { K0[0] = kx; K0[1] = kz; golHazir = null; lambaYukle(lambaL); } x -= K0[0]; z -= K0[1];
-    const cy = Math.cos(yon), sy = Math.sin(yon), ce = Math.cos(egim), se = Math.sin(egim), on = [sy * ce, se, -cy * ce], sag = [cy, 0, sy], ust = [-sy * se, ce, cy * se], f = 1 / Math.tan(aci / 2), as = W / H, n = .12, u = 1300, A = (u + n) / (n - u), B = 2 * u * n / (n - u), d = a => -(a[0] * x + a[1] * y + a[2] * z);
+  function kamera(x, y, z, yon, egim, aci, yat = 0) {
+    const kx = Math.round(x / BOL_) * BOL_, kz = Math.round(z / BOL_) * BOL_; if (Math.abs(x - K0[0]) > 2900 || Math.abs(z - K0[1]) > 2900) { K0[0] = kx; K0[1] = kz; golHazir = null; izN = 0; izV.fill(0); izKir = 1; lambaYukle(lambaL); } x -= K0[0]; z -= K0[1];
+    const cy = Math.cos(yon), sy = Math.sin(yon), ce = Math.cos(egim), se = Math.sin(egim), on = [sy * ce, se, -cy * ce], sg = [cy, 0, sy], us = [-sy * se, ce, cy * se], cr = Math.cos(yat), sr = Math.sin(yat), sag = sg.map((v, i) => v * cr + us[i] * sr), ust = us.map((v, i) => v * cr - sg[i] * sr), f = 1 / Math.tan(aci / 2), as = W / H, n = .12, u = 1300, A = (u + n) / (n - u), B = 2 * u * n / (n - u), d = a => -(a[0] * x + a[1] * y + a[2] * z);
     for (let i = 0; i < 3; i++) { VP[i * 4] = sag[i] * f / as; VP[i * 4 + 1] = ust[i] * f; VP[i * 4 + 2] = -on[i] * A; VP[i * 4 + 3] = on[i]; } VP[12] = d(sag) * f / as; VP[13] = d(ust) * f; VP[14] = -d(on) * A + B; VP[15] = d(on); PR.fill(0); const f2 = 1 / Math.tan(.55); PR[0] = f2 / as; PR[5] = f2; PR[10] = A; PR[11] = -1; PR[14] = B;
     for (let i = 0; i < 3; i++) for (let s = 0; s < 2; s++) { const p = duz[i * 2 + s], t = s ? -1 : 1; for (let j = 0; j < 4; j++) p[j] = VP[j * 4 + 3] + t * VP[j * 4 + i]; } K = { x, y, z, on, sag, ust, aci: [as / f, 1 / f] };
   }
@@ -345,7 +346,7 @@
   function su(l) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); sabitler(l, 9999); gl.disable(gl.BLEND); }
   const seh = [0, 0, 240, 1]; let sonM = null; const boya = new Float32Array(15).fill(1), kuyruk = [];
   function hareketBasla() { ortak(P2); ozAc(1, 1, 1); sonM = null; kuyruk.length = 0; }
-  const yerles = (P, x, y, z, yon, o) => { const s = o.s || 1; gl.uniform4f(P.uK, x, y, z, yon); if (Array.isArray(s)) gl.uniform3f(P.uS, s[0], s[1], s[2]); else gl.uniform3f(P.uS, s, s, s); gl.uniform2f(P.uYur, o.faz || 0, o.yat ? 0 : o.adim || 0); gl.uniform1f(P.uYat, +o.yat || 0); };
+  const yerles = (P, x, y, z, yon, o) => { const s = o.s || 1; gl.uniform4f(P.uK, x, y, z, yon); if (Array.isArray(s)) gl.uniform3f(P.uS, s[0], s[1], s[2]); else gl.uniform3f(P.uS, s, s, s); gl.uniform2f(P.uYur, o.faz || 0, o.yat ? 0 : o.adim || 0); gl.uniform1f(P.uYat, +o.yat || 0); const q = o.q; if (q) { gl.uniform4f(P.uQ, q[0], q[1], q[2], q[3]); const v = o.pv || SFR; gl.uniform3f(P.uPv, v[0], v[1], v[2]); } else gl.uniform4f(P.uQ, 0, 0, 0, 1); gl.uniform1f(P.uRag, o.rag ? 1 : 0); if (o.rag) { gl.uniform4fv(P.uRq, o.rag.q); gl.uniform4fv(P.uRp, o.rag.p); } }, SFR = [0, .3, 0];
   function hareket(m, x, y, z, yon, o = {}, el = 0) {
     if (!el) { x -= K0[0]; z -= K0[1]; }
     if (sonM !== m) { bagla(m); sonM = m; } yerles(P2, x, y, z, yon, o); if (o.b) { boya.fill(1); for (let i = 0; i < o.b.length; i++) for (let j = 0; j < 3; j++) boya[i * 3 + j] = o.b[i][j] / 255; gl.uniform3fv(P2.uB, boya); } gl.uniform1f(P2.uParla, o.parla || 0); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); cz.cag++; cz.ucgen += m.n / 3; if (o.golge) kuyruk.push([o.golge === true ? m : o.golge, x, o.gy ?? y, z, yon, o]);
@@ -357,6 +358,21 @@
   function gok(yarik) { ortak(P3); gl.uniform3fv(P3.uSag, K.sag); gl.uniform3fv(P3.uUst, K.ust); gl.uniform3fv(P3.uOn, K.on); gl.uniform2fv(P3.uAci, K.aci); gl.uniform1f(P3.uYarik, yarik); gl.bindBuffer(gl.ARRAY_BUFFER, dortgen); ozAc(1, 0, 0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); cz.cag++; }
   let lambaL = []; function lambaYukle(l) { lambaL = l; if (!lambaB) lambaB = gl.createBuffer(); lambaN = l.length; gl.bindBuffer(gl.ARRAY_BUFFER, lambaB); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(l.flatMap(p => [p[0] - K0[0], p[1], p[2] - K0[1]])), gl.STATIC_DRAW); }
   function haleler() { if (!lambaN || isik.gece < .05) return; gl.useProgram(PL.p); gl.uniformMatrix4fv(PL.uVP, false, VP); gl.uniform1f(PL.uBoy, H * 2.6); gl.uniform1f(PL.uGece, isik.gece); gl.uniform1f(PL.uDon, isik.don || 0); gl.bindBuffer(gl.ARRAY_BUFFER, lambaB); ozAc(1, 0, 0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE); gl.depthMask(false); gl.drawArrays(gl.POINTS, 0, lambaN); gl.depthMask(true); gl.disable(gl.BLEND); cz.cag++; }
+  // ---------- duman, toz, kıvılcım (yumuşak noktalar) ve lastik izleri ----------
+  const IZN = 700, izV = new Float32Array(IZN * 16); let izN = 0, izKir = 0, izB = null, izI = null, tozB = null, PT, PZ; const tozV = new Float32Array(8 * 500);
+  const VT = `attribute vec3 aP;attribute vec4 aN;attribute vec4 aR;uniform mat4 uVP;uniform float uBoy;varying vec4 vC;void main(){gl_Position=uVP*vec4(aP,1.);float w=max(gl_Position.w,.05);gl_PointSize=clamp(aN.x*uBoy/w,1.5,420.);vC=vec4(aN.yzw,aR.x*smoothstep(.25,1.2,w));}`, FT = `precision mediump float;varying vec4 vC;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vC.rgb,vC.a*smoothstep(1.,.15,r));}`;
+  const VZ = `attribute vec3 aP;attribute vec4 aN;uniform mat4 uVP;varying float vA;void main(){gl_Position=uVP*vec4(aP,1.);vA=aN.x*smoothstep(110.,50.,gl_Position.w);}`, FZ = `precision mediump float;varying float vA;void main(){gl_FragColor=vec4(.02,.02,.022,vA);}`;
+  function izEkle(a, b, c, d, k) { const i = izN % IZN; izN++; const q = [a, b, c, d]; for (let j = 0; j < 4; j++) { const o = i * 16 + j * 4; izV[o] = q[j][0] - K0[0]; izV[o + 1] = q[j][1]; izV[o + 2] = q[j][2] - K0[1]; izV[o + 3] = k; } izKir = 1; }
+  function izCiz() {
+    if (!izN) return; if (!izB) { PZ = prog(VZ, FZ, ['aP', 'aN']); izB = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, izB); gl.bufferData(gl.ARRAY_BUFFER, izV.byteLength, gl.DYNAMIC_DRAW); izI = gl.createBuffer(); const n = new Uint16Array(IZN * 6); for (let i = 0; i < IZN; i++) n.set([0, 1, 2, 0, 2, 3].map(v => v + i * 4), i * 6); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, izI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, n, gl.STATIC_DRAW); }
+    gl.useProgram(PZ.p); gl.uniformMatrix4fv(PZ.uVP, false, VP); gl.bindBuffer(gl.ARRAY_BUFFER, izB); if (izKir) { izKir = 0; gl.bufferSubData(gl.ARRAY_BUFFER, 0, izV); } gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, izI); ozAc(1, 1, 0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 16, 0); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 16, 12);
+    gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1.5, -3); gl.drawElements(gl.TRIANGLES, Math.min(izN, IZN) * 6, gl.UNSIGNED_SHORT, 0); gl.disable(gl.POLYGON_OFFSET_FILL); gl.enable(gl.CULL_FACE); gl.depthMask(true); gl.disable(gl.BLEND); sonM = null; cz.cag++;
+  }
+  function tozlar(l) { // l: {x,y,z,b,r,g,m,a}; uzaktan yakına çizilir
+    if (!l.length) return; if (!tozB) { PT = prog(VT, FT, ['aP', 'aN', 'aR']); tozB = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, tozB); gl.bufferData(gl.ARRAY_BUFFER, tozV.byteLength, gl.DYNAMIC_DRAW); } const n = Math.min(l.length, 500); for (let i = 0; i < n; i++) { const p = l[i]; tozV.set([p.x - K0[0], p.y, p.z - K0[1], p.b, p.r, p.g, p.m, p.a], i * 8); }
+    gl.useProgram(PT.p); gl.uniformMatrix4fv(PT.uVP, false, VP); gl.uniform1f(PT.uBoy, H / 2 / K.aci[1]); gl.bindBuffer(gl.ARRAY_BUFFER, tozB); gl.bufferSubData(gl.ARRAY_BUFFER, 0, tozV.subarray(0, n * 8)); ozAc(1, 1, 1); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 12); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 32, 28);
+    gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); gl.drawArrays(gl.POINTS, 0, n); gl.depthMask(true); gl.disable(gl.BLEND); sonM = null; cz.cag++;
+  }
   function elde(m, x, y, z, yon, o = {}) { const g3 = isik.gunes, d = v => v[0] * g3[0] + v[1] * g3[1] + v[2] * g3[2]; ortak(P2); ozAc(1, 1, 1); gl.uniformMatrix4fv(P2.uVP, false, PR); gl.uniform3f(P2.uGoz, 0, 0, 0); gl.uniform3f(P2.uGunes, d(K.sag), Math.max(.35, d(K.ust)), -d(K.on)); gl.uniform1f(P2.uSisK, 0); if (iki) gl.uniform2f(P2.uGolV, 0, 0); gl.uniform1f(P2.uGece, 0); gl.depthRange(0, .02); sonM = null; hareket(m, x, y, z, yon, o, 1); }
-  g.MOTOR = { get kart() { return kart; }, bitis, hafiflet() { if (!sonK) return false; sonK--; return true; }, get sonK() { return sonK; }, sil(m) { gl.deleteBuffer(m.vb); gl.deleteBuffer(m.ib); }, golgeYenile() { if (golHazir) golHazir.x = 1e9; }, sehir(x, z, h, m) { seh[0] = x; seh[1] = z; seh[2] = h; seh[3] = m; }, kur, Orgu, renk, yukle, kalite, kamera, basla, sabitler, su, hareketBasla, hareket, yerGolge, gok, lambaYukle, haleler, elde, ekrana, kureGor, boyut(w, h) { W = w; H = h; }, cz, get iki() { return iki; } };
+  g.MOTOR = { get kart() { return kart; }, bitis, hafiflet() { if (!sonK) return false; sonK--; return true; }, get sonK() { return sonK; }, sil(m) { gl.deleteBuffer(m.vb); gl.deleteBuffer(m.ib); }, golgeYenile() { if (golHazir) golHazir.x = 1e9; }, sehir(x, z, h, m) { seh[0] = x; seh[1] = z; seh[2] = h; seh[3] = m; }, kur, Orgu, renk, yukle, kalite, kamera, basla, sabitler, su, hareketBasla, hareket, yerGolge, gok, lambaYukle, haleler, izEkle, izCiz, tozlar, elde, ekrana, kureGor, boyut(w, h) { W = w; H = h; }, cz, get iki() { return iki; } };
 })(this);

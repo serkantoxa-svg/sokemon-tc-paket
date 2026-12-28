@@ -1,4 +1,5 @@
 // Hikâye: bölümler ve adım motoru.
+const yolNk = (i, s) => { const q = D.YOL[i], m = D.yolN(q, s)[0]; return q.d === 'x' ? [s, m] : [m, s]; };
 const BOL = [
   { ad: 'Duran Saat', odul: 20, a: [
     { t: 'soz', s: [['anlat', 'Dün evden çıkarıldın. Geceyi bu bankta geçirdin. Cebinde 20 lira, bileğinde dedenden kalan saat var.'], ['anlat', 'Saat bu sabah 08.05’te durdu. Sonra her şey durdu.'], ['sen', 'Kuş havada asılı kaldı. Ben hâlâ yürüyebiliyorum. Bunu ben mi yaptım?']] },
@@ -132,6 +133,35 @@ const BOL = [
     { t: 'yuz', id: 'vera', p: [0, 24], m: 'Vera meydanda. Onunla konuş', k: 'vera2', sec: [['Kızının anısını ona ver', 'ver'], ['Onu Aylin’e teslim et', 'teslim']], s: [['vera', 'Bitti. Her şeyi bozdun. O sabahı bir daha göremeyeceğim.'], ['sen', 'Kızın hangi sabahtı?'], ['vera', 'Sıradan bir sabah. Saçını örüyordum. Acele ettim, iyi bakmadım yüzüne.'], ['anlat', 'Toplayıcının içinde tek bir an kaldı: Vera’nın kendi anısı. Karar senin.']] },
     { t: 'soz', s: [['anlat', 'Binlerce kum saati kırıldı. Dakikalar sahiplerine döndü. Kemal Amca adını, bir genç ilk öpücüğünü, bir nine düğününü hatırladı.'], ['selin', 'Bir dakika... Fazladan bir an kaldı. 08.05! Deden çıkabilir!'], ['dede', 'Ohh. Belim tutulmuş. Kaç yıl oldu? Çay var mı?']] },
     { t: 'son2' }] },
+  { ad: 'Yarım Albüm', odul: 300, a: [
+    { t: 'soz', s: [['dede', 'Kırk yıl önce babaannenle bir motora atlayıp dört şehir gezdik. Her yerde bir fotoğraf çektik.'], ['dede', 'Albüm duruyor ama resimler bembeyaz. Vera’nın kulesi o yolculuğu da almış olmalı.'], ['sen', 'O zaman yeniden çekeriz. İlk durak neresiydi?'], ['dede', 'Ovacık. Harmanın kokusu hâlâ burnumda. Şehrin batı kapısından çık, yeşil tabelayı gör, dümdüz git.']] },
+    { t: 'bin', k: 'motor', p: [-64.8, 30, 0], m: 'Dedenin eski motoruna bin' },
+    { t: 'git', p: [-262, 0], r: 13, m: 'Batı çıkışındaki yeşil tabelanın altından geç' },
+    { t: 'tur', p: [yolNk(0, -330), yolNk(0, -420), yolNk(0, -510), [-580, 0]], sure: 75, m: 'Ovacık yolunda işaretleri izle' },
+    { t: 'yuz', id: 'hasan', tur: 0, b: ['#7a8f4a', '#4a4038', '#b98a62', '#8a8580'], p: [-618, 8], m: 'Ovacık’taki Çiftçi Hasan’la konuş', s: [['hasan', 'O motoru tanıdım! Deden harman yerinde az daha ambara giriyordu onunla.'], ['hasan', 'Şu köşede çekmişlerdi resmi. Geç dur, ben çekerim.'], ['anlat', 'Işık bir an sarardı. Albümün ilk sayfasına iki genç yüz geri geldi.']] }] },
+  { ad: 'Çöl Yolu', odul: 340, a: [
+    { t: 'soz', s: [['dede', 'İkinci resim Kızıltaş’ta. O yolda bize iki serseri takılmıştı, benzinimizi çalacaklardı.'], ['sen', 'Kırk yıl geçti dede, hâlâ orada değillerdir.'], ['dede', 'Oğulları vardır.']] },
+    { t: 'bin', k: 'spor', p: [-694, 24, 0], m: 'Ovacık’ın batısında bırakılan spor arabaya bin' },
+    { t: 'tur', p: [yolNk(1, -730), yolNk(1, -800), yolNk(1, -870), yolNk(1, -940), yolNk(1, -1010)], sure: 50, m: 'Çöl yolunu süre bitmeden geç' },
+    { t: 'kavga', p: [-1050, 30], n: 3, m: 'Yolu kesen haydutları durdur' },
+    { t: 'konus', k: 'bakirA', m: 'Bakırcı Halil’e albümü göster', s: [['bakirA', 'Bu tepsiyi babaannen almıştı benden, pazarlık ede ede dükkânı batırıyordu.'], ['anlat', 'İkinci fotoğraf da renklendi. Halil’in dükkânının önünde gülen bir kadın var.']] }] },
+  { ad: 'Kar Zinciri', odul: 380, a: [
+    { t: 'soz', s: [['dede', 'Üçüncü resim karda. Yaylabaşı’ndan geçerken yolda kalan bir otobüse yardım etmiştik.'], ['selin', 'Meteoroloji fırtına diyor. Kuzey yolunda frene erken bas, orada araba kayar!']] },
+    { t: 'bin', k: 'kamyonet', p: [244.8, -204, 0], m: 'Kuzey kapısındaki kamyonete bin' },
+    { t: 'tur', p: [yolNk(4, -300), yolNk(4, -400), yolNk(4, -500), yolNk(4, -600), [240, -700]], sure: 80, m: 'Kuzey yolundan Yaylabaşı’na çık' },
+    { t: 'yuz', id: 'coban', tur: 0, b: ['#8a6a48', '#3a322a', '#b98a62', '#5a4030'], p: [248, -772], m: 'Yaylabaşı’nda Çoban Memiş’le konuş', s: [['coban', 'Karlıdağ yolunda bir minibüs kaldı, içinde çocuklar var. Benim eşek kar sevmez, sen git.']] },
+    { t: 'tur', p: [yolNk(5, -870), yolNk(5, -950), yolNk(5, -1030), yolNk(5, -1100)], sure: 60, m: 'Karlı yoldan minibüse yetiş' },
+    { t: 'konus', k: 'kartalA', iyi: 6, m: 'Karlıdağ’da Kürkçü Nadir’e haber ver', s: [['kartalA', 'Çocuklar indi, hepsi sıcacık. Kırk yıl önce de biri gelmişti böyle, elinde albümle.'], ['anlat', 'Üçüncü sayfada kar yağmaya başladı. Fotoğrafın içinde, gerçekten.']] }] },
+  { ad: 'Köprünün Öbür Ucu', odul: 420, a: [
+    { t: 'soz', s: [['dede', 'Dördüncü resim Mercan’da. Köprü yoktu, sandalla geçmiştik. Babaannen küreği düşürdü, akşama kadar güldük.']] },
+    { t: 'git', p: [-120, 249], r: 12, m: 'Güney çıkışından köprüye gel' },
+    { t: 'tur', p: [[-120, 420, 7], [-120, 620, 7], [-120, 820, 7], [-120, 1020, 7], [-120, 1160]], sure: 110, m: 'Köprüyü bir araçla baştan sona geç' },
+    { t: 'konus', k: 'turkuazO', m: 'Kaptan Sinan’ı bul', s: [['turkuazO', 'O kürek hâlâ bende! Babam denizden bulmuş, üstüne tarih kazımış.'], ['turkuazO', 'Al götür. Yerini bulsun.'], ['anlat', 'Dördüncü fotoğraf dalga sesiyle doldu.']] }] },
+  { ad: 'Eve Dönüş', odul: 700, a: [
+    { t: 'soz', s: [['selin', 'Albümde beşinci bir boş yer var. Altında tarih yok, yalnızca "torunumla" yazıyor.'], ['sen', 'O daha çekilmemiş.']] },
+    { t: 'git', p: [-26, 40], r: 14, m: 'Zaman’a, meydana dön' },
+    { t: 'selfie', m: 'Meydanda bir selfie çek (Telefon, Sosyal)' },
+    { t: 'soz', s: [['dede', 'Dur, gözlüğümü takayım... Bir dakika, zaten takılıymış.'], ['anlat', 'Saat 08.05’i gösteriyordu. Sonra 08.06 oldu.']] }] },
   { ad: 'Serbest oyun', a: [{ t: 'serbest' }] }
 ];
 let ad_ = null, hel = []; const bolum = () => BOL[Math.min(S.hik.b, BOL.length - 1)], adimlar = () => bolum().a.flatMap(a => a.t === 'dal' ? (a[S.secim[a.k || 'riza']] || a.ihbar || a.hayir) : [a]), adim = () => adimlar()[S.hik.a], noktaP = p => ({ x: p[0], z: p[1], y: p[2] ?? D.zemin(p[0], 1.2, p[1]) });
@@ -144,7 +174,7 @@ function adimBasla() {
   if (a.t === 'tur') { Q.hd = noktaP(a.p[0]); if (D.yer(...a.p[0]) < D.SU) Q.hd.y = D.SU; Q.r = 11; } if (a.t === 'halka') Q.hd = { x: a.p[0][0], y: a.p[0][1], z: a.p[0][2] }; if (a.t === 'selfie') Q.n0 = S.ist.sf || 0;
   if (a.t === 'gizli') { Q.hd = noktaP(a.p); Q.r = 3; Q.gor = 0; a.n.forEach((n, i) => { const k = { ...F, id: 'bekci', ad: 'Bekçi', ...noktaP(n), nob: n, yo: 1, hiz: 1.5 + i * .15, b: boya(['#16181f', '#0f1116', sec(TEN), '#1c1410']), boy: 1.04 }; kisiler.push(k); hel.push(k); }); }
   if (a.t === 'kavga') { Q.hd = noktaP(a.p); for (let i = 0; i < a.n; i++) { const u = i / a.n * 6.28, k = { ...yaya(), ad: 'Dakika Adamı', dil: 'tr', tur: 0, x: a.p[0] + Math.cos(u) * 3.4, z: a.p[1] + Math.sin(u) * 3.4, gorev: 1, adam: 1, sucl: 1, cesur: 1, hp: 3, dur: 9, b: boya(['#16181f', '#0f1116', sec(TEN), sec(SAC)]), boy: 1.05 }; k.y = D.zemin(k.x, 1.5, k.z); kisiler.push(k); hel.push(k); } }
-  if (a.t === 'yuz') { const k = { ...F, id: a.id, ad: KIM[a.id], tur: 1, ...noktaP(a.p), b: boya(['#a31f38', '#1a1a20', '#e6bd9c', '#1b1210']) }; kisiler.push(k); hel.push(k); Q.kisi2 = k; Q.hd = { x: k.x, y: k.y, z: k.z }; }
+  if (a.t === 'yuz') { const k = { ...F, id: a.id, ad: KIM[a.id], tur: a.tur ?? 1, ...noktaP(a.p), b: boya(a.b || ['#a31f38', '#1a1a20', '#e6bd9c', '#1b1210']) }; kisiler.push(k); hel.push(k); Q.kisi2 = k; Q.hd = { x: k.x, y: k.y, z: k.z }; }
   if (a.t === 'son2') setTimeout(ileri, 600);
   if (a.t === 'kovala') { const k = { ...F, id: a.id, ad: KIM[a.id], ...noktaP(a.p[0]), b: boya(a.b || ['#5b2a86', '#1c1626', '#d6a27c', '#e9e2ff']), parla: a.b ? .12 : .35 }; kisiler.push(k); hel.push(k); }
   if (a.t === 'capa') for (let q = 0; q < 4; q++) { const n = { tip: 'capa', ad: 'Çapa', x: -3 + q * 2, z: 10.5, y: .2, yon: 0, gorev: 1 }; esyalar.push(n); hel.push(n); }
@@ -152,7 +182,7 @@ function adimBasla() {
 }
 function ileri() {
   const l = adimlar(); if (S.hik.a + 1 < l.length) S.hik.a++; else if (S.hik.b < BOL.length - 1) {
-    const b = bolum(); S.hik.b++; S.hik.a = 0; if (b.odul) para(b.odul * S.enf, '', 'Hikâye ödülü'); if (b.ad === 'Zamanın Sahibi') { S.sonu2 = 1; SES.gorev(); dedeKoy(); panel('Zamanın sahibi', `<p>${S.secim.vera2 === 'ver' ? 'Vera, kızının saçını bir kez daha ördü. Bu sefer acele etmedi. Sabah olunca şirketin anahtarlarını sana bırakıp gitti.' : 'Vera, Aylin’in arabasına sessizce bindi. Dosyası artık boş değil. Şirketin parası, zamanı çalınan insanlara dağıtıldı.'}</p><p>Deden artık her gün meydandaki bankın yanında. Uğra, çay iç, anlat. Dışarıda bir şehir dolusu insan ve bolca zamanın var.</p>`, [{ y: 'Oynamaya devam', sinif: 'ozel', f: kapat }]); } else if (b.ad !== 'Son An') tost(`Bölüm tamam: ${b.ad}`, 'gorev'); else { S.sonu = 1; S.mor = S.secim.son === 'ac' ? 1 : 0; SES.gorev(); panel(S.mor ? 'Küçük bir kapı' : 'Saat yeniden işliyor', `<p>${S.mor ? 'Gökyüzü biraz mor kaldı. Her akşam 08.05’te duran saatin içinden dedenin sesi geliyor. Anlatacak çok şeyin var.' : 'Çatlak kapandı. Dedenin saati bileğinde yeniden işlemeye başladı. Herkes mor gökyüzünü tuhaf bir hava olayı sandı.'}</p><p>Birinci kitap bitti. Ama saatin arka kapağı neden gevşedi? <b>İkinci kitap: Çalınan Dakikalar</b> başlıyor.</p>`, [{ y: 'Devam', f: kapat }]); }
+    const b = bolum(); S.hik.b++; S.hik.a = 0; if (b.odul) para(b.odul * S.enf, '', 'Hikâye ödülü'); if (b.ad === 'Zamanın Sahibi') { S.sonu2 = 1; SES.gorev(); dedeKoy(); panel('Zamanın sahibi', `<p>${S.secim.vera2 === 'ver' ? 'Vera, kızının saçını bir kez daha ördü. Bu sefer acele etmedi. Sabah olunca şirketin anahtarlarını sana bırakıp gitti.' : 'Vera, Aylin’in arabasına sessizce bindi. Dosyası artık boş değil. Şirketin parası, zamanı çalınan insanlara dağıtıldı.'}</p><p>Deden artık her gün meydandaki bankın yanında. Uğra, çay iç, anlat. Dışarıda bir şehir dolusu insan ve bolca zamanın var.</p>`, [{ y: 'Oynamaya devam', sinif: 'ozel', f: kapat }]); } else if (b.ad === 'Eve Dönüş') { S.sonu3 = 1; SES.gorev(); panel('Uzun Yol', '<p>Beşinci fotoğraf albümdeki boş yere tam oturdu. Deden uzun uzun baktı, sonra saate değil, sana döndü.</p><p>“Yol kısaymış,” dedi. “Uzun olan, çıkmaya karar vermekmiş.” Haritada daha gidilmemiş yüzlerce şehir var.</p>', [{ y: 'Oynamaya devam', sinif: 'ozel', f: kapat }]); } else if (b.ad !== 'Son An') tost(`Bölüm tamam: ${b.ad}`, 'gorev'); else { S.sonu = 1; S.mor = S.secim.son === 'ac' ? 1 : 0; SES.gorev(); panel(S.mor ? 'Küçük bir kapı' : 'Saat yeniden işliyor', `<p>${S.mor ? 'Gökyüzü biraz mor kaldı. Her akşam 08.05’te duran saatin içinden dedenin sesi geliyor. Anlatacak çok şeyin var.' : 'Çatlak kapandı. Dedenin saati bileğinde yeniden işlemeye başladı. Herkes mor gökyüzünü tuhaf bir hava olayı sandı.'}</p><p>Birinci kitap bitti. Ama saatin arka kapağı neden gevşedi? <b>İkinci kitap: Çalınan Dakikalar</b> başlıyor.</p>`, [{ y: 'Devam', f: kapat }]); }
   } adimBasla(); kaydet();
 }
 function adimBak(dg, dt) {

@@ -55,7 +55,7 @@ function uyuYeri(t, otr) {
 }
 const otur = sn => { O.otT = sn; };
 let isyT = 0, geceG = 0; function isyeriBak(dt) { // müşteriler, akşam uyarısı, yol işareti
-  O.otT = Math.max(0, (O.otT || 0) - dt); if (yolH && uzO(yolH.x, yolH.z) < 3) { if (yolH.tur !== 'uyku') yolH = null; } isyT -= dt; if (isyT > 0) return; isyT = 5 + rs() * 4;
+  O.otT = Math.max(0, (O.otT || 0) - dt); if (yolH && yolH.tur !== 'sehir' && uzO(yolH.x, yolH.z) < 3) { if (yolH.tur !== 'uyku') yolH = null; } isyT -= dt; if (isyT > 0) return; isyT = 5 + rs() * 4;
   const g = S.saat < 360 ? S.gun - 1 : S.gun; if (gecemi() && !evin() && geceG !== g && S.uyku < 80 && !is && !S.ara && !(S.hapis > 0) && !O.arac && S.hik.b + S.hik.a > 0) { geceG = g; const y = uykuYerleri().find(y => y.t); if (y) { yolH = { x: y.x, z: y.z, y: y.y, ad: y.ad, tur: 'uyku' }; tost(`Hava karardı ve evin yok. En yakın yer: ${y.ad}, ${Math.round(uzO(y.x, y.z))} m. Ötekiler telefonda.`, 'gorev'); } }
   if (S.marka) for (const id in S.sube) { const b = S.sube[id]; if (!b.per || !b.stok || uzO(b.x, b.z) > 70 || S.saat < 480 || S.saat > 1320 || (b.bug || 0) >= talep(b)) continue; const k = kisiler.find(k => k.tip === 'yaya' && !(k.korku > 0) && !k.takip && k.dur <= 0 && Math.hypot(k.x - b.x, k.z - b.z) < 16); if (!k) continue; b.stok--; b.bug = (b.bug || 0) + 1; b.kasa += satF(b); k.dur = 3; k.yon = Math.atan2(b.x - k.x, -(b.z - k.z)); k.sozt = 3; k.soz = sec([`${S.marka.ad} ${SEKTOR[S.marka.sek].soz} harika!`, `Bir tane de bana, lütfen.`, `${S.marka.ad}? Bunu herkes konuşuyor.`]); if (uzO(b.x, b.z) < 14) SES.para(); }
 }
