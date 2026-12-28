@@ -76,6 +76,10 @@
     #ifdef YAPRAK
     uniform sampler2D uYap;
     #endif
+    #ifdef YUZ
+    uniform sampler2D uYuz;
+    void yuzBoya(inout vec3 c,vec3 l){if(vU<-1.5){float t=texture2D(uDok,vec2(l.x*3.1+l.z*2.6,l.y*.22)).r;c*=.72+.56*t;return;}if(vU>-1.08)return;bool k=vU<-1.22;vec2 q=(l.xy/1.6-vec2(k?-.014:-.005,1.58))*5.;if(abs(q.x)>.5||abs(q.y)>.5)return;vec4 y=texture2D(uYuz,vec2(.25-q.x*.5+(k?.5:0.),q.y+.5));c=sqrt(c)*(1.-y.a)+y.rgb;c*=c;}
+    #endif
     vec3 kabar(vec3 n,float h){vec3 sx=dFdx(vP),sy=dFdy(vP),a=cross(sy,n),b=cross(n,sx);float d=dot(sx,a);return normalize(abs(d)*n-sign(d)*(dFdx(h)*a+dFdy(h)*b)+n*1e-7);}
     vec3 oda(vec2 p,vec2 B,vec3 v,float z){float D=3.+1.6*fract(z*17.),tx=(v.x>0.?B.x-p.x:p.x)/max(abs(v.x),.001),ty=(v.y>0.?B.y-p.y:p.y)/max(abs(v.y),.001),tz=D/max(v.z,.02),t=min(min(tx,ty),tz);vec3 h=vec3(p,0.)+v*t;float q=fract(z*5.3);
       vec3 du=q<.33?vec3(.60,.50,.36):q<.66?vec3(.36,.47,.52):vec3(.58,.38,.31),c;if(t==tz){c=du;c=mix(c,vec3(.20,.12,.07),step(h.y,B.y*(.28+.3*fract(z*9.)))*step(.22,fract(h.x*.5+z*7.)));c=mix(c,vec3(.75,.62,.30),step(abs(h.x-B.x*.5),.36)*step(abs(h.y-B.y*.7),.2));}else if(t==ty)c=v.y>0.?vec3(.78,.75,.68):vec3(.28,.17,.10)*(.8+.4*step(.5,fract(h.x*2.)));else c=du*.8;
@@ -84,6 +88,9 @@
     void main(){vec3 n=normalize(vN),V=uGoz-vP;float u=length(V);V/=u;vec3 c=vR.rgb*vR.rgb;float m=floor(vR.a*255.+.5),par=0.,al=1.,ao=1.;vec3 ek=vec3(0.);float ekk=0.,hh=0.;
       vec2 uv=abs(n.y)>.6?vL.xz:abs(n.x)>.6?vL.zy:vL.xy;vec4 d=texture2D(uDok,uv*.23);float yakin=smoothstep(140.,30.,u);
       if(m<.5){c*=vU<-.1?.93+.14*d.r:.84+.32*d.r;hh=d.r*.004;}
+      #ifdef YUZ
+      if(vU<-.9)yuzBoya(c,vL);
+      #endif
       #ifdef YAPRAK
       else if(m>20.5&&m<22.5){vec4 y=texture2D(uYap,vL.xy);if(y.a<.4)discard;c*=y.rgb*1.25;}
       #endif
@@ -129,7 +136,7 @@
       if(m!=2.&&(m<20.5||m==24.)&&vU>-.1&&hh!=0.&&u<38.)n=kabar(n,hh*smoothstep(38.,6.,u));
       #endif
       float ic=uIc;float yuk=vP.y;if(abs(n.y)<.7&&max(abs(vP.x-uSeh.x),abs(vP.z-uSeh.y))<uSeh.z+6.)ao=mix(.6,1.,smoothstep(-.1,2.4,yuk));
-      float gg=golge(),L=max(dot(n,uGunes),0.);if(m==15.||(m>20.5&&m<22.5))L=L*.72+.2+.35*pow(max(dot(-V,uGunes),0.),3.);if(vU<-.5&&vU>-1.5)L=mix(L,max(dot(n,uGunes)*.6+.4,0.)*.9,.45);L*=gg;vec3 hem=mix(uOrt*vec3(.62,.55,.46),uOrt,n.y*.5+.5);vec3 s=c*(hem*ao+uIsik*L);if(vU<-.5&&vU>-1.5)s+=c*vec3(.30,.09,.04)*uIsik*gg*smoothstep(.0,.35,L)*(1.-smoothstep(.35,.8,L))*.35;if(vU<-1.5){vec3 hR=normalize(uGunes+V);float hs=dot(n,hR);s+=uIsik*gg*vec3(.10,.085,.07)*pow(max(1.-abs(hs-.86)*4.,0.),2.);}if(vU<-.5)s+=uOrt*.10*pow(1.-max(dot(n,V),0.),3.);
+      float gg=golge(),L=max(dot(n,uGunes),0.);if(m==15.||(m>20.5&&m<22.5))L=L*.72+.2+.35*pow(max(dot(-V,uGunes),0.),3.);if(vU<-.5&&vU>-1.5)L=mix(L,max(dot(n,uGunes)*.6+.4,0.)*.9,.45);L*=gg;vec3 hem=mix(uOrt*vec3(.62,.55,.46),uOrt,n.y*.5+.5);vec3 s=c*(hem*ao+uIsik*L);if(vU<-.5&&vU>-1.5)s+=c*vec3(.30,.09,.04)*uIsik*gg*smoothstep(.0,.35,L)*(1.-smoothstep(.35,.8,L))*.16;if(vU<-1.5){vec3 hR=normalize(uGunes+V);float hs=dot(n,hR);s+=uIsik*gg*vec3(.05,.044,.038)*pow(max(1.-abs(hs-.86)*4.,0.),2.);}if(vU<-.5)s+=uOrt*.10*pow(1.-max(dot(n,V),0.),3.);
       s+=c*ic*vec3(1.02,.86,.66)*(.74+.22*n.y);
       if(uGece>.02&&max(abs(vP.x-uSeh.x),abs(vP.z-uSeh.y))<uSeh.z+3.){vec2 q=vP.xz-uSeh.xy,r=abs(mod(q+uSeh.z,60.)-30.);vec2 a=vec2(min(r.x,abs(r.x-23.4)),abs(r.y-23.4));if(uSeh.w>.5&&max(abs(q.x),abs(q.y))<54.){vec2 t=abs(q);a=vec2(min(length(t-18.),min(length(t-vec2(48.,0.)),length(t-vec2(0.,48.)))),0.);}float h=4.6-vP.y,dd=dot(a,a)+h*h;float yon=clamp((n.y*h+1.5)/sqrt(dd+.1),.12,1.);s+=c*vec3(5.2,3.3,1.55)*uGece*yon*9./(6.+dd*1.5)*step(-.4,h);}
       if(par>0.){vec3 R=reflect(-V,n);float fr=par*(.05+.6*pow(1.-max(dot(n,V),0.),4.));if(fr>.014)s=mix(s,cev(R),fr*(1.-ic*.6)*smoothstep(.014,.024,fr));s+=uIsik*gg*par*(pow(max(dot(R,uGunes),0.),90.)*1.6+pow(max(dot(R,uGunes),0.),12.)*.08);}
@@ -152,22 +159,24 @@
   const UZUV = `uniform vec4 uK,uQ;uniform vec3 uS,uPv;uniform vec2 uYur;uniform float uYat,uRag;uniform vec4 uRq[9],uRp[9];vec3 dq(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
     void yat(inout vec3 p,inout vec3 n){if(uQ.w<.99999){p=dq(uQ,p-uPv)+uPv;n=dq(uQ,n);}if(uYat>.01){float a=uYat*1.5708,s=sin(a),c=cos(a);p=vec3(p.x,p.y*c-p.z*s+.15*uYat,p.y*s+p.z*c-.9*uYat);n=vec3(n.x,n.y*c-n.z*s,n.y*s+n.z*c);}}
     void don2(inout vec3 p,inout vec3 n,float y,float a){float s=sin(a),c=cos(a),q=p.y-y;p.yz=vec2(y+q*c-p.z*s,q*s+p.z*c);n.yz=vec2(n.y*c-n.z*s,n.y*s+n.z*c);}
-    void uzuv(float u,inout vec3 p,inout vec3 n){if(uRag>.5){int j=int(u);p=dq(uRq[j],p)+uRp[j].xyz;n=dq(uRq[j],n);return;}if(u<.5)return;float kol=(u<2.5||(u>4.5&&u<6.5))?1.:0.,sag=mod(u-1.,2.),y=(kol>.5)==(sag<.5)?1.:-1.,g=abs(uYur.y),sel=(uYur.y<0.&&kol>.5&&sag>.5)?1.:0.;if(uYur.y<0.)g=0.;
+    void uzuv1(float u,inout vec3 p,inout vec3 n){float kol=(u<2.5||(u>4.5&&u<6.5))?1.:0.,sag=mod(u-1.,2.),y=(kol>.5)==(sag<.5)?1.:-1.,g=abs(uYur.y),sel=(uYur.y<0.&&kol>.5&&sag>.5)?1.:0.;if(uYur.y<0.)g=0.;
       if(u>4.5){if(kol>.5)don2(p,n,1.1,sel>.5?(uYur.y<-1.5?(1.-uYur.x)*2.1:.35+.4*sin(uYur.x*3.)):.16+g*(.9+.35*sin(uYur.x)*y));else don2(p,n,.47,-g*1.5*max(0.,cos(uYur.x)*y)-.03);}
       if(kol>.5)don2(p,n,1.36,sel>.5?(uYur.y<-1.5?.35+uYur.x*1.25:2.5):sin(uYur.x)*g*y*.9);else don2(p,n,.86,sin(uYur.x)*g*y);}
+    void uzuv(float u,inout vec3 p,inout vec3 n){if(uRag>.5){int j=int(u);p=dq(uRq[j],p)+uRp[j].xyz;n=dq(uRq[j],n);return;}float g0=max(uYur.y,0.),h0=p.y,tw=(u>.5&&(u<2.5||(u>4.5&&u<6.5)))?1.:smoothstep(.88,1.3,h0)*(1.-.8*smoothstep(1.42,1.54,h0));if(u>.5)uzuv1(u,p,n);if(g0>0.){float a=-sin(uYur.x)*.20*g0*tw,s=sin(a),c=cos(a);p.xz=vec2(p.x*c-p.z*s,p.x*s+p.z*c);n.xz=vec2(n.x*c-n.z*s,n.x*s+n.z*c);float e=smoothstep(.55,1.,g0)*.13*step(.86,h0+step(.5,tw));don2(p,n,.86,-e*max(tw,smoothstep(.86,1.,h0)));}}
+    void uzuvK(float k,inout vec3 p,inout vec3 n){float b=floor(k*.1+.001),u=k-b*10.;if(b<.5){uzuv(u,p,n);return;}vec3 q=p,m=n;uzuv(u,p,n);uzuv(u>4.5?u-4.:0.,q,m);b/=11.;p=mix(p,q,b);n=mix(n,m,b);}
     vec3 dunyaya(vec3 p){float s=sin(uK.w),c=cos(uK.w);return vec3(p.x*c-p.z*s,p.y,p.x*s+p.z*c);}`;
   const V2 = `attribute vec3 aP;attribute vec4 aN,aR;uniform mat4 uVP,uGM;uniform float uZaman;uniform vec3 uB[5];varying vec3 vP,vN,vL;varying vec4 vR;varying float vU;` + UZUV + `
     #ifdef IKI
     varying vec3 vG;
     #endif
-    void main(){vec3 p=aP,n=aN.xyz;float m=floor(aR.a*255.+.5);vR=aR;vL=aP*1.6;vU=-.25;if(uYur.y==0.&&uYat<.5&&uRag<.5&&aN.w>0.){float k=floor(aN.w*127.+.5);if(k<2.5||(k>4.5&&k<6.5))don2(p,n,1.36,.05*sin(uZaman*1.1+uK.x*3.+k));}uzuv(floor(aN.w*127.+.5),p,n);
-      if(m>9.5&&(m<14.5||m>19.5)){int i=m>19.5?0:int(m-10.+.5);vec3 b=i==0?uB[0]:i==1?uB[1]:i==2?uB[2]:i==3?uB[3]:uB[4];vR=vec4(b*aR.rgb,m>19.5?17./255.:0.);if(i==2)vU=-1.;if(i==3)vU=-2.;}
+    void main(){vec3 p=aP,n=aN.xyz;float m=floor(aR.a*255.+.5);vR=aR;vL=aP*1.6;vU=-.25;if(uYur.y==0.&&uYat<.5&&uRag<.5&&aN.w>0.){float k=floor(aN.w*127.+.5),b=floor(k*.1+.001);k-=b*10.;if(k<2.5||(k>4.5&&k<6.5))don2(p,n,1.36,.05*(k>4.5?1.:1.-b/11.)*sin(uZaman*1.1+uK.x*3.+mod(k-1.,4.)));}uzuvK(floor(aN.w*127.+.5),p,n);
+      if(m>9.5&&(m<14.5||m>19.5)){int i=m>24.5?2:m>19.5?0:int(m-10.+.5);vec3 b=i==0?uB[0]:i==1?uB[1]:i==2?uB[2]:i==3?uB[3]:uB[4];if(m<14.5||m>24.5)b=mix(vec3(dot(b,vec3(.3,.58,.12))),b,i==2?.80:.86);vR=vec4(b*aR.rgb,m>19.5&&m<24.5?17./255.:0.);if(i==2)vU=m>25.5?-1.3:m>24.5?-1.15:-1.;if(i==3)vU=-2.;}
       p*=uS;if(uYur.y>0.)p.y+=abs(cos(uYur.x))*.03*min(1.,abs(uYur.y));yat(p,n);vP=dunyaya(p)+uK.xyz;vN=dunyaya(uYat>.01?n:n/uS);
       #ifdef IKI
       vG=(uGM*vec4(vP+normalize(vN)*.06,1.)).xyz*.5+.5;
       #endif
       gl_Position=uVP*vec4(vP,1.);}`;
-  const VY = `attribute vec3 aP;attribute vec4 aN;uniform mat4 uVP;uniform vec3 uGunes;` + UZUV + `void main(){vec3 p=aP,n=aN.xyz;uzuv(floor(aN.w*127.+.5),p,n);p*=uS;yat(p,n);p=dunyaya(p);p.xz-=uGunes.xz/max(uGunes.y,.3)*p.y;p.y=.035;gl_Position=uVP*vec4(p+uK.xyz,1.);}`;
+  const VY = `attribute vec3 aP;attribute vec4 aN;uniform mat4 uVP;uniform vec3 uGunes;` + UZUV + `void main(){vec3 p=aP,n=aN.xyz;uzuvK(floor(aN.w*127.+.5),p,n);p*=uS;yat(p,n);p=dunyaya(p);p.xz-=uGunes.xz/max(uGunes.y,.3)*p.y;p.y=.035;gl_Position=uVP*vec4(p+uK.xyz,1.);}`;
   const FY = `precision mediump float;uniform float uKoyu;void main(){gl_FragColor=vec4(0.,.01,.04,uKoyu);}`;
   const VG = `attribute vec3 aP;uniform mat4 uGM;uniform vec2 uKay;void main(){gl_Position=uGM*vec4(aP.x+uKay.x,aP.y,aP.z+uKay.y,1.);}`, FG = `precision mediump float;void main(){gl_FragColor=vec4(1.);}`;
   const VG2 = `attribute vec3 aP;attribute vec4 aN,aR;uniform mat4 uGM;uniform vec2 uKay;varying vec3 vT;void main(){float m=floor(aR.a*255.+.5),k=floor(aN.w*127.+.5);vT=vec3(((k>1.5&&k<3.5?.99:.01)+(m-21.))*.5,k>2.5?.99:.01,m>20.5&&m<22.5?1.:0.);gl_Position=uGM*vec4(aP.x+uKay.x,aP.y,aP.z+uKay.y,1.);}`, FG2 = `precision mediump float;uniform sampler2D uYap;varying vec3 vT;void main(){if(vT.z>.5&&texture2D(uYap,vT.xy).a<.4)discard;gl_FragColor=vec4(1.);}`;
@@ -200,6 +209,10 @@
     #endif
     #ifdef YAPRAK
     uniform sampler2D uYap;
+    #endif
+    #ifdef YUZ
+    uniform sampler2D uYuz;
+    void yuzBoya(inout vec3 c,highp vec3 l){if(vU<-1.5){float t=texture2D(uDok,vec2(l.x*3.1+l.z*2.6,l.y*.22)).r;c*=.72+.56*t;return;}if(vU>-1.08)return;bool k=vU<-1.22;highp vec2 q=(l.xy/1.6-vec2(k?-.014:-.005,1.58))*5.;if(abs(q.x)>.5||abs(q.y)>.5)return;vec4 y=texture2D(uYuz,vec2(.25-q.x*.5+(k?.5:0.),q.y+.5));c=sqrt(c)*(1.-y.a)+y.rgb;c*=c;}
     #endif
     highp float zar(highp vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
     vec3 gokR(vec3 d){return mix(uSis,uTepe,1.-exp(-clamp(d.y,0.,1.)*3.6));}
@@ -250,6 +263,9 @@
       else if(m==24.)c*=.45+.8*d.r;
       else if(m==17.||m==20.)par=1.;
       else c*=vU<-.1?1.:.84+.3*d.r;}
+      #ifdef YUZ
+      if(vU<-.9)yuzBoya(c,vL);
+      #endif
       float L=max(dot(n,uGunes),0.);if(y>.5)L=L*.72+.24;
       #ifdef IKI
       if(uGolV.x>.5){vec2 k=abs(vG.xy-.5);if(max(k.x,k.y)<.49&&vG.z<1.)L*=texture(uGol,vec3(vG.xy,vG.z-.0016));}
@@ -279,6 +295,10 @@
     doku = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, doku); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const a = gl.getExtension('EXT_texture_filter_anisotropic'); if (a) gl.texParameterf(gl.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, 4);
   }
   // yaprak ve çim dokusu: solda yaprak kümesi, sağda çim öbeği
+  let yuzD = null; function yuzKur() { // yüz boyası: yuz.js çizer, bir kez yüklenir
+    yuzD = gl.createTexture(); gl.activeTexture(iki ? gl.TEXTURE9 : gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, yuzD); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, yuzCiz()); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.activeTexture(gl.TEXTURE0);
+  }
   let yapD = null; function yaprakKur() {
     const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'); let t = 11; const rr = () => (t = t * 16807 % 2147483647) / 2147483647;
     for (let i = 0; i < 74; i++) { const a = rr() * 6.283, u = Math.sqrt(rr()) * 98, X = 128 + Math.cos(a) * u, Y = 128 + Math.sin(a) * u, l = 17 + rr() * 11, k = 120 + i * 1.35 + rr() * 34; x.save(); x.translate(X, Y); x.rotate(a + (rr() - .5) * 1.9); x.fillStyle = `rgb(${k * .95 | 0},${k | 0},${k * .82 | 0})`; x.beginPath(); x.moveTo(-l, 0); x.quadraticCurveTo(-l * .1, -l * .62, l, 0); x.quadraticCurveTo(-l * .1, l * .62, -l, 0); x.fill(); x.strokeStyle = `rgba(255,255,220,.35)`; x.lineWidth = 1.4; x.beginPath(); x.moveTo(-l, 0); x.lineTo(l * .8, 0); x.stroke(); x.restore(); }
@@ -309,7 +329,7 @@
     const oz = ['aP', 'aN', 'aR']; PA = {}; P3A = []; PG2 = prog(VG2, FG2, oz); if (iki) PS = { kuc: prog(VS, FKUC, ['aP']), bul: prog(VS, FBUL, ['aP']), ao: prog(VS, FAO, ['aP']), isn: prog(VS, FISN, ['aP']), son: prog(VS, FSON, ['aP']) }; PG = prog(VG, FG, ['aP']); PY = prog(VY, FY, ['aP', 'aN']); PL = prog(VL, FL, ['aP']); { const e = gl.getExtension('WEBGL_debug_renderer_info'), a = String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); kart = { ad: a, yazilim: /swiftshader|llvmpipe|softpipe|basic render|software/i.test(a), zayif: /intel|radeon\(tm\) (r\d|vega|graphics)|mali|adreno|powervr/i.test(a) }; } kalite(bas(kart));
     dortgen = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, dortgen); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); dokuKur(); yaprakKur(); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.depthFunc(gl.LEQUAL); return gl;
   }
-  function kalite(k) { const y = !k ? '#define SADE 1\n' + (!iki || kart && kart.yazilim || typeof navigator !== 'undefined' && /Android|iPhone|iPad/.test(navigator.userAgent) ? '' : '#define ZEN 1\n') : iki && k > 1 ? '#define YUMUSAK 1\n' : '', oz = ['aP', 'aN', 'aR']; { const F = k ? FRAG : FHAF; PA[k] = PA[k] || [prog(V1, F, oz, y), prog(V1, F, oz, y + '#define YAPRAK 1\n'), prog(V2, F, oz, y)]; const g3 = k ? 1 : 0; P3 = P3A[g3] = P3A[g3] || prog(V3, g3 ? F3 : F3H, ['aP']); hafifMi = !k; } [P1, P1y, P2] = PA[k]; inceU = [.05, .09, .14][k]; sonK = iki ? k : 0; sonKur(); golgeKur([1024, 1536, 2048][k]); golHazir = null; if (iki && !bos) { bos = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, bos); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, 1, 1, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.activeTexture(gl.TEXTURE0); } }
+  function kalite(k) { const y = !k ? '#define SADE 1\n' + (!iki || kart && kart.yazilim || typeof navigator !== 'undefined' && /Android|iPhone|iPad/.test(navigator.userAgent) ? '' : '#define ZEN 1\n') : iki && k > 1 ? '#define YUMUSAK 1\n' : '', oz = ['aP', 'aN', 'aR']; { const F = k ? FRAG : FHAF; PA[k] = PA[k] || [prog(V1, F, oz, y), prog(V1, F, oz, y + '#define YAPRAK 1\n'), prog(V2, F, oz, y + '#define YUZ 1\n')]; const g3 = k ? 1 : 0; P3 = P3A[g3] = P3A[g3] || prog(V3, g3 ? F3 : F3H, ['aP']); hafifMi = !k; } [P1, P1y, P2] = PA[k]; inceU = [.05, .09, .14][k]; sonK = iki ? k : 0; sonKur(); golgeKur([1024, 1536, 2048][k]); golHazir = null; if (iki && !bos) { bos = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, bos); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, 1, 1, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.activeTexture(gl.TEXTURE0); } }
   function yukle(o) {
     const ox = Math.round(o.v[0] / BOL_) * BOL_, oz = Math.round(o.v[2] / BOL_) * BOL_, b = new ArrayBuffer(o.n * 20), f = new Float32Array(b), s = new Int8Array(b), u = new Uint8Array(b), mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9], v = o.v;
     for (let i = 0; i < o.n; i++) { const k = i * 11; for (let j = 0; j < 3; j++) { const q = v[k + j]; f[i * 5 + j] = j === 0 ? q - ox : j === 2 ? q - oz : q; if (q < mn[j]) mn[j] = q; if (q > mx[j]) mx[j] = q; s[i * 20 + 12 + j] = Math.round(v[k + 3 + j] * 127); u[i * 20 + 16 + j] = Math.max(0, Math.min(255, v[k + 7 + j])); } s[i * 20 + 15] = v[k + 6]; u[i * 20 + 19] = v[k + 10]; }
@@ -339,7 +359,7 @@
   }
   function ortak(P) {
     gl.useProgram(P.p); const f = (a, v) => { if (P[a]) gl.uniform1f(P[a], v); }, v3 = (a, v) => { if (P[a]) gl.uniform3fv(P[a], v); }; if (P.uGoz) gl.uniform3f(P.uGoz, K.x, K.y, K.z); v3('uGunes', isik.gunes); v3('uSis', isik.sis); v3('uTepe', isik.tepe); v3('uIsik', isik.isik); v3('uOrt', isik.ort); if (P.uSeh) gl.uniform4f(P.uSeh, seh[0] - K0[0], seh[1] - K0[1], seh[2], seh[3]); f('uGece', isik.gece); f('uDon', isik.don || 0); f('uZaman', isik.zaman); f('uSisK', isik.sisK); f('uParla', 0); f('uIc', isik.ic || 0); if (P.uVP) gl.uniformMatrix4fv(P.uVP, false, VP);
-    if (P.uDok) gl.uniform1i(P.uDok, 0); if (P.uYap) gl.uniform1i(P.uYap, 2); if (iki && P.uGol) { gl.uniform1i(P.uGol, 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, golT || bos); gl.activeTexture(gl.TEXTURE0); gl.uniform2f(P.uGolV, golT && golHazir ? 1 : 0, 1.1 / (golB || 1)); gl.uniformMatrix4fv(P.uGM, false, GM); } gl.bindTexture(gl.TEXTURE_2D, doku);
+    if (P.uDok) gl.uniform1i(P.uDok, 0); if (P.uYuz) { if (!yuzD) yuzKur(); gl.uniform1i(P.uYuz, iki ? 9 : 7); } if (P.uYap) gl.uniform1i(P.uYap, 2); if (iki && P.uGol) { gl.uniform1i(P.uGol, 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, golT || bos); gl.activeTexture(gl.TEXTURE0); gl.uniform2f(P.uGolV, golT && golHazir ? 1 : 0, 1.1 / (golB || 1)); gl.uniformMatrix4fv(P.uGM, false, GM); } gl.bindTexture(gl.TEXTURE_2D, doku);
   }
   function basla(i, l) { isik = i; cz.cag = cz.ucgen = 0; gl.depthRange(0, 1); if (l) golgeCiz(l, i.gunes); sonKur(); gl.bindFramebuffer(gl.FRAMEBUFFER, SF ? SF.m : null); gl.viewport(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); ozAc(1, 1, 1); }
   function sabitler(l, uzak) { ortak(P1); ozAc(1, 1, 1); for (const m of l) { const X = K.x + K0[0], Zz = K.z + K0[1], dx = Math.max(m.mn[0] - X, 0, X - m.mx[0]), dz = Math.max(m.mn[2] - Zz, 0, Zz - m.mx[2]); m.uz = dx * dx + dz * dz; } if (l.length > 1) l.sort((a, b) => a.uz - b.uz); let ic = 0; const cizM = (m, P) => { bagla(m); gl.uniform2f(P.uKay, m.ox - K0[0], m.oz - K0[1]); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); cz.cag++; cz.ucgen += m.n / 3; }, sg = m => m.uz <= uzak * uzak * (m.ince ? inceU : 1) && gorunur(m.mn, m.mx); for (const m of l) if (m.ince) ic = 1; else if (sg(m)) cizM(m, P1); if (ic) { ortak(P1y); ozAc(1, 1, 1); gl.disable(gl.CULL_FACE); for (const m of l) if (m.ince && sg(m)) cizM(m, P1y); gl.enable(gl.CULL_FACE); } }

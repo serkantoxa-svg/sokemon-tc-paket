@@ -2,10 +2,10 @@
 (function (g) {
   const TEL = g.Telefon || null, tut = {}, once = {}, bas = {}; let lx = 0, ly = 0, bx = 0, by = 0, kumandaVar = false, sonKumanda = -1e9, dokunma = matchMedia('(pointer:coarse)').matches;
   // Eylem -> Android tuş kodu. NORMAL: X=96 O=97 kare=99 ucgen=100 L1/R1=102/103 L2/R2=104/105. GENEL: telefonun kumandayı tanımadığı düzen (DualSense, Android 10).
-  const NORMAL = { zip: 96, geri: 97, vur: 97, et: 99, menu: 100, sar: 102, ileri: 103, yavas: 104, dur: 105, kos: 106, egil: 107, ayar: 108, harita: 109, kul: 19, birak: 20, slotS: 21, slotG: 22, l1: 102, r1: 103, alcal: -1, yukari: 19, asagi: 20, sol: 21, sag: 22 };
-  const GENEL = { zip: 97, geri: 98, vur: 98, et: 96, menu: 99, sar: 100, ileri: 101, yavas: 102, dur: 103, kos: 109, egil: 108, ayar: 105, harita: 104, kul: 19, birak: 20, slotS: 21, slotG: 22, l1: 100, r1: 101, alcal: -1, yukari: 19, asagi: 20, sol: 21, sag: 22 };
+  const NORMAL = { zip: 96, geri: 97, vur: 97, et: 99, menu: 100, sar: 102, ileri: 103, yavas: 104, dur: 105, kos: 106, egil: 107, ayar: 108, harita: 109, kul: 19, birak: 20, slotS: 21, slotG: 22, l1: 102, r1: 103, alcal: -1, yukari: 19, asagi: 20, sol: 21, sag: 22, bakis: 200 };
+  const GENEL = { zip: 97, geri: 98, vur: 98, et: 96, menu: 99, sar: 100, ileri: 101, yavas: 102, dur: 103, kos: 109, egil: 108, ayar: 105, harita: 104, kul: 19, birak: 20, slotS: 21, slotG: 22, l1: 100, r1: 101, alcal: -1, yukari: 19, asagi: 20, sol: 21, sag: 22, bakis: 200 };
   let ozel = null, genel = false, ogren = null; const duzen = () => ozel || (genel ? GENEL : NORMAL);
-  const WEB = [96, 97, 99, 100, 102, 103, 104, 105, 109, 108, 106, 107, 19, 20, 21, 22];
+  const WEB = [96, 97, 99, 100, 102, 103, 104, 105, 109, 108, 106, 107, 19, 20, 21, 22, 0, 200];
   const olu = v => Math.abs(v) < .14 ? 0 : (v - Math.sign(v) * .14) / .86;
   function pad() {
     let e = [0, 0, 0, 0], kod = null, tet = [0, 0], urun = '';
@@ -17,7 +17,7 @@
     if (kod.length || e.some(v => Math.abs(v) > .3)) sonKumanda = performance.now(); const D = duzen(); return { e: e.map(olu), kod, tet: [Math.max(tet[0], kod.includes(D.yavas) ? 1 : 0), Math.max(tet[1], kod.includes(D.dur) ? 1 : 0)].map((v, i) => tet[i] > .05 ? tet[i] : v) };
   }
   // ---------- klavye ve fare ----------
-  const TUS = { KeyW: 'w', KeyS: 's', KeyA: 'a', KeyD: 'd', ArrowUp: 'yukari', ArrowDown: 'asagi', ArrowLeft: 'sol', ArrowRight: 'sag', Space: 'zip', Enter: 'zip', KeyE: 'et', KeyF: 'dur', KeyQ: 'yavas', KeyZ: 'sar', KeyC: 'ileri', KeyG: 'birak', KeyX: 'kul', KeyV: 'slotG', KeyH: 'vur', KeyR: 'egil', ShiftLeft: 'kos', Tab: 'menu', KeyM: 'harita', Escape: 'geri' }, kl = {};
+  const TUS = { KeyW: 'w', KeyS: 's', KeyA: 'a', KeyD: 'd', ArrowUp: 'yukari', ArrowDown: 'asagi', ArrowLeft: 'sol', ArrowRight: 'sag', Space: 'zip', Enter: 'zip', KeyE: 'et', KeyF: 'dur', KeyQ: 'yavas', KeyZ: 'sar', KeyC: 'ileri', KeyG: 'birak', KeyX: 'kul', KeyV: 'slotG', KeyH: 'vur', KeyR: 'egil', ShiftLeft: 'kos', Tab: 'menu', KeyM: 'harita', F3: 'bakis', Escape: 'geri' }, kl = {};
   addEventListener('keydown', e => { if (/INPUT/.test(e.target.tagName)) return; if (TUS[e.code]) { kl[TUS[e.code]] = 1; e.preventDefault(); } }); addEventListener('keyup', e => { if (TUS[e.code]) kl[TUS[e.code]] = 0; }); addEventListener('blur', () => { for (const k in kl) kl[k] = 0; for (const k in dk) dk[k] = 0; });
   // ---------- dokunma ----------
   const dk = {}; let fx = null, fy = 0, kenX = 0; let jx = 0, jy = 0, jid = null, bid = null, jo = null, bo = null;
@@ -47,6 +47,6 @@
     for (const a of eylemler) { let pk = p && !ogren && p.kod.includes(D[a]); if (sur && p) { if (a === 'dur') pk = p.kod.includes(D.vur) && sur !== 'heli'; if (a === 'yavas' || a === 'vur') pk = a === 'vur' && sur === 'silah' && p.kod.includes(D.dur); } const v = !!(dk[a] || kl[a] || pk); bas[a] = v && !tut[a]; once[a] = !v && tut[a]; tut[a] = v; }
     const r = { lx, ly, bx, by, bas, tut, birak: once, pad: !!p, gaz: sur && p ? p.tet[1] : 0, fren: sur && p ? p.tet[0] : 0, nis: sur === 'silah' && !!(kl.nis || dk.nis || (p && p.tet[0] > .3)) }; bx = by = 0; return r;
   }
-  const simge = a => performance.now() - sonKumanda < 20000 ? { zip: '✕', geri: '○', et: '□', menu: '△', sar: 'L1', ileri: 'R1', yavas: 'L2', dur: sur ? '○' : 'R2', vur: sur === 'silah' ? 'R2' : '○', kul: 'yön ↑', birak: 'yön ↓', harita: 'Create', egil: 'R3' }[a] : dokunma ? '' : { zip: 'Boşluk', geri: 'Esc', et: 'E', menu: 'Tab', sar: 'Z', yavas: 'Q', dur: 'F', ileri: 'C', vur: 'H', kul: 'X', birak: 'G', harita: 'M', egil: 'R' }[a];
+  const simge = a => performance.now() - sonKumanda < 20000 ? { zip: '✕', geri: '○', et: '□', menu: '△', sar: 'L1', ileri: 'R1', yavas: 'L2', dur: sur ? '○' : 'R2', vur: sur === 'silah' ? 'R2' : '○', kul: 'yön ↑', birak: 'yön ↓', harita: 'Create', bakis: 'Create basılı', egil: 'R3' }[a] : dokunma ? '' : { zip: 'Boşluk', geri: 'Esc', et: 'E', menu: 'Tab', sar: 'Z', yavas: 'Q', dur: 'F', ileri: 'C', vur: 'H', kul: 'X', birak: 'G', harita: 'M', bakis: 'F3', egil: 'R' }[a];
   g.KUMANDA = { surus(t) { sur = t; }, kur, oku, simge, get var() { return kumandaVar; }, get kumandada() { return performance.now() - sonKumanda < 20000; }, get dokunma() { return dokunma; }, ogren(f) { ogren = f ? { f, bekle: 1 } : null; }, ozel(o) { ozel = o ? { ...NORMAL, ...o } : null; }, kapaTus(a) { dk[a] = 0; } };
 })(this);
