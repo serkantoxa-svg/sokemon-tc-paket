@@ -1,6 +1,6 @@
 // İki kol ayrı ayrı oynar: tıkla/dokun yumruk, basılı tut kolu uzatır ve elin değdiğini tutar. Bırakınca savurduğun hızla gider.
 const KOL = [0, 1].map(s => ({ s, g: 0, t: 0, h: null, ara: 0, tk: 0 })), KUZ = 2.15, UCAN = new Set(); let vurB = 0; S.mob.forEach(m => { delete m.tut; });
-const kolIzin = () => !O.arac && !RG && !O.ot && !yolcu && !(S.hapis > 0) && !elSilah() && !O.tir, kolAcik = () => Math.max(KOL[0].g, KOL[1].g) > .04, kolTutan = () => KOL.some(k => k.h);
+const kolIzin = () => !BNK && !OYN && !O.arac && !RG && !O.ot && !yolcu && !(S.hapis > 0) && !elSilah() && !O.tir, kolAcik = () => Math.max(KOL[0].g, KOL[1].g) > .04, kolTutan = () => KOL.some(k => k.h);
 function kolEl(s, u = 1.15) { const o = goz(), d = bak(), y = s < 0 ? 0 : s ? .24 : -.24; return [o[0] + d[0] * u + Math.cos(O.yon) * y, o[1] + d[1] * u - .2, o[2] + d[2] * u + Math.sin(O.yon) * y]; }
 function kolBul() { // bakış çizgisine en yakın, elin yetiştiği şey
   const o = goz(), d = bak(); let en = null, ep = 1e9; const dene = (t, v, x, y, z, r, on, ek) => { const q = [x - o[0], y - o[1], z - o[2]], b = q[0] * d[0] + q[1] * d[1] + q[2] * d[2], u = Math.hypot(...q); if (b < -.1 || u > KUZ + r) return; const yan = Math.sqrt(Math.max(0, u * u - b * b)); if (yan > r + .42) return; const p = yan * 1.3 + u * .35 - on; if (p < ep) { ep = p; en = { t, v, ...ek }; } }, yk = (v, m) => Math.abs(v.x - O.x) < m && Math.abs(v.z - O.z) < m;

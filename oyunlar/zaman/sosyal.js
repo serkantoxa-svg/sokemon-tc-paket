@@ -25,7 +25,7 @@ const BYER = [['kafe', [78, 24], 'Köşe Kafe'], ['sahil', [0, 256], 'sahil'], [
 let mesT = 45, bulAc = null, bek_ = {};
 const dostB = id => S.dost.find(d => d.id === id), dostK = d => kisiler.find(k => k.dost === d.id), okunmadi = () => S.dost.reduce((t, d) => t + (d.y || 0), 0);
 function dostGiydir(k, d) { k.dost = d.id; k.ad = d.ad; k.tur = d.tur; k.b = d.b; k.boy = d.boy; k.dil = d.dil; k.korku = 0; k.kavga = 0; k.yat = false; k.dusuk = 0; }
-function dostYerles() { const bos = kisiler.filter(k => k.tip === 'yaya' && !k.dost && !k.takip); S.dost.forEach(d => { if (!dostK(d) && bos.length) dostGiydir(bos.pop(), d); }); }
+function dostYerles() { const bos = kisiler.filter(k => k.tip === 'yaya' && !k.dost && !k.takip && k.cete === undefined); S.dost.forEach(d => { if (!dostK(d) && bos.length) dostGiydir(bos.pop(), d); }); }
 function dostPuan(d, n) { const e = dsv(d); d.p = sinir(d.p + n, 0, 100); if (d.gt !== S.gun) { d.seri = d.gt === S.gun - 1 ? (d.seri || 0) + 1 : 1; d.gt = S.gun; if (d.seri === 7) para(50, `${d.ad} ile 7 günlük seri! Sana 50 ₺ hediye geldi.`); } const y = dsv(d); if (y > e) { SES.gorev(); tost(y === 3 ? `${d.ad} artık kankan!` : `${d.ad} ile artık ${DSEV[y][1].toLowerCase()}sınız.`, ''); if (y === 3) yaptim('kanka'); } }
 const mesaj = (d, kim, t) => { d.m.push([kim, t]); if (d.m.length > 24) d.m.splice(0, d.m.length - 24); };
 function gelsin(d, t, sn = 1.2 + rs() * 1.6) { const acik = () => pan && pan.o.sohbet === d.id; if (acik()) { bek_[d.id] = 1; } setTimeout(() => { bek_[d.id] = 0; if (!S.dost.includes(d)) return; mesaj(d, 1, t); if (acik()) { SES.soz(); sohbet(d); } else { d.y = (d.y || 0) + 1; ton(880, 0, .1, .12, 'triangle'); ton(1175, 0, .16, .12, 'triangle', .1); tost(`${d.ad}: ${t}`, ''); } }, sn * 1000); }

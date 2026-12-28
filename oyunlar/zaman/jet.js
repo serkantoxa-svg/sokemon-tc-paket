@@ -5,7 +5,7 @@ function jetOrgu() {
   M.jetA = yukle(SK.yeni(o => { o.boru([[0, 0, 0, .06, .06], [-.12, 0, 0, .066, .066], [-.34, 0, 0, .035, .035], [-.52, 0, 0, .004, .004]], 12, [255, 104, 10], 3); o.boru([[.01, 0, 0, .035, .035], [-.12, 0, 0, .036, .036], [-.28, 0, 0, .004, .004]], 10, [255, 214, 90], 3); }));
 }
 function jetUc(dt, K, t) { // yürüyüşten her karede çağrılır; uçuyorsa düşme hızını kendisi verir
-  const j = S.jet; if (!jetVar() || O.par || RG || yolcu) { JET.on = 0; return; } if (O.yerde) { JET.on = 0; return; } if (K.bas.zip && !JET.on && !JET.zip && j.y > 3) { JET.on = 1; hisir(300, 1600, .3, .3); yaptim('jetuc'); O.vy = Math.max(O.vy, 1.5); } if (!JET.on) return;
+  const j = S.jet; if (!jetVar() || O.par || RG || yolcu || BNK) { JET.on = 0; return; } if (O.yerde) { JET.on = 0; return; } if (K.bas.zip && !JET.on && !JET.zip && j.y > 3) { JET.on = 1; hisir(300, 1600, .3, .3); yaptim('jetuc'); O.vy = Math.max(O.vy, 1.5); } if (!JET.on) return;
   const it = K.tut.zip, in_ = K.tut.egil, h = it ? 8.6 : in_ ? -11 : -1.6; JET.it = it ? 1 : in_ ? 0 : .35; j.y = Math.max(0, j.y - dt * (it ? 4.6 : in_ ? 0 : 1.5)); O.vy += (h - O.vy) * Math.min(1, dt * (O.vy < -9 ? 6 : 3.2)); if (O.y > JETU && O.vy > 0) O.vy *= 1 - Math.min(1, dt * 4); if (O.y - t < 3 && in_) O.vy = Math.max(O.vy, -5);
   if (O.y - t > 80) yaptim('jetyuk'); if (j.y <= 0) { JET.on = 0; tost('Jetpack yakıtı bitti! Yere inince dolar.', 'kotu'); }
 }
