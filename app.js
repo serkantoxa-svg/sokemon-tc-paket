@@ -85,7 +85,7 @@
   function kart(id, o = {}) {
     const k = KART[id], s = SOY[k.soy], t = o.tag || 'button';
     const sv = o.sv || 1, kg = k.guc * 2 ** (sv - 1), kc = o.tam ?? k.can * sv, g = o.guc ?? kg, c = o.can ?? kc, ad = adi(id, sv);
-    return `<${t} class="kart n${k.nadir} ${sv > 1 ? 'sv' + sv : ''} ${o.altin ? 'altin' : ''} ${o.cls || ''}" style="--r:${s.renk};--a:${s.acik};${o.st || ''}" ${o.at || ''} aria-label="${ad}, bedel ${k.bedel}, güç ${g}, can ${c}">
+    return `<${t} class="kart n${k.nadir} ${sv > 1 ? 'sv' + sv : ''} ${o.altin ? 'altin' : ''} ${o.cls || ''}" style="--r:${s.renk};--a:${s.acik};--z:url(r-z-${k.soy}.webp);${o.st || ''}" ${o.at || ''} aria-label="${ad}, bedel ${k.bedel}, güç ${g}, can ${c}">
       <span class="res">${o.cz ? svg(id, sv).replace(/<\/span>$/, o.cz + '</span>') : svg(id, sv)}</span><span class="ad" style="font-size:${Math.min(13, 158 / ad.length).toFixed(1)}cqw">${ad}</span>${k.nadir > 3 ? '<span class="yildiz">ULTRA</span>' : sv > 1 ? `<span class="yildiz">${'★'.repeat(sv)}</span>` : ''}
       ${k.yet === 'alan' ? '<span class="say alanyaz">SAHA</span>' : `<span class="say"><span class="${g > kg ? 'art' : ''}">${KILIC}${g}</span><span class="${c < kc ? 'eksi' : ''}">♥︎${c}</span></span>`}
       ${o.saha ? '' : `<span class="bed">${k.bedel}</span>`}${o.ek || ''}</${t}>`;
@@ -97,6 +97,7 @@
   const NADIR = ['', 'Sıradan', 'Ender', 'Nadide', 'Ultra Mega'];
   const kapat = () => { ust.innerHTML = ''; SES.sahne(); };
   const temiz = t => String(t || '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14); // takma ad: yalnız düz yazı
+  const kuleKaydir = () => { const e = $('.kat.simdi') || $('.kat'); if (e) e.scrollIntoView({ block: 'center' }); };
   const benAd = () => temiz(D.ad) || 'Yolcu';
   const adSor = (sonra = '') => ust.innerHTML = `<h1>${D.ad ? 'Takma adını değiştir' : 'Sana ne diyelim?'}</h1>${kart('dusbocek', { tag: 'div', cls: 'buyuk' })}<form id="adform" class="katil" data-s="${sonra}"><label for="adgir">Takma adın (en çok 14 harf)</label><input id="adgir" class="adgir" maxlength="14" autocomplete="off" spellcheck="false" value="${temiz(D.ad)}" placeholder="Örneğin Kara Kartal"><button class="ana">Kaydet</button></form>${D.ad ? '<button class="ikinci" data-a="kapat">Vazgeç</button>' : ''}`;
 
@@ -161,6 +162,7 @@
       ${L ? `<button class="ana lobidon" data-a="lobi">${LOBI_AD[L.tip] || 'Lobi'} lobisine dön</button>` : ''}${etkinlikler().map(x => `<button class="senlik" style="--e1:${x.renk};--e2:${x.acik}" data-a="etk" data-i="${x.id}"><i aria-hidden="true">${x.simge}</i><span><b>${x.ad}</b><small>${x.kal} gün kaldı · Şenlik paketi, hediye ve şenlik düellosu</small></span></button>`).join('')}
       <h2>Günlük bulmaca</h2><button class="bulkart" data-a="bulmaca"><b>🧩 ${D.bulGun === bugun() ? 'Bugünkü bulmaca çözüldü ✓' : 'Bu tur rakibi yen!'}</b><small>${D.bulGun === bugun() ? 'Yarın yenisi gelecek. Yine de oynayabilirsin.' : `Bugünün bulmacası · çözene ${BUL_ODUL} akçe`}</small></button>
       <h2>Düellolar</h2><div class="duellolar"><button class="ana" data-a="online"><b>Online düello</b><small>Arkadaşınla oda kur ya da odaya katıl</small></button><button class="ana" data-a="takas"><b>Kart takası</b><small>Arkadaşınla kart değiş</small></button><button class="ana" data-a="lobiac" data-i="arena"><b>Arena</b><small>3-4 arkadaş karşı karşıya, son kalan kazanır</small></button><button class="ana" data-a="lobiac" data-i="boss"><b>Ortak boss</b><small>Arkadaşlarınla birlikte dev bir düşmanı yen</small></button></div>
+      <h2>Ustalar Kulesi</h2>${kuleKapi()}
       <h2>Lig</h2>${ligHtml()}
       <h2>Rakibini seç</h2>${eksik ? '<p class="ipucu">Destende en az 12 kart olmalı. Önce Kartlar sayfasında tamamla.</p>' : ''}
       ${RAKIP.map((r, i) => `<button class="rakip" data-a="mac" data-i="${i}">${svg(['makara', 'ayna', 'semaver', 'asena'][i])}<span><b>${r.ad}</b><small>${r.not}</small></span><span>+${r.odul}</span></button>`).join('')}
@@ -171,6 +173,8 @@
       <button class="rakip" data-a="rozetler">${svg('kumsaati')}<span><b>Rozetlerin</b><small>Her rozet ${ROZET_ODUL} akçe kazandırır.</small></span><span>${Object.keys(D.rozet || {}).length}/${ROZET.length}</span></button>
       ${aracYok() ? '<h2>Ana ekranın</h2><button class="ana" style="width:100%" data-a="aracekle">Günün kartını ana ekranıma koy</button>' : ''}
       <h2>Paylaş ve eğlen</h2><div style="display:grid;gap:10px"><button class="ikinci" data-a="iphone">Oyunu iPhone\'a gönder</button>${TEL ? '<button class="ikinci" data-a="oyungonder">Oyunu arkadaşına gönder</button>' : ''}<button class="ikinci" data-a="adim">Takma adı değiştir</button><button class="ikinci" data-a="ogren">Öğretici</button><button class="ikinci" data-a="nasil">Nasıl oynanır?</button><button class="ikinci" data-a="ayarlar">⚙ Ayarlar</button><button class="ikinci" data-a="sifirla">Hesabı sıfırla</button>${D.yedek ? '<button class="ikinci" data-a="eskihesap">Eski hesaba dön</button>' : ''}</div>`;
+    } else if (sayfa === 'kule') { ic = ust1('Kule') + kuleHtml();
+    } else if (sayfa === 'desteler') { ic = ust1('Desteler') + destelerHtml();
     } else if (sayfa === 'seruven') {
       const ser = D.ser || 0, kitap = KITAP.map((x, k) => ({ ...x, k, l: BOLUM.map((b, i) => ({ b, i })).filter(y => y.b.k === k) }));
       ic = ust1('Serüven') + `<p class="ipucu">Yeryüzünden Öte Âlem’e, oradan denizin dibine uzanan uzun bir yolculuk. Her bölümü kazanınca yeni bir kart ve akçe kazanırsın. Bitirdiğin bölümleri yeniden oynayabilirsin.</p>
@@ -194,12 +198,12 @@
       ic = ust1('Paketler') + `<div class="vitrin" style="margin:44px 0">${['avize', 'hali', 'firin'].map(i => kart(i, { tag: 'div' })).join('')}</div>
       <p style="text-align:center;margin-bottom:18px">Her pakette 5 kart var, son kart en az Ender çıkar.<br>Fazla kopyalar kaybolmaz, koleksiyonunda birikir.<br>5 tanesini birleştirip altın kart yapabilirsin.<br><b style="color:var(--altin)">Ultra Mega kart çıkma şansı yüzde ${ULTRA_SANS * 100}.</b></p>
       <div style="display:grid;gap:10px">${D.odul > 0 ? `<button class="ana" data-a="odul">Ödül paketini aç (${D.odul})</button>` : ''}${D.efsane > 0 ? `<button class="ana" data-a="efsaneac">Hediye Efsane Paketini aç (${D.efsane})</button>` : ''}<button class="ana" data-a="bedava" ${bedava ? '' : 'disabled'}>${bedava ? 'Günün bedava paketini aç' : 'Bedava paket yarın yenilenir'}</button>
-      </div><h2>Paket çeşitleri</h2><div class="paketler">${[...etkinlikler().map(x => ['etk-' + x.id, etkPaket(x)]), ...Object.entries(PAKETLER)].map(([id, p]) => `<button class="pkcesit" style="--pr:${p.renk}" data-a="paket" data-i="${id}" ${D.para < p.bedel ? 'disabled' : ''}><b>${p.etk ? '🎉 ' : ''}${p.ad}</b><small>${p.not}</small><span>${p.bedel} akçe</span></button>`).join('')}</div>`;
+      </div><h2>Paket çeşitleri</h2><div class="paketler">${[...etkinlikler().map(x => ['etk-' + x.id, etkPaket(x)]), ...Object.entries(PAKETLER)].map(([id, p]) => `<button class="pkcesit${p.soy ? ' soylu' : ''}" style="--pr:${p.renk}${p.soy ? `;--z:url(r-z-${p.soy}.webp)` : ''}" data-a="paket" data-i="${id}" ${D.para < p.bedel ? 'disabled' : ''}>${p.soy ? `<img class="pkk" loading="lazy" src="r-k-${kapak(p.soy)}.webp" alt="">` : ''}<b>${p.etk ? '🎉 ' : ''}${p.ad}</b><small>${p.soy && !p.etk ? '5 kart' : p.not}</small><span>${p.bedel} akçe</span></button>`).join('')}</div>`;
     } else {
       const say = KARTLAR.filter(k => D.kol[k.id]).length;
       ic = ust1('Kartlar') + `<h2>Desten: ${D.deste.length} kart</h2><p class="ipucu">12 ile 20 kart arası olabilir. Az kart, aynı kartı bulup evrimleştirmeyi kolaylaştırır. Çıkarmak için karta dokun.</p>
       <div class="deste">${D.deste.map((c, i) => ({ c, i })).sort((a, b) => KART[a.c].bedel - KART[b.c].bedel).map(x => kart(x.c, { altin: D.altin[x.c] > 0, at: `data-a="cikar" data-i="${x.i}"` })).join('')}</div>
-      <h2>Hazır desteler</h2>${Object.entries(HAZIR).map(([a, h]) => { const s = ayni(h.deste); return `<button class="rakip" data-a="hazir" data-i="${a}" ${s ? 'disabled' : ''}>${svg(a === 'turk' ? 'akalkan' : 'yumak')}<span><b>${h.ad}</b><small>${h.not}</small></span><span>${s ? 'Seçili' : 'Seç'}</span></button>`; }).join('')}${D.benim && !ayni(D.benim) ? `<button class="rakip" data-a="benim">${svg(D.benim[0])}<span><b>Kendi destem</b><small>Hazır desteye geçmeden önceki desten.</small></span><span>Seç</span></button>` : ''}
+      <h2>Hazır desteler</h2><button class="kulekapi" data-a="git" data-i="desteler" style="--z:url(r-z-masal.webp)"><span class="yelpaze">${['masalnine', 'trexkral', 'karasah'].map(x => kart(x, { tag: 'span' })).join('')}</span><span><b>20 usta destesi</b><small>Korsandan satranca. Seçtiğin destenin eksik kartları hediye gelir.</small></span></button>${Object.entries(HAZIR).filter(([a]) => a === 'turk' || a === 'ilk').map(([a, h]) => { const s = ayni(h.deste); return `<button class="rakip" data-a="hazir" data-i="${a}" ${s ? 'disabled' : ''}>${svg(a === 'turk' ? 'akalkan' : 'yumak')}<span><b>${h.ad}</b><small>${h.not}</small></span><span>${s ? 'Seçili' : 'Seç'}</span></button>`; }).join('')}${D.benim && !ayni(D.benim) ? `<button class="rakip" data-a="benim">${svg(D.benim[0])}<span><b>Kendi destem</b><small>Hazır desteye geçmeden önceki desten.</small></span><span>Seç</span></button>` : ''}
       <button class="rakip" data-a="albumler">${svg('kumsaati')}<span><b>Albümler</b><small>Bir soyun bütün kartlarını topla, kılıfını kazan.</small></span><span>${Object.keys(D.album || {}).length}/${Object.keys(SOY).length}${Object.keys(SOY).some(s => !(D.album || {})[s] && albumSay(s).var === albumSay(s).l.length) ? ' 🎁' : ''}</span></button>
       <h2>Koleksiyon ${say}/${KARTLAR.length}</h2><p class="ipucu">İncelemek, desteye eklemek veya birleştirmek için dokun. Ultra Mega kartlara basılı tutarsan hikâyesi oynar.</p>
       <div class="izgara" id="kol">${(kalan = KARTLAR.slice().sort((a, b) => Object.keys(SOY).indexOf(a.soy) - Object.keys(SOY).indexOf(b.soy) || a.bedel - b.bedel).map(k => kart(k.id, { altin: D.altin[k.id] > 0, cls: D.kol[k.id] || D.altin[k.id] ? '' : 'yok', at: `data-a="incele" data-i="${k.id}"`, ek: D.kol[k.id] || D.altin[k.id] ? `<span class="adet">×${D.kol[k.id] || 0}${D.altin[k.id] ? ` · ${D.altin[k.id]} altın` : ''}</span>` : '' }))).splice(0, 8).join('')}</div>`;
@@ -208,7 +212,7 @@
     app.innerHTML = `${susleHtml()}<div class="sayfa"><div class="kay" data-s="${sayfa}">${ic}</div><nav class="alt">${[['duello', 'Düello'], ['seruven', 'Serüven'], ['paket', 'Paketler'], ['kartlar', 'Kartlar'], ['klan', 'Klan'], ['profil', 'Profil']].map(([a, b]) => `<button class="${a === sayfa ? 'sec' : ''}" data-a="git" data-i="${a}">${b}${a === 'duello' && hazirGorev() ? `<span class="nokta" aria-label="Alınacak ödül var">${hazirGorev()}</span>` : ''}</button>`).join('')}</nav></div>`;
     const kol = $('#kol'), ekle = () => { if (!kol || !kol.isConnected || !kalan.length) return; kol.insertAdjacentHTML('beforeend', kalan.splice(0, 12).join('')); if (kalan.length) requestAnimationFrame(ekle); };
     if (kol && kay) { kol.insertAdjacentHTML('beforeend', kalan.splice(0).join('')); } else requestAnimationFrame(ekle);
-    $('.kay').scrollTop = kay; if (sayfa === 'klan' && D.klan && !klanUye) klanYukle();
+    $('.kay').scrollTop = kay; if (sayfa === 'kule' && !(eski && eski.dataset.s === 'kule')) requestAnimationFrame(kuleKaydir); if (sayfa === 'klan' && D.klan && !klanUye) klanYukle();
     if (sayfa === 'klan') { sohBasla(); const sb = $('#sohbet'); if (sb) sb.scrollTop = sb.scrollHeight; } else sohDur();
   }
   const BIRLES = id => KART[id].nadir > 3 ? 3 : 5; // altın kart için gereken fazla kopya
@@ -292,7 +296,7 @@
     const yer = (p, y) => `<div class="yer" id="y${p}${y}" data-a="bak" data-p="${p}" data-i="${y}"></div>`;
     const arka = p => `<div class="sira arka">${[1, 2, 3].map(y => yer(p, y)).join('')}</div>`;
     const on = p => `<div class="sira on"><span class="yan${p}"><span class="canb" id="c${p}"></span><span class="yuva" id="k${p}"></span></span>${yer(p, 0)}<span class="yigin" id="d${p}"></span></div>`;
-    app.innerHTML = `<div class="sayfa savas"><div class="oyuncu"><button class="cik" data-a="birak" aria-label="Düellodan çık">✕</button><b>${rakip().ad}</b><small id="relt"></small>${G && (G.ogr || G.izle) ? '' : '<button class="tepbtn" data-a="tepac" aria-label="Tepki gönder">💬</button>'}</div>
+    app.innerHTML = `<div class="sayfa savas${D.mac && D.mac.ku !== undefined ? ' usta' : ''}" style="${D.mac && D.mac.ku !== undefined ? `--z:url(r-y-${USTA[D.mac.ku].soy}.webp)` : ''}"><div class="oyuncu"><button class="cik" data-a="birak" aria-label="Düellodan çık">✕</button><b>${rakip().ad}</b><small id="relt"></small>${G && (G.ogr || G.izle) ? '' : '<button class="tepbtn" data-a="tepac" aria-label="Tepki gönder">💬</button>'}</div>
       <button class="alanbant" id="alanb" data-a="alanbak" hidden></button><div class="meydan" id="meydan">${arka(1)}${on(1)}${on(0)}${arka(0)}</div>
       <div class="bilgi" id="bilgi" aria-live="polite"></div><div class="el" id="el"></div>
       <div class="tur"><span class="akce" id="akce"></span><span class="secim" id="secim"></span></div></div>`;
@@ -732,7 +736,7 @@
   }
   // ---------- online ----------
   let NET = null, askida = null, takasMi = false;
-  const rakip = () => D.mac.ogr ? { ad: 'Öğretici', odul: 0, zeka: 0 } : D.mac.online ? { ad: temiz(D.mac.oad) || 'Arkadaşın', odul: 120 } : D.mac.ser !== undefined ? { ad: BOLUM[D.mac.ser].rakip.ad, zeka: BOLUM[D.mac.ser].rakip.zeka, odul: 0 } : D.mac.tr !== undefined && D.tr ? { ad: D.tr.l[D.mac.tr].ad, zeka: D.tr.l[D.mac.tr].zeka, odul: 0 } : D.mac.hf ? { ad: haftalik(D.mac.hf).ad, zeka: 1, odul: 0 } : D.mac.boss ? { ad: D.mac.bad || 'Boss', zeka: 2, odul: 0 } : D.mac.etk ? { ad: D.mac.ead || 'Şenlik rakibi', zeka: 1, odul: 0 } : D.mac.bul !== undefined ? { ad: 'Günlük bulmaca', zeka: 0, odul: 0 } : RAKIP[D.mac.r];
+  const rakip = () => D.mac.ogr ? { ad: 'Öğretici', odul: 0, zeka: 0 } : D.mac.online ? { ad: temiz(D.mac.oad) || 'Arkadaşın', odul: 120 } : D.mac.ser !== undefined ? { ad: BOLUM[D.mac.ser].rakip.ad, zeka: BOLUM[D.mac.ser].rakip.zeka, odul: 0 } : D.mac.tr !== undefined && D.tr ? { ad: D.tr.l[D.mac.tr].ad, zeka: D.tr.l[D.mac.tr].zeka, odul: 0 } : D.mac.ku !== undefined ? { ad: USTA[D.mac.ku].ad, zeka: D.mac.ku > 2 ? 1 : 0, odul: 0 } : D.mac.hf ? { ad: haftalik(D.mac.hf).ad, zeka: 1, odul: 0 } : D.mac.boss ? { ad: D.mac.bad || 'Boss', zeka: 2, odul: 0 } : D.mac.etk ? { ad: D.mac.ead || 'Şenlik rakibi', zeka: 1, odul: 0 } : D.mac.bul !== undefined ? { ad: 'Günlük bulmaca', zeka: 0, odul: 0 } : RAKIP[D.mac.r];
   const misafir = () => !!NET && !NET.evsahibi;
   const netKapat = (ms = 0) => { const n = NET; NET = null; askida = null; if (n) ms ? setTimeout(() => n.kapat(), ms) : n.kapat(); };
   // Hamleyi uygular; gelen hamlelerde yalnızca tam sayı konumlar kabul edilir.
@@ -1015,6 +1019,7 @@
     if (G.ogr) { ogrBitti(); return; }
     if (D.mac.ser !== undefined) { serSonuc(); return; }
     if (D.mac.tr !== undefined) { trSonuc(); return; }
+    if (D.mac.ku !== undefined) { kuleSonuc(); return; }
     if (D.mac.hf) { hfSonuc(); return; }
     if (D.mac.arena) { arenaSonuc(); return; }
     if (D.mac.boss) { bossSonuc(); return; }
@@ -1022,6 +1027,41 @@
     const k = G.biten === 0, on = D.mac.online, o = k ? rakip().odul : 30, i = D.mac.r; if (on) { izleYay(true); netKapat(20000); } const lp = ligEkle(on ? (k ? 30 : -10) : (k ? 10 + 5 * (i || 0) : -5));
     SES.cal(k ? 'kazan' : 'kaybet'); if (k) say('kazan'); sezonXp(k ? 40 : 15); D.para += o; if (k) { D.galip++; D.odul = (D.odul || 0) + 1; if (on) art('online'); } D.mac = null; G = null; nesil++; mesgul = false; kaydet(); ciz();
     ust.innerHTML = `<h1>${k ? 'Kazandın!' : 'Bu sefer olmadı'}</h1>${kart(k ? 'semaver' : 'corap', { tag: 'div', cls: 'buyuk' })}<p>${not ? not + '<br>' : ''}${o} akçe kazandın. Toplam ${D.para} akçen var.<br>${ligYazi(lp)}</p>${tkVar() ? '<button class="ikinci izlebtn" data-a="tekrar">▶ Son hamleleri izle</button>' : ''}<div class="dizi">${k ? `<button class="ana" data-a="odul" ${on ? '' : `data-i="${i}"`}>Ödül paketini aç</button>` : `<button class="ana" data-a="${on ? 'online' : 'mac'}" data-i="${i}">Tekrar oyna</button><button class="ikinci" data-a="kapat">Ana sayfa</button>`}</div>`;
+  }
+  // ---------- Ustalar Kulesi: 20 kat, her katta bir usta kendi destesiyle bekler ----------
+  const kuKat = () => Math.min(D.kule || 0, USTA.length), kuOdul = i => 100 + i * 10;
+  function kuleKapi() {
+    const n = kuKat(), u = USTA[Math.min(n, USTA.length - 1)], bit = n >= USTA.length;
+    return `<button class="kulekapi" data-a="git" data-i="kule" style="--z:url(r-z-${u.soy}.webp)"><span class="ustaresim">${svg(u.on)}</span><span><b>${bit ? 'Kulenin efendisi sensin' : `${n + 1}. kat: ${u.ad}`}</b><small>${bit ? 'Yirmi ustayı da yendin. İstediğin katı yeniden oyna.' : u.not}</small><i class="kulecubuk"><i style="width:${n / USTA.length * 100}%"></i></i></span></button>`;
+  }
+  function kuleHtml() {
+    const n = kuKat();
+    return `<p class="ipucu">Yirmi kat, yirmi usta, yirmi ayrı deste. Bir ustayı ilk yenişinde destesinin iki nadide kartını, altın bir kartını ve akçe kazanırsın. En tepede Büyükusta Rok bekliyor.</p><div class="kule"><div class="kulecati" aria-hidden="true"></div>${USTA.map((u, i) => ({ u, i })).reverse().map(({ u, i }) => {
+      const bit = i < n, simdi = i === n, k = i > n;
+      return `<button class="kat${simdi ? ' simdi' : ''}${bit ? ' bit' : ''}" data-a="kulebas" data-i="${i}" ${k ? 'disabled' : ''} style="--z:url(r-z-${u.soy}.webp);--a:${SOY[u.soy].acik}"><i class="katno">${i + 1}</i><span class="ustaresim${k ? ' gizli' : ''}">${k ? `<img src="r-s-${u.on}.webp" alt="">` : svg(u.on)}</span><span class="katyaz"><b>${k ? '???' : u.ad}</b><small>${k ? SOY[u.soy].ad + ' ustası' : u.not}</small></span><span class="katdur">${bit ? '✓' : simdi ? 'Dövüş' : '🔒'}</span></button>`; }).join('')}<div class="kuletaban" aria-hidden="true"></div></div>`;
+  }
+  function destelerHtml() {
+    const ay = x => D.deste.slice().sort().join() === x.slice().sort().join();
+    return `<p class="ipucu">Birini seç, eksik kartların hediye gelsin. Kendi desten kaybolmaz, Kartlar sayfasında seni bekler. Her soyun paketini Paketler sayfasında bulabilirsin.</p><div class="desteler">${USTA.map(u => { const h = HAZIR[u.soy], s = ay(h.deste), b = h.deste; return `<button class="destekart${s ? ' secili' : ''}" data-a="hazir" data-i="${u.soy}" ${s ? 'disabled' : ''} style="--z:url(r-z-${u.soy}.webp);--a:${SOY[u.soy].acik}"><span class="yelpaze">${[b[2], h.on, b[8]].map(x => kart(x, { tag: 'span' })).join('')}</span><b>${h.ad}</b><small>${h.not}</small><em>${s ? 'Seçili ✓' : 'Seç'}</em></button>`; }).join('')}</div>`;
+  }
+  function kuleSor(i) {
+    if (i > kuKat()) return; if (!desteTamam()) { sayfa = 'kartlar'; ciz(); tost('Önce destende en az 12 kart olsun.'); return; }
+    const u = USTA[i], ilk = i === kuKat();
+    ust.innerHTML = `<div class="ustasahne" style="--z:url(r-y-${u.soy}.webp);--a:${SOY[u.soy].acik}"><small>${i + 1}. kat · ${SOY[u.soy].ad}</small><h1>${u.ad}</h1><span class="ustadev">${resim(u.on)}</span><p class="ustasoz">“${u.not}”</p></div>${ilk ? `<p>Kazanırsan: <b>${KART[u.uc[1]].ad}</b>, <b>${KART[u.uc[2]].ad}</b>, altın <b>${KART[u.uc[0]].ad}</b> ve ${kuOdul(i)} akçe.</p>` : '<p>Bu katı geçmiştin. Yeniden kazanırsan 30 akçe.</p>'}<div class="dizi"><button class="ana" data-a="kulebasla" data-i="${i}">Dövüş</button><button class="ikinci" data-a="kapat">Vazgeç</button></div>`; SES.cal('holo');
+  }
+  function kuleBasla(i) {
+    if (i > kuKat() || !desteTamam()) return; kapat(); SAHNE.temizle();
+    const g2 = KURAL.yeni(D.deste, USTA[i].deste, undefined, true); if (i % 5 === 4) g2.o[1].kure = 1; // her beşinci katın ustası ateş küresiyle başlar
+    sahneHazirla(g2, { r: 0, ku: i }); kaydet(); bilgi = 'Sıra sende. Kartı tutup masaya sürükle.'; ciz(); if (G.sira === 1) rakipTuru();
+  }
+  function kuleSonuc() {
+    const i = D.mac.ku, u = USTA[i], k = G.biten === 0, ilk = i === kuKat(), son = i === USTA.length - 1, al = u.uc[0]; let not = '';
+    sezonXp(k ? 40 : 15);
+    if (k && ilk) { D.kule = i + 1; D.galip++; D.para += kuOdul(i); u.uc.slice(1).forEach(c => D.kol[c] = (D.kol[c] || 0) + 1); D.altin[al] = (D.altin[al] || 0) + 1; if (son) D.efsane = (D.efsane || 0) + 3; not = `${KART[u.uc[1]].ad}, ${KART[u.uc[2]].ad}, altın ${KART[al].ad} ve ${kuOdul(i)} akçe senin!${son ? '<br><b>Kulenin efendisi oldun! Üç Efsane Paketi de hediye.</b>' : ''}`; }
+    else { const o = k ? 30 : 10; D.para += o; if (k) D.galip++; not = `${o} akçe kazandın.`; }
+    SES.cal(k ? 'kazan' : 'kaybet'); if (k) say('kazan'); D.mac = null; G = null; nesil++; mesgul = false; kaydet(); sayfa = 'kule'; ciz();
+    ust.innerHTML = k ? `<h1>${ilk ? `${i + 1}. kat senin!` : 'Kazandın!'}</h1>${ilk ? `<div class="yelpaze buyukyel">${[u.uc[1], al, u.uc[2]].map((x, j) => kart(x, { tag: 'div', altin: j === 1 })).join('')}</div>` : kart(u.on, { tag: 'div', cls: 'buyuk' })}<p>${not}</p>${tkVar() ? '<button class="ikinci izlebtn" data-a="tekrar">▶ Son hamleleri izle</button>' : ''}<div class="dizi">${USTA[i + 1] ? `<button class="ana" data-a="kulebas" data-i="${i + 1}">Üst kata çık</button>` : ''}<button class="ikinci" data-a="kapat">Kule</button></div>`
+      : `<h1>${u.ad} seni durdurdu</h1>${kart(u.on, { tag: 'div', cls: 'buyuk' })}<p class="ustasoz">“${u.not}”</p><p>${not} Destende evrimleşebilecek kartları çoğaltmayı dene.</p><div class="dizi"><button class="ana" data-a="kulebasla" data-i="${i}">Tekrar dene</button><button class="ikinci" data-a="kapat">Kule</button></div>`;
   }
   // ---------- davetler: uygulama açıkken arkadaşların çağrısı dinlenir ----------
   let DAVET = null, DV = null; const gorulen = new Set();
@@ -1314,7 +1354,7 @@
     const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
     const i = b.dataset.i, n = +i; if (!['el', 'bak', 'bitir'].includes(b.dataset.a)) SES.cal('tik', .6);
     ({
-      git() { sayfa = i; ciz(); $('.kay').scrollTop = 0; }, kapat, nasil, birak() { if (G && G.izle) izleBitir(); else birak(); }, tekrar: tekrarIzle, izlecik: izleBitir, tepac: tepkiAc, alanbak() { const al = G && KURAL.alanNe(G.o); if (al) { bilgi = `<span><b>${KART[al.id].ad}</b> (${al.p ? 'rakibin' : 'senin'} saha kartın): ${ALAN[al.id]}</span>`; yaz('#bilgi', bilgi); } }, tepyolla: () => tepkiYolla(n), bulmaca: bulBasla, bulipucu: bulIpucu,
+      git() { sayfa = i; ciz(); $('.kay').scrollTop = 0; if (i === 'kule') kuleKaydir(); }, kapat, nasil, birak() { if (G && G.izle) izleBitir(); else birak(); }, tekrar: tekrarIzle, izlecik: izleBitir, tepac: tepkiAc, alanbak() { const al = G && KURAL.alanNe(G.o); if (al) { bilgi = `<span><b>${KART[al.id].ad}</b> (${al.p ? 'rakibin' : 'senin'} saha kartın): ${ALAN[al.id]}</span>`; yaz('#bilgi', bilgi); } }, tepyolla: () => tepkiYolla(n), bulmaca: bulBasla, bulipucu: bulIpucu,
       klankur: () => klanKurSor(), klankatil: () => klanKatilSor(), klanyenile() { klanUye = null; ciz(); },
       klanpaylas() { if (!D.klan) return; const t = `Sokemon'da ${D.klan.ad} klanıma katıl! Klan kodu: ${D.klan.kod}`; if (TEL) TEL.yaziPaylas(t); else if (navigator.share) navigator.share({ text: t }).catch(() => { }); else tost('Klan kodu: ' + D.klan.kod); },
       klancik() { ust.innerHTML = `<h1>Klandan ayrıl?</h1><p>${temiz(D.klan.ad)} klanından ayrılırsın. Bu haftaki puanın klanda kalmaz.</p><div class="dizi"><button class="ana" data-a="klancikevet">Ayrıl</button><button class="ikinci" data-a="kapat">Vazgeç</button></div>`; },
@@ -1339,6 +1379,7 @@
       girhediye: girHediye, aracekle() { let ok = false; try { ok = TEL.aracEkle(); } catch (e) { } if (!ok) tost('Ana ekranda boş bir yere basılı tut, Widget’lar bölümünden Sokemon’u seç.'); },
       oyungonder() { if (TEL) TEL.oyunuPaylas(); },
       cik() { if (D.mac && D.mac.tr !== undefined) D.tr = null; if (D.mac && D.mac.arena && L) L.r[L.oda] = D.mac.rid; if (D.mac && D.mac.boss && L) L.y = 1; const lob = D.mac && (D.mac.arena || D.mac.boss); const bb = $('#bossbar'); if (bb) bb.remove(); if (NET) { NET.yolla({ cik: 1 }); netKapat(6000); } kapat(); SAHNE.temizle(); nesil++; $('#fx').innerHTML = ''; mesgul = false; if (G && G.ogr) D.yeni = 0; G = null; D.mac = null; kaydet(); ciz(); if (lob) lobiCiz(); },
+      kulebas() { kapat(); kuleSor(n); }, kulebasla() { kuleBasla(n); },
       incele() { incele(i); if (KART[i].nadir > 3) SES.sahne(i); },
       hikaye() { hikaye(i); },
       ekle() { D.hz = 0; D.deste.push(i); kaydet(); kapat(); ciz(); },

@@ -22,7 +22,7 @@
   // kartlar: [{ html, nadir, soy, renk, not, desteye }], say: destedeki ilk kart sayısı
   async function ac(kartlar, say, tur = {}) {
     kapat(); const kok = acik = document.createElement('div'); kok.id = 'pk';
-    kok.innerHTML = `<div class="gok"></div><div class="isiklar"></div><div class="paketk"><div class="agiz"></div><div class="govde" style="${tur.renk ? `--pr:${tur.renk}` : ''}">${resim('semaver', 3)}<b>${tur.ad ? tur.ad.replace(' Paketi', '') : 'Sokemon'}</b><small>5 kart</small></div><div class="yarik"></div><div class="serit"><span></span></div></div><div class="ipuc">Paketi yırtmak için üst kısmını kaydır</div><div class="destem"><span class="sirt"></span><b>Desten <i>${say}</i></b></div>`;
+    kok.innerHTML = `<div class="gok"></div><div class="isiklar"></div><div class="paketk"><div class="agiz"></div><div class="govde" style="${tur.renk ? `--pr:${tur.renk}` : ''}">${tur.soy ? `<span class="kapakk" style="background-image:url(r-y-${tur.soy}.webp)">${resim(kapak(tur.soy))}</span>` : resim('semaver', 3)}<b>${tur.ad ? tur.ad.replace(' Paketi', '') : 'Sokemon'}</b><small>5 kart</small></div><div class="yarik"></div><div class="serit"><span></span></div></div><div class="ipuc">Paketi yırtmak için üst kısmını kaydır</div><div class="destem"><span class="sirt"></span><b>Desten <i>${say}</i></b></div>`;
     document.body.append(kok);
     const $k = s => kok.querySelector(s), pk = $k('.paketk'), ip = $k('.ipuc'), var_ = () => acik === kok;
     $k('.gok').style.opacity = 1; oyn(kok, [{ opacity: 0 }, { opacity: 1 }], { duration: 250 });

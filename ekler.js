@@ -58,7 +58,11 @@
     ['hafta', 'Haftanın Galibi', 'Haftalık özel rakibi yen.', 'yildiz', D => st(D, 'hafta') >= 1],
     ['kitap1', 'Yeryüzünün Kahramanı', 'Serüvenin Birinci Kitabını bitir.', 'fener', D => (D.ser || 0) >= 14],
     ['kitap2', 'Öte’nin Kurtarıcısı', 'İkinci Kitabı bitir.', 'sonsuz', D => (D.ser || 0) >= 28],
-    ['kitap3', 'Derinlerin Dostu', 'Üçüncü Kitabı bitir.', 'derinana', D => (D.ser || 0) >= 42]
+    ['kitap3', 'Derinlerin Dostu', 'Üçüncü Kitabı bitir.', 'derinana', D => (D.ser || 0) >= 42],
+    ['kule5', 'Beşinci Kat', 'Ustalar Kulesinde beş ustayı yen.', 'karasovalye', D => (D.kule || 0) >= 5],
+    ['kule10', 'Kulenin Yarısı', 'Ustalar Kulesinde on ustayı yen.', 'saatdede', D => (D.kule || 0) >= 10],
+    ['kule20', 'Kulenin Efendisi', 'Yirmi ustanın hepsini yen.', 'karasah', D => (D.kule || 0) >= 20],
+    ['k250', 'Dev Koleksiyon', '250 çeşit kart topla.', 'masalnine', D => tur(D) >= 250]
   ].map(([id, ad, not, r, sart]) => ({ id, ad, not, r: K.KART[r] ? r : 'yumak', sart }));
   const ROZET_ODUL = 50;
   // ---------- bayram etkinlikleri: tarihe göre kendiliğinden açılır ----------

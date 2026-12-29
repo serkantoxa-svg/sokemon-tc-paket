@@ -14,7 +14,7 @@
     const alt = ben.y - r.top + 34, ustu = o2.y - r.top - 34, Ay = p ? ustu : alt, Dy = p ? alt : ustu, bak = p ? -20 : 20, F = 52; // F: sahnenin yan dönüş açısı
     hiz = g.HIZ || 1; temizle(); SES.cal('holo');
     kok = document.createElement('div'); kok.id = 'uc3';
-    kok.innerHTML = `<div class="gok"></div><div class="kamera"><div class="dunya" style="left:${r.left}px;top:${r.top}px;width:${W}px;height:${H}px"><div class="zemin"></div></div></div><div class="flas"></div><div class="kunye"></div><div class="gec">Hızlandırmak için dokun</div>`;
+    kok.innerHTML = `<div class="gok"><i class="ufuk" style="background-image:url(r-y-${KART[o.a].soy}.webp)"></i></div><div class="kamera"><div class="dunya" style="left:${r.left}px;top:${r.top}px;width:${W}px;height:${H}px"><div class="zemin"></div></div></div><div class="flas"></div><div class="kunye"></div><div class="gec">Hızlandırmak için dokun</div>`;
     const dunya = kok.querySelector('.dunya'), kat = kok.querySelector('.zemin'), kopya = meydan.cloneNode(true);
     kopya.removeAttribute('id'); kopya.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); kat.append(kopya);
     document.body.append(kok);
@@ -114,7 +114,7 @@
       },
       async at(ad, n, ms, { z0 = 60, z1 = 50, boy = 34, yay = 60, ara = 70, dag = 24, t0 = 0, t1 = 1, don = 0 } = {}) { // savunana doğru nesne atar
         await Promise.all(Array.from({ length: n }, async (_, i) => {
-          await dur(i * ara); SES.cal({ su: 'su', dalgaSes: 'ofke', kahve: 'su', buhar: 'alev', alev: 'alev', isik: 'isik', para: 'akce', kum: 'tut', ruh: 'isik', yildiz: 'isik', kabarcik: 'su', murekkep: 'su', simsek: 'carp', bulut: 'tut', dalga: 'ofke', tuy: 'tut', yaprak: 'tut' }[ad] || 'mermi', .5); const c = koy(golge(cisim(boy, boy * .8, nes(ad), null, 0), .6), { t: t0, z: z0 }), x = (Math.random() - .5) * dag;
+          await dur(i * ara); SES.cal({ su: 'su', dalgaSes: 'ofke', kahve: 'su', buhar: 'alev', alev: 'alev', isik: 'isik', para: 'akce', kum: 'tut', ruh: 'isik', yildiz: 'isik', kabarcik: 'su', murekkep: 'su', damla: 'su', boya: 'su', gulle: 'carp', nota: 'isik', top: 'tut', elmas: 'isik', sayfa: 'tut', kod: 'isik', simsek: 'carp', bulut: 'tut', dalga: 'ofke', tuy: 'tut', yaprak: 'tut' }[ad] || 'mermi', .5); const c = koy(golge(cisim(boy, boy * .8, nes(ad), null, 0), .6), { t: t0, z: z0 }), x = (Math.random() - .5) * dag;
           await git(c, [{ t: (t0 + t1) / 2, x: x * 1.5, z: Math.max(z0, z1) + yay, yat: don / 2 }, { t: t1, x, z: z1, yat: don }], ms, 'ease-in'); c.el.remove();
         }));
       },
@@ -1485,5 +1485,5 @@
       await s.a([{ t: 1, z: s.ust, sx: 1.6, sy: 1.6 }], 280, 'ease-in'); FX.sars(20); await s.son('yak', 18);
     }
   };
-  g.SAHNE = { oyna, temizle, HAREKET };
+  g.SAHNE = { oyna, temizle, HAREKET, BITIR };
 })(this);

@@ -31,7 +31,28 @@
     g2.addColorStop(0, ic < .18 ? '#fff' : renk); g2.addColorStop(ic / dis, ic < .18 ? '#fff' : renk); if (ic < .18) g2.addColorStop(.5, renk); x.globalCompositeOperation = 'source-over'; g2.addColorStop(1, 'transparent'); x.fillStyle = g2; x.fillRect(0, 0, 128, 128); return isiklar[ad] = c;
   }
   // Soy başına farklı parçacık: kıvılcım, cam kırığı, iplik halkası, toprak.
+  const dai = (c, r, x = 0, y = 0) => { tx.fillStyle = c; tx.beginPath(); tx.arc(x, y, r, 0, 7); tx.fill(); }, cok = (c, ...n) => { tx.fillStyle = c; tx.beginPath(); for (let i = 0; i < n.length; i += 2) tx.lineTo(n[i], n[i + 1]); tx.fill(); }, ciz1 = (c, w, ...n) => { tx.strokeStyle = c; tx.lineWidth = w; tx.beginPath(); for (let i = 0; i < n.length; i += 2) tx.lineTo(n[i], n[i + 1]); tx.stroke(); }, sec = (...l) => l[Math.random() * l.length | 0];
   const SEKIL = {
+    korsan() { dai('#d9a63e', 6); dai('#ffe07a', 4); }, // altın sikke
+    uzay() { dai('#c8d8ff', 4); tx.strokeStyle = '#ffb060'; tx.lineWidth = 1.6; tx.beginPath(); tx.ellipse(0, 0, 8, 2.6, .5, 0, 7); tx.stroke(); }, // halkalı gezegen
+    golge() { dai('#2a1840', 6); dai('#b08aff', 2); }, // gölge gözü
+    saat() { ciz1('#ffe0a0', 1.6, 0, -6, 0, 0, 4, 2); tx.strokeStyle = '#d9a63e'; tx.beginPath(); tx.arc(0, 0, 7, 0, 7); tx.stroke(); }, // kadran
+    mutfak() { cok(sec('#ff5a3a', '#7ac83a', '#ffd84a'), -5, -5, 5, -5, 5, 5, -5, 5); }, // doğranmış sebze
+    ezgi() { dai('#ff9ae0', 3.4, -2, 4); ciz1('#ff9ae0', 1.8, 1, 4, 1, -7, 6, -4); }, // nota
+    kitap() { cok('#fff4d8', -5, -6, 5, -4, 4, 6, -6, 4); ciz1('#5a4a3a', 1, -3, -2, 3, -1); ciz1('#5a4a3a', 1, -3, 1, 2, 2); }, // sayfa
+    bocek() { tx.fillStyle = '#d8f0ffaa'; tx.beginPath(); tx.ellipse(-4, -2, 5, 2.4, .6, 0, 7); tx.ellipse(4, -2, 5, 2.4, -.6, 0, 7); tx.fill(); dai('#ffc83a', 2.6); }, // kanatlı
+    bataklik() { dai('#8ac83a', 5); dai('#d8ff8a', 1.6, -2, -2); }, // çamur kabarcığı
+    mucevher() { cok(sec('#ff6a9a', '#6ad8ff', '#8aff9a', '#e0a0ff'), 0, -7, 6, -1, 0, 7, -6, -1); cok('#ffffffaa', 0, -7, 2, -1, -6, -1); }, // elmas
+    masal() { cok('#ffe07a', 0, -8, 1.6, -1.6, 8, 0, 1.6, 1.6, 0, 8, -1.6, 1.6, -8, 0, -1.6, -1.6); }, // peri tozu
+    sirk() { cok(sec('#ff4a5a', '#ffd84a', '#5ac8ff', '#ffffff'), -6, -2, 6, -2, 6, 2, -6, 2); }, // konfeti
+    robot() { cok(sec('#4affe8', '#ff4ad0', '#ffffff'), -4, -4, 4, -4, 4, 4, -4, 4); }, // piksel
+    sovalye() { ciz1('#e8f0ff', 2.4, -7, 0, 7, 0); ciz1('#ffd84a', 1.4, -4, -3, 4, 3); }, // çelik kıvılcımı
+    dino() { cok('#f3e9d2', -3, 5, 0, -8, 4, 5); }, // diş
+    kemik() { ciz1('#f0e8d0', 3, -5, 0, 5, 0); for (const x of [-6, 6]) { dai('#f0e8d0', 2.4, x, -2); dai('#f0e8d0', 2.4, x, 2); } }, // kemik
+    kagit() { cok(sec('#fffaf0', '#ff8a7a', '#7ac8c0', '#ffd86a'), -7, 3, 0, -6, 7, 3, 0, 1); }, // katlı kâğıt
+    bostan() { tx.fillStyle = '#ffd030'; tx.beginPath(); tx.ellipse(0, 0, 2.6, 5, 0, 0, 7); tx.fill(); dai('#6ac83a', 1.8, 0, 5); }, // mısır tanesi
+    boya() { const c = sec('#ff3a6a', '#3a8aff', '#ffd030', '#4ac070', '#a05ae0'); dai(c, 5.5); dai(c, 2, 7, 3); dai(c, 1.6, -5, 6); }, // boya lekesi
+    satranc() { const c = sec('#ffffff', '#2a2a3c'); cok(c, -4, -4, 4, -4, 4, 4, -4, 4); ciz1('#a8b0d8', 1, -4, -4, 4, -4, 4, 4, -4, 4, -4, -4); }, // kare
     senlik() { tx.fillStyle = ['#ff5a6a', '#ffd84a', '#5fe6dc', '#e07cff'][Math.random() * 4 | 0]; tx.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 3 : 7.5; tx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } tx.fill(); }, // şenlik yıldızı
     ates() { tx.fillStyle = '#ff7a2a'; tx.beginPath(); tx.moveTo(0, -8); tx.quadraticCurveTo(6, 0, 0, 6); tx.quadraticCurveTo(-6, 0, 0, -8); tx.fill(); tx.fillStyle = '#ffe066'; tx.beginPath(); tx.arc(0, 2, 2.2, 0, 7); tx.fill(); }, // alev damlası
     buz() { tx.strokeStyle = '#dff6ff'; tx.lineWidth = 1.6; tx.beginPath(); for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; tx.moveTo(Math.cos(a) * 6, Math.sin(a) * 6); tx.lineTo(-Math.cos(a) * 6, -Math.sin(a) * 6); } tx.stroke(); }, // kar tanesi
