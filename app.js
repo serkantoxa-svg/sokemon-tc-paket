@@ -210,8 +210,9 @@
     }
     const eski = $('.kay'), kay = eski && eski.dataset.s === sayfa ? eski.scrollTop : 0;
     app.innerHTML = `${susleHtml()}<div class="sayfa"><div class="kay" data-s="${sayfa}">${ic}</div><nav class="alt">${[['duello', 'Düello'], ['seruven', 'Serüven'], ['paket', 'Paketler'], ['kartlar', 'Kartlar'], ['klan', 'Klan'], ['profil', 'Profil']].map(([a, b]) => `<button class="${a === sayfa ? 'sec' : ''}" data-a="git" data-i="${a}">${b}${a === 'duello' && hazirGorev() ? `<span class="nokta" aria-label="Alınacak ödül var">${hazirGorev()}</span>` : ''}</button>`).join('')}</nav></div>`;
-    const kol = $('#kol'), ekle = () => { if (!kol || !kol.isConnected || !kalan.length) return; kol.insertAdjacentHTML('beforeend', kalan.splice(0, 12).join('')); if (kalan.length) requestAnimationFrame(ekle); };
-    if (kol && kay) { kol.insertAdjacentHTML('beforeend', kalan.splice(0).join('')); } else requestAnimationFrame(ekle);
+    // Yüzlerce kart bir anda çizilmez: liste, kaydırdıkça aşağı doğru uzar.
+    const kol = $('#kol'), kayan = $('.kay'), ekle = () => { while (kol && kol.isConnected && kalan.length && kayan.scrollHeight - kayan.scrollTop < kayan.clientHeight * 2.6) kol.insertAdjacentHTML('beforeend', kalan.splice(0, 12).join('')); };
+    if (kol) { while (kay && kalan.length && kayan.scrollHeight < kay + kayan.clientHeight * 2) kol.insertAdjacentHTML('beforeend', kalan.splice(0, 48).join('')); kayan.addEventListener('scroll', ekle, { passive: true }); requestAnimationFrame(ekle); }
     $('.kay').scrollTop = kay; if (sayfa === 'kule' && !(eski && eski.dataset.s === 'kule')) requestAnimationFrame(kuleKaydir); if (sayfa === 'klan' && D.klan && !klanUye) klanYukle();
     if (sayfa === 'klan') { sohBasla(); const sb = $('#sohbet'); if (sb) sb.scrollTop = sb.scrollHeight; } else sohDur();
   }

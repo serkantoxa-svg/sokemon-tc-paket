@@ -159,7 +159,8 @@
       }
     };
     if (KART[o.a].nadir > 3 && o.a !== 'baykare') SES.cal(o.a); else if (o.asv > 1) SES.cal('ofke', .6);
-    await HAREKET[o.a](s);
+    kok.classList.add('tam'); // alttaki masa bu sırada çizilmez
+    await HAREKET[o.a](s); if (kok) kok.classList.remove('tam');
     await Promise.all([git(A, [{ t: A.d.t * .5, z: 46 }, {}], 320), dur(260)]);
 
     // ---------- çıkış ----------

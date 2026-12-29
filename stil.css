@@ -73,8 +73,8 @@ h1{font-size:34px;line-height:1.05;font-weight:800}h2{font-size:19px;margin:24px
 #uc3{position:fixed;inset:0;z-index:5;overflow:hidden}.gok{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,#1c5a78 0,#0d2740 48%,#070f22 100%)}
 .dunya,.cisim,.fener{position:absolute;transform-style:preserve-3d;will-change:transform}.dunya{transform-origin:50% 50%}.zemin{position:absolute;inset:0}.zemin .meydan{height:100%;width:100%}.zemin *{animation:none!important}
 .cisim{transform-origin:50% 100%;pointer-events:none}.cisim img{position:absolute;inset:0;width:100%;height:100%}
-.cisim .koni,.cisim .tara{position:absolute;pointer-events:none}.cisim .koni{left:-22%;right:-22%;top:-12%;bottom:-3%;clip-path:polygon(43% 100%,57% 100%,100% 0,0 0);background:linear-gradient(to top,#c8faffcc,#7fe9ff40 40%,#7fe9ff10 75%,transparent)}
-.cisim .tara{inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;background:repeating-linear-gradient(0deg,#c8faff4d 0 1px,transparent 1px 3px),linear-gradient(0deg,transparent 42%,#e8feffaa 50%,transparent 58%) 0 0/100% 300%;animation:tara 1.7s linear infinite}
+.cisim .koni,.cisim .tara{position:absolute;pointer-events:none}.cisim .koni{left:-22%;right:-22%;top:-12%;bottom:-3%;background:url(r-n-koni.webp) center/100% 100%}
+.cisim .tara{inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;background:repeating-linear-gradient(0deg,#c8faff4d 0 1px,transparent 1px 3px),linear-gradient(0deg,transparent 42%,#e8feffaa 50%,transparent 58%) 0 0/100% 300%}
 @keyframes tara{from{background-position:0 0,0 100%}to{background-position:0 0,0 -200%}}
 .cisim .yuz{animation:titre 2.6s steps(1) infinite}@keyframes titre{0%,100%{opacity:1;left:0}14%{opacity:.78}15%{opacity:1}46%{left:3px;opacity:.88}47%{left:-2px}48%{left:0;opacity:1}73%{opacity:.84}74%{opacity:1}}
 .fener{left:-32px;top:-32px;width:64px;height:64px}.fener i,.fener b{position:absolute;inset:0;background:url(r-n-sekiz1.webp) center/125% auto}.fener i:nth-child(2){background-image:url(r-n-sekiz2.webp)}.fener i:nth-child(3){background-image:url(r-n-sekiz3.webp)}.fener b{inset:16px;border-radius:50%;background:radial-gradient(circle,#fff,#7fe9ff 45%,#2596b8)}
@@ -283,10 +283,10 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
 .buyukyel{width:auto;margin:14px 0}.buyukyel .kart{width:104px;margin:0 -10px}
 @media (prefers-reduced-motion:reduce){.ustadev{animation:none}}
 /* saldıranın dünyası: masanın ardındaki boyalı ufuk */
-.ufuk{position:absolute;left:-12%;right:-12%;top:-4%;height:62%;background:center 70%/cover;-webkit-mask-image:linear-gradient(#000 58%,transparent);mask-image:linear-gradient(#000 58%,transparent);opacity:.82;animation:ufuk 7s ease-out both}@keyframes ufuk{from{transform:scale(1.22)}to{transform:scale(1.02)}}
+.ufuk{position:absolute;left:-6%;right:-6%;top:0;height:62%;background:center 70%/cover}.ufuk::after{content:'';position:absolute;inset:0 0 -2px;background:linear-gradient(#1c0d2c40,#1c0d2c30 50%,#1a0c29)}.gok:has(.ufuk){background:linear-gradient(#1c0d2c 55%,#1a0c29 62%,#08040e)}body:has(#uc3.tam) #app{visibility:hidden}
 .savas.usta{position:relative;isolation:isolate}.savas.usta::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0a061099,#0a0610c8 45%,#0a0610f2),var(--z) center top/cover}
-@media (prefers-reduced-motion:reduce){.ufuk{animation:none}}
 .savas.usta::before{background:linear-gradient(#0a061055,#0a061066 45%,#0a0610e8 92%),var(--z) center top/cover}.savas.usta>.meydan{background:url(r-masa.webp) center/112% auto no-repeat,radial-gradient(circle at 50% 50%,#2a1a3a99 0,#120b1ac0 70%)}.savas.usta .bilgi{text-shadow:0 1px 4px #000,0 0 8px #000}
 .pkcesit.soylu{position:relative;overflow:hidden;min-height:128px;background:linear-gradient(100deg,#0a0610d8,#0a061044 70%),var(--z) center/cover}.pkcesit.soylu>*{position:relative;text-shadow:0 1px 4px #000}.pkcesit.soylu .pkk{position:absolute;right:-16px;bottom:-6px;width:112px;filter:drop-shadow(0 4px 6px #000a)}
 .kapakk{display:block;border-radius:12px;background:center/cover;overflow:hidden;box-shadow:inset 0 0 0 2px #e3b04b88}
 .govde .kapakk{width:88%;margin:12px auto 4px}.govde .kapakk .cz{width:100%;margin:0;background:none}
+.katyaz small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.kat.simdi .ustaresim{width:80px}.kat.simdi .katdur{padding:9px 9px;font-size:14px}.kat.simdi .katyaz b{font-size:16px;line-height:1.15}
