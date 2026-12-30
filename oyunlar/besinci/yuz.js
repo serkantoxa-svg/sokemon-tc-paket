@@ -1,0 +1,30 @@
+// Yüz boyası: solda erkek, sağda kadın. 512 nokta = modelde 20 cm; orta nokta y 1.58, yüz ortası.
+function yuzCiz() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d'), mm = 2.56; let t = 5; const r = () => (t = t * 16807 % 2147483647) / 2147483647;
+  const yumusak = (X, Y, a, b, renk, g) => { x.save(); x.translate(X, Y); x.scale(1, b / a); const G = x.createRadialGradient(0, 0, 0, 0, 0, a); G.addColorStop(0, `rgba(${renk},${g})`); G.addColorStop(.55, `rgba(${renk},${g * .55})`); G.addColorStop(1, `rgba(${renk},0)`); x.fillStyle = G; x.fillRect(-a, -a, a * 2, a * 2); x.restore(); };
+  for (const k of [0, 1]) {
+    const X0 = 256 + k * 512, Y = y => 256 - (y - 1.58) * 1000 * mm, D = v => v * mm; x.save(); x.beginPath(); x.rect(k * 512, 0, 512, 512); x.clip();
+    const ey = Y(k ? 1.6035 : 1.6025), ab = D(31.5), hw = D(k ? 15.2 : 14.6), hu = D(k ? 6.6 : 5.5), hl = D(k ? 4.0 : 3.7);
+    // yanak, burun ve göz çukuru gölgeleri
+    for (const s of [-1, 1]) { yumusak(X0 + s * D(40), Y(1.567), D(22), D(16), k ? '214,92,84' : '196,96,76', k ? .26 : .16); yumusak(X0 + s * ab, ey - D(3), D(23), D(13), '92,48,34', k ? .26 : .30); yumusak(X0 + s * D(13.5), ey - D(3), D(9), D(12), '96,50,36', .26); yumusak(X0 + s * D(11), Y(1.573), D(6), D(10), '120,64,46', .22); yumusak(X0 + s * D(5.6), Y(k ? 1.5605 : 1.5665), D(3.6), D(2.2), '62,24,18', .75); }
+    yumusak(X0, Y(k ? 1.558 : 1.563), D(13), D(4), '110,56,42', .30); yumusak(X0, Y(1.512), D(18), D(5), '110,56,42', .22);
+    if (!k) for (let i = 0; i < 5200; i++) { const a = (r() - .5) * 2, X = a * D(66), q = r(), yy = 1.497 + q * .066, ic = Math.abs(X) / D(66); if (yy > 1.531 + ic * .035 && !(yy < 1.556 && Math.abs(X) < D(27)) || Math.abs(X) < D(22) && Math.abs(yy - 1.530) < .0105) continue; x.fillStyle = `rgba(48,36,34,${.10 + r() * .13})`; x.fillRect(X0 + X, Y(yy), 1.6, 1.6 + r() * 1.5); }
+    for (const s of [-1, 1]) {
+      const X = X0 + s * ab; x.save(); x.translate(X, ey); x.scale(s, 1); // +x = yüzün dışı
+      const goz = () => { x.beginPath(); x.moveTo(-hw, D(1.3)); x.bezierCurveTo(-hw * .55, -hu * 1.12, hw * .35, -hu * 1.42, hw, -D(k ? 1.6 : .4)); x.bezierCurveTo(hw * .55, hl * 1.05, -hw * .35, hl * 1.45, -hw, D(1.3)); x.closePath(); };
+      x.save(); goz(); x.clip(); let G = x.createLinearGradient(0, -hu, 0, hl); G.addColorStop(0, '#b9aca6'); G.addColorStop(.45, '#ece6e1'); G.addColorStop(1, '#ddd0ca'); x.fillStyle = G; x.fillRect(-hw, -hu * 1.5, hw * 2, hu + hl * 3); x.fillStyle = 'rgba(204,120,110,.55)'; x.beginPath(); x.arc(-hw, D(1.3), D(2.4), 0, 7); x.fill();
+      const ix = -s * 0, iy = -D(.9), ir = D(k ? 6.3 : 6.0); G = x.createRadialGradient(ix, iy + ir * .25, ir * .15, ix, iy, ir); const R = k ? ['#7d8f56', '#4d6238', '#1c2414'] : ['#8a5a34', '#553219', '#1f1009']; G.addColorStop(0, R[0]); G.addColorStop(.7, R[1]); G.addColorStop(1, R[2]); x.fillStyle = G; x.beginPath(); x.arc(ix, iy, ir, 0, 7); x.fill(); x.fillStyle = '#090607'; x.beginPath(); x.arc(ix, iy, ir * .45, 0, 7); x.fill();
+      G = x.createLinearGradient(0, -hu * 1.1, 0, D(.5)); G.addColorStop(0, 'rgba(30,16,14,.75)'); G.addColorStop(1, 'rgba(30,16,14,0)'); x.fillStyle = G; x.fillRect(-hw, -hu * 1.5, hw * 2, hu * 2); x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.arc(-s * D(2.1), iy - D(2), D(1.25), 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.35)'; x.beginPath(); x.arc(s * D(2), iy + D(2.1), D(.9), 0, 7); x.fill(); x.restore();
+      x.lineCap = 'round'; x.strokeStyle = 'rgba(26,14,12,.95)'; x.lineWidth = D(k ? 1.7 : 1.05); x.beginPath(); x.moveTo(-hw, D(1.3)); x.bezierCurveTo(-hw * .55, -hu * 1.12, hw * .35, -hu * 1.42, hw, -D(k ? 1.6 : .4)); if (k) x.lineTo(hw + D(3), -D(4)); x.stroke(); if (k) for (let i = 0; i < 9; i++) { const a = i / 8, X1 = -hw * .35 + a * hw * 1.35, Y1 = -hu * (.98 - .72 * Math.max(0, a - .35) ** 1.5 * 1.6); x.lineWidth = D(.6); x.beginPath(); x.moveTo(X1, Y1); x.quadraticCurveTo(X1 + D(.6 + a * 1.6), Y1 - D(1.7), X1 + D(1 + a * 3), Y1 - D(3)); x.stroke(); }
+      x.strokeStyle = 'rgba(92,48,38,.55)'; x.lineWidth = D(.8); x.beginPath(); x.moveTo(-hw * .9, D(1.7)); x.bezierCurveTo(-hw * .35, hl * 1.45, hw * .55, hl * 1.05, hw * .95, 0); x.stroke(); x.strokeStyle = 'rgba(84,42,32,.5)'; x.lineWidth = D(1); x.beginPath(); x.moveTo(-hw * .85, -D(2.6)); x.bezierCurveTo(-hw * .4, -hu * 1.75, hw * .4, -hu * 1.9, hw * 1.05, -D(3.6)); x.stroke();
+      // kaş: ince kıl çizgileri
+      const kb = D(k ? 18.5 : 17.5), kh = k ? 3.1 : 4.7; for (let i = 0; i < 230; i++) { const a = r(), X1 = -hw * 1.02 + a * hw * 2.25, orta = -kb - D((k ? 5 : 3.4) * Math.sin(Math.min(1, a * 1.15) * 2.2) - (k ? 1.6 : 1) * (a > .75 ? (a - .75) * 9 : 0)) + D(3), kal = D(kh) * (a < .15 ? .55 + a * 3 : 1 - Math.max(0, a - .5) * 1.5), Y1 = orta + (r() - .5) * kal; x.strokeStyle = `rgba(34,21,17,${.42 + r() * .3})`; x.lineWidth = D(.55); x.beginPath(); x.moveTo(X1, Y1); x.lineTo(X1 + D(2.6), Y1 - D(1.5 - a * 2.4)); x.stroke(); }
+      x.restore();
+    }
+    // dudak
+    const my = Y(k ? 1.5275 : 1.5305), dw = D(k ? 23 : 24), uh = D(k ? 7.6 : 4.6), al = D(k ? 9.6 : 7), DU = k ? ['186,62,70', .74] : ['172,88,78', .5];
+    x.fillStyle = `rgba(${DU[0]},${DU[1]})`; x.beginPath(); x.moveTo(X0 - dw, my); x.bezierCurveTo(X0 - dw * .6, my - uh * .75, X0 - dw * .3, my - uh * 1.15, X0, my - uh * .72); x.bezierCurveTo(X0 + dw * .3, my - uh * 1.15, X0 + dw * .6, my - uh * .75, X0 + dw, my); x.bezierCurveTo(X0 + dw * .55, my + al * 1.25, X0 - dw * .55, my + al * 1.25, X0 - dw, my); x.fill();
+    yumusak(X0, my + al * .5, dw * .5, al * .32, '255,214,204', k ? .5 : .25); x.strokeStyle = 'rgba(70,20,22,.85)'; x.lineWidth = D(1.1); x.lineCap = 'round'; x.beginPath(); x.moveTo(X0 - dw, my - D(.3)); x.quadraticCurveTo(X0 - dw * .4, my + D(1.2), X0, my + D(.2)); x.quadraticCurveTo(X0 + dw * .4, my + D(1.2), X0 + dw, my - D(.3)); x.stroke(); yumusak(X0 - dw, my, D(4), D(3), '80,34,28', .5); yumusak(X0 + dw, my, D(4), D(3), '80,34,28', .5); x.restore();
+  }
+  return c;
+}
